@@ -1,0 +1,12 @@
+flowchart LR
+  person([Person at a terminal])
+  cli["cip45-cli<br/>(application side of the link)"]
+  caller["Calling program<br/>ckeri, the Veridian-bound wallet"]
+  tracker["Public WebTorrent tracker<br/>(introduces the two peers)"]
+  phone["Veridian on the phone<br/>(holds the KERI keys)"]
+  caller -- "runs, reads JSON from standard output" --> cli
+  cli -- "shows the QR code" --> person
+  person -- "scans the QR code,<br/>approves each signature" --> phone
+  cli -- "announces itself" --> tracker
+  phone -- "announces itself" --> tracker
+  cli <-- "direct encrypted channel:<br/>identifier, signature requests" --> phone

@@ -1,0 +1,22 @@
+{
+  "renderer": {
+    "command": [
+      "nix",
+      "run",
+      "github:NixOS/nixpkgs/117cc7f94e8072499b0a7aa4c52084fa4e11cc9b#mermaid-cli",
+      "--"
+    ],
+    "scale": 2
+  },
+  "diagrams": [
+    {
+      "name": "context",
+      "source": "context.mmd",
+      "image": "context.png",
+      "alt": "A calling program runs cip45-cli, which shows a QR code; the person scans it with Veridian; both peers meet through a public tracker and then talk over a direct encrypted channel."
+    }
+  ],
+  "pages": [
+    "../index.md"
+  ]
+}

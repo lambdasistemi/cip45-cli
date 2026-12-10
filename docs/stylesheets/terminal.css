@@ -1,0 +1,24 @@
+/* Keep the reading column and navigation usable on phones as well as desktops. */
+body { padding-top: 1.5rem; }
+.container { max-width: 80rem; }
+.terminal-mkdocs-main-grid > * { min-width: 0; }
+#terminal-mkdocs-main-content { overflow-wrap: anywhere; }
+#terminal-mkdocs-main-content table { display: block; overflow-x: auto; }
+#cip45-navigation { margin-bottom: 1.5rem; }
+#cip45-navigation summary { cursor: pointer; padding: 0.75rem 0; }
+#cip45-palette-toggle {
+  color: var(--font-color);
+  background: transparent;
+  border: 1px solid var(--secondary-color);
+  padding: 0.5rem;
+  cursor: pointer;
+}
+.terminal-menu ul { gap: 1rem; }
+.terminal-menu a { display: inline-block; padding: 0.5rem 0; }
+@media (min-width: 70em) {
+  .terminal-mkdocs-main-grid { grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr); }
+}
+@media (max-width: 30em) {
+  .terminal-nav { align-items: flex-start; }
+  .terminal-menu ul { flex-direction: row; align-items: center; }
+}

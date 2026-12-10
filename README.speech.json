@@ -1,0 +1,66 @@
+{
+  "user-stories": [
+    {
+      "text": "User stories.",
+      "pause": 500
+    },
+    {
+      "text": "Hand over an identity: a terminal program receives the identifier and its OOBI address after one scan, instead of a copied link..",
+      "pause": 300
+    },
+    {
+      "text": "Sign a text: the wallet shows the text on its approval screen; after approval the program receives the signature made with the identifier's current key..",
+      "pause": 300
+    },
+    {
+      "text": "Refuse: a refusal or a timeout is reported, and no signature is printed..",
+      "pause": 300
+    },
+    {
+      "text": "A diagram is shown here.",
+      "pause": 400
+    }
+  ],
+  "status": [
+    {
+      "text": "Status.",
+      "pause": 500
+    },
+    {
+      "text": "Design phase. Nothing ships yet.",
+      "pause": 400
+    },
+    {
+      "text": "Documentation: https://lambdasistemi.github.io/cip45-cli/",
+      "pause": 400
+    }
+  ],
+  "development": [
+    {
+      "text": "Development.",
+      "pause": 500
+    },
+    {
+      "text": "The documentation is checked and built with:",
+      "pause": 400
+    },
+    {
+      "text": "A code block is shown here.",
+      "pause": 300
+    }
+  ],
+  "license": [
+    {
+      "text": "License.",
+      "pause": 500
+    },
+    {
+      "text": "Apache-2.0",
+      "pause": 400
+    }
+  ],
+  "_source": {
+    "file": "README.md",
+    "sha256": "79f48e2182b36c66d4e805c0a97e672359786597fa659f90ac4e71739b6f56be"
+  }
+}
