@@ -14,9 +14,50 @@
       "source": "context.mmd",
       "image": "context.png",
       "alt": "A calling program runs cip45-cli, which shows a QR code; the person scans it with Veridian; both peers meet through a public tracker and then talk over a direct encrypted channel."
+    },
+    {
+      "name": "decisions",
+      "source": "decisions.mmd",
+      "image": "decisions.png",
+      "alt": "Evidence informs one question; the owner rules; the ruling is recorded, stated in the formal model, and the model governs the implementation."
+    },
+    {
+      "name": "protocol-meeting",
+      "source": "protocol-meeting.mmd",
+      "image": "protocol-meeting.png",
+      "alt": "The program shows its meerkat address as a QR code, both peers announce the swarm to the tracker, the tracker relays the WebRTC answer, and the peers exchange the BitTorrent and meerkat handshakes over the direct channel."
+    },
+    {
+      "name": "protocol-request",
+      "source": "protocol-request.mmd",
+      "image": "protocol-request.png",
+      "alt": "The wallet connects and offers its interface; the program sends either the identifier request, answered at once, or the signature request, answered after the person approves or declines; then the program announces its shutdown and leaves."
+    },
+    {
+      "name": "lifecycle",
+      "source": "lifecycle.mmd",
+      "image": "lifecycle.png",
+      "alt": "One run goes from starting, to announcing at the tracker, to waiting for the scan, to connected, to waiting for the answer, optionally to checking the signature, to closing the link; every failure leads to the end with its own outcome, and the run always ends by printing one JSON object."
+    },
+    {
+      "name": "trust-boundaries",
+      "source": "trust-boundaries.mmd",
+      "image": "trust-boundaries.png",
+      "alt": "The calling program and cip45-cli run on the person's computer, Veridian with the keys on the phone; the tracker and STUN servers are public and untrusted; the two peers exchange signed and encrypted packets; anyone who sees the QR code can race to scan it."
+    },
+    {
+      "name": "architecture",
+      "source": "architecture.mmd",
+      "image": "architecture.png",
+      "alt": "The calling program runs the program or links the library; the program turns arguments into one request and the outcome into one JSON object and exit status; inside the library one run drives the wallet calls over meerkat, the BitTorrent wire and the WebRTC channel, which meets its peer through the tracker client, and hands a returned signature to the signature check."
     }
   ],
   "pages": [
-    "../index.md"
+    "../index.md",
+    "../design/decisions.md",
+    "../design/protocol.md",
+    "../design/lifecycle.md",
+    "../design/threat-model.md",
+    "../design/architecture.md"
   ]
 }

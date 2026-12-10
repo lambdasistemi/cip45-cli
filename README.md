@@ -18,7 +18,7 @@ flowchart LR
 
 ## Status
 
-Design phase. Nothing ships yet.
+Design phase. Nothing ships yet. The decisions are recorded in the documentation, under "Decisions".
 
 Documentation: https://lambdasistemi.github.io/cip45-cli/
 

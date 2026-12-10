@@ -1,0 +1,251 @@
+{
+  "who-this-page-is-for" : [ {
+    "text" : "Who this page is for.",
+    "pause" : 500
+  }, {
+    "text" : "You want to know why cip45-cli behaves the way it does. Every behaviour of the program traces to a decision the project owner made, recorded here with the owner's exact words, the date, the question that was put, and what the decision means for the program. A recommendation that was put to the owner but not adopted is not a decision, and it is marked as such where it matters.",
+    "pause" : 400
+  }, {
+    "text" : "<!-- diagram: decisions --> <div class=\"diagram\"><a href=\"../diagrams/decisions.png?v=2f661defcc3c2e54\"><img src=\"../diagrams/decisions.png?v=2f661defcc3c2e54\" alt=\"Evidence informs one question; the owner rules; the ruling is recorded, stated in the formal model, and the model governs the implementation.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"../diagrams/decisions.png?v=2f661defcc3c2e54\">Open full size</a> · <a href=\"../diagrams/decisions.mmd?v=5ebb5c3db8234317\">Mermaid source</a></p>",
+    "pause" : 400
+  }, {
+    "text" : "The design is settled one question at a time. Each answer below is the owner's; the meaning that follows it is how the design record reads it, and the formal model of the link is built from these meanings.",
+    "pause" : 400
+  } ],
+  "both-waits-are-bounded-by-command-line-parameters" : [ {
+    "text" : "Both waits are bounded by command-line parameters.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: how long does the program wait for the scan, how long for the answer, and can the person running it change those limits? The recommendation shown: a scan limit of five minutes, an answer limit of one hour like Veridian's own, both changeable from the command line, and Ctrl-C ending the run cleanly at any point.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"yes, it's parameters of the cli\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: both waits are bounded and both bounds are command-line parameters. The recommended defaults stand: five minutes for the scan, one hour for the answer, so that the terminal does not give up before Veridian does. Ctrl-C ends the run cleanly at any point. The formal model treats both limits as parameters, not constants.",
+    "pause" : 400
+  } ],
+  "exit-status-groups-for-the-failures-of-a-signature-request" : [ {
+    "text" : "Exit status groups for the failures of a signature request.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: three outcomes of a signature request were named after the exit status groups were decided and have none: \"wallet could not sign\" (Veridian approved but could not sign, its error code 1), \"malformed signature\" and \"signature does not verify\". Which group does each end with: one of the six already decided, or a new one? The recommendation shown: \"wallet could not sign\" joins \"refused or declined\", since the wallet answered with no signature; the two others form a new group, \"unusable signature\", so that a caller can tell them from a refusal without reading the JSON.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"accepted\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: \"wallet could not sign\" ends in the group \"refused or declined\". \"Malformed signature\" and \"signature does not verify\" end in a seventh group, \"unusable signature\". This adds to one JSON object for every outcome; nothing there is replaced.",
+    "pause" : 400
+  } ],
+  "an-answer-the-program-cannot-read" : [ {
+    "text" : "An answer the program cannot read.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: the first wallet to connect is served, and it may not be Veridian, so it can answer anything. An error with a code other than 1, 2 or 3 has no outcome, and an identifier answer is not checked at all. When the answer is neither a result the program can read nor a known Veridian error, what does the run end with? The recommendation shown: one new outcome, \"unexpected answer\", in the group \"wrong wallet\".",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"accepted\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the run ends with \"unexpected answer\", in the group \"wrong wallet\", carrying what was received, when the wallet answers with an error whose code is not 1, 2 or 3 or has no code, or answers an identifier request with an identifier that is not a well-formed KERI identifier in text form or an OOBI address that is not an http or https URL. Nothing from such an answer is printed as an identifier or a signature.",
+    "pause" : 400
+  } ],
+  "one-scan-carries-one-request" : [ {
+    "text" : "One scan carries one request.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: does one scan carry exactly one request, or several, and if several, what ends the link?",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"one\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: one scan carries exactly one request: one identifier request or one signature request. The link ends when that request is answered, refused, or times out. A flow that needs the identifier and then a signature takes two runs and two scans. The recommendation to let one run carry several requests named on the command line was not adopted.",
+    "pause" : 400
+  } ],
+  "the-text-to-sign-comes-on-standard-input" : [ {
+    "text" : "The text to sign comes on standard input.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: how does the program receive the text to sign, which texts does it accept, and does the result repeat the text? The facts shown: Veridian signs the UTF-8 encoding of the text it receives as a string; a command-line argument is visible to every user of the machine in the process list and is altered easily by shell quoting; standard input delivers the bytes exactly and keeps them out of the process list. The recommendation shown: read the text from standard input byte for byte, refuse an empty text or one that is not valid UTF-8 before anything touches the network, and do not repeat the text in the result.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"well, stdin seems appropriate, or the lib interface\"",
+    "pause" : 400
+  }, {
+    "text" : "Asked next whether the rest of the recommendation was accepted too, the owner: \"ok on all 3\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning:",
+    "pause" : 400
+  }, {
+    "text" : "The program reads the text to sign from standard input; a program that links the library hands the text as a value..",
+    "pause" : 300
+  }, {
+    "text" : "The text is taken byte for byte: nothing is added or removed, not even a final newline..",
+    "pause" : 300
+  }, {
+    "text" : "An empty text, or one that is not valid UTF-8, is refused as \"bad usage\" by the library and the program, before anything touches the network..",
+    "pause" : 300
+  }, {
+    "text" : "The result does not repeat the text: the calling program already has it..",
+    "pause" : 300
+  } ],
+  "one-json-object-for-every-outcome" : [ {
+    "text" : "One JSON object for every outcome.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: what does the calling program receive for each outcome, on standard output and as exit status? The recommendation was shown in full.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"accept the reccomendation\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: standard output carries exactly one JSON object for every outcome, success or not. Its outcome field names the case, and the object carries the case's data: the identifier and OOBI address, or the signature, or Veridian's error code and text. The QR code and progress messages go to the terminal on standard error. The exit status is 0 only when an identifier or a signature was received; every other outcome ends with a non-zero status that names its group: refused or declined, timed out, link or network failure, wrong wallet, interrupted, bad usage.",
+    "pause" : 400
+  } ],
+  "the-first-wallet-that-connects-is-served" : [ {
+    "text" : "The first wallet that connects is served.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: anyone who sees the QR code can scan it, and the library accepts the first wallet that connects. When a wallet connects, does the program accept it as it comes, or does something have to confirm it is the right one before the request is sent, and what? The recommendation shown: accept the first wallet, print on the terminal the name it declared and, after an identifier request, the identifier received, and let the caller pass the identifier it expects so that a different answer is refused.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"So I don't see a problem. I mean, everything is sealed from the security perspective in each wallet. So we are just delivering a service that we didn't expect. If there is no problem, I would leave it like this.\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the program accepts the first wallet that connects, as it comes, with no confirmation step before the request is sent. A wallet that wins the race is served. For a signature request it can only sign with its own keys, which the caller's key check and the chain refuse. For an identifier request it answers with an identifier of its choosing, which the calling program then uses as if it were the person's; this consequence is accepted (see the threat model). The recommendation's extra guards, printing the wallet's name and the received identifier on the terminal and an expected-identifier argument, were not adopted.",
+    "pause" : 400
+  } ],
+  "the-transport-of-the-first-milestone" : [ {
+    "text" : "The transport of the first milestone.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: does cip45-cli speak only the way of connecting that Veridian ships today (cardano-peer-connect 1.2.18: WebTorrent trackers and meerkat), or also the upstream PeerJS transport (cardano-peer-connect 1.2.21)?",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"milestone 1 is 1.2.18\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the first milestone speaks cardano-peer-connect 1.2.18, peers introduced by WebTorrent trackers and talking meerkat over a WebRTC channel. The PeerJS transport is outside the first milestone. Nothing was decided about how, or whether, PeerJS is accommodated later; the recommendation to design a second transport in from the start was not adopted.",
+    "pause" : 400
+  } ],
+  "what-is-checked-before-a-signature-is-printed" : [ {
+    "text" : "What is checked before a signature is printed.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: before printing a signature, does cip45-cli check it, and if so, against which key, obtained from where? The owner first asked back \"Recommend? Let the chain catch it?\"; the recommendation was restated as letting the chain catch a wrong signature, with two cheap guards in the program: always check the shape, verify only when the caller passes a key, never fetch keys inside cip45-cli.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"Go\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning:",
+    "pause" : 400
+  }, {
+    "text" : "The program always checks that what the wallet returned is a well-formed Ed25519 signature in KERI text form. Anything else is reported as its own outcome and is never printed as a signature..",
+    "pause" : 300
+  }, {
+    "text" : "When the caller passes the expected public key on the command line, the program verifies the signature over the exact UTF-8 bytes of the text. A signature that fails is reported as its own outcome and is not printed as a signature..",
+    "pause" : 300
+  }, {
+    "text" : "The program never fetches a key event log or an OOBI to find a key. The caller holds the authoritative key; for the Veridian-bound wallet the Cardano script is the authoritative check, and a transaction builder that evaluates the script before submitting catches a bad signature without losing collateral..",
+    "pause" : 300
+  } ],
+  "_source" : {
+    "file" : "decisions.md",
+    "sha256" : "b68adee4b30c3e1b02bfd6c4af1d1d883eaf9c65dd561d315a5bd529e2fedbad"
+  },
+  "a-library-and-a-program-on-top-of-it" : [ {
+    "text" : "A library and a program on top of it.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: is cip45-cli a program that ckeri and the wallet run, a library they link, or both? The facts shown: the outcome decision is a contract on standard output and exit status; an implementation could also be linked directly as a library returning the identifier or the signature; a helper written in JavaScript can only be a separate process.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"both IMO,\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: cip45-cli is a library that callers can link, and a command-line program on top of it. The library runs one link and returns one of the outcomes; the program turns that outcome into the JSON object and exit status of one JSON object for every outcome. The set of outcomes is the same in both. A consequence noted, not decided: a library that ckeri and the wallet can link is a Haskell library, which a JavaScript helper cannot provide; the implementation language is still open.",
+    "pause" : 400
+  } ],
+  "the-name-shown-on-the-approval-screen" : [ {
+    "text" : "The name shown on the approval screen.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: when it connects, the program declares a name and a web address for itself; Veridian shows both on the approval screen of every signature request and in its connection history. Both are self-declared and checked by nobody. What name and web address does the program declare, and can the calling program change them? The recommendation shown: the calling program passes the name on the command line, \"cip45-cli\" when it passes none; the web address is always the project's page and cannot be changed, so that the approval screen never shows an address the caller invented.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"accepted\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the calling program may pass the name the approval screen shows (for example \"ckeri\"); without one, the name is \"cip45-cli\". The web address is always https://github.com/lambdasistemi/cip45-cli. The name is a hint to the person, not a proof of who is asking.",
+    "pause" : 400
+  } ],
+  "a-new-address-for-every-run" : [ {
+    "text" : "A new address for every run.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: does every run create a new address, and so a new QR code, or does the program keep its seed on disk and show the same QR code every time? The facts shown: the seed is the program's own Ed25519 key for the link, not the person's identity key and not a Cardano key; its public key gives the address in the QR code and it signs every packet. A new key for every run makes an old picture of the QR code useless and stores no secret, and adds one entry per run to Veridian's connection history (seen in the test with the web build: two runs, two entries). A kept key gives one stable entry and possibly reconnection without a scan (never tried), and leaves a QR code that stays valid forever and a secret seed file.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"fresh\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model treats the address as new for every run. Veridian's connection history gains one entry per run; this cost is accepted.",
+    "pause" : 400
+  } ],
+  "the-trackers-the-program-announces-on" : [ {
+    "text" : "The trackers the program announces on.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: the program and Veridian find each other only through a WebTorrent tracker they both announce on, and Veridian's list is fixed in its build (wss://tracker.webtorrent.dev:443/announce, which answered on 2026-12-10, and a second one that does not resolve). The library's own default list for the program side shares no tracker with Veridian's. Which trackers does the program announce on, and can the calling program or the person change the list? The recommendation shown: Veridian's own list by default, a parameter that replaces it, and a default that changes only with a release of cip45-cli following Veridian's.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"accepted\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: by default the program announces on both trackers of Veridian's list, and a run ends with \"tracker unreachable\" only when none of them answers. A command-line parameter, and an argument of the library, replace the list, for a future Veridian release or a tracker run for testing. The default list changes only with a release of cip45-cli that follows a Veridian release.",
+    "pause" : 400
+  } ]
+}

@@ -27,7 +27,7 @@
       "pause": 500
     },
     {
-      "text": "Design phase. Nothing ships yet.",
+      "text": "Design phase. Nothing ships yet. The decisions are recorded in the documentation, under \"Decisions\".",
       "pause": 400
     },
     {
@@ -61,6 +61,6 @@
   ],
   "_source": {
     "file": "README.md",
-    "sha256": "79f48e2182b36c66d4e805c0a97e672359786597fa659f90ac4e71739b6f56be"
+    "sha256": "64c0fb1c412ad1fc6bec43793dc9a48ec70e11b8bf40fec70f8c321ae923955e"
   }
 }

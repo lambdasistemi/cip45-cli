@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph terminal["The person's computer"]
+    caller["Calling program"]
+    cli["cip45-cli"]
+  end
+  subgraph phone["The person's phone"]
+    wallet["Veridian<br/>holds the KERI keys"]
+  end
+  subgraph public["Public services, untrusted"]
+    tracker["WebTorrent tracker"]
+    stun["STUN servers"]
+  end
+  onlooker(["Anyone who sees the QR code"])
+  caller -- "request, text" --> cli
+  cli -- "one JSON object" --> caller
+  cli -- "swarm, offers" --> tracker
+  wallet -- "swarm, answers" --> tracker
+  cli -. "public address" .-> stun
+  wallet -. "public address" .-> stun
+  cli <-- "signed and encrypted packets" --> wallet
+  onlooker -. "can race to scan" .-> cli
