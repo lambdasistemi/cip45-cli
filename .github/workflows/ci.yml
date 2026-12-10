@@ -12,6 +12,15 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  lean-build:
+    name: Lean build
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the link model
+        working-directory: lean
+        run: nix shell nixpkgs#elan -c lake build
   build-gate:
     name: Build Gate
     if: github.event.action != 'closed'

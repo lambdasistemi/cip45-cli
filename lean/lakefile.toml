@@ -1,0 +1,5 @@
+name = "cip45-link"
+defaultTargets = ["Link"]
+
+[[lean_lib]]
+name = "Link"

@@ -1,0 +1,99 @@
+{
+  "reading-the-statements": [
+    {
+      "text": "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. The statements build with placeholders for their proofs.",
+      "pause": 400
+    },
+    {
+      "text": "Exactly one outcome. One JSON object for every outcome.",
+      "pause": 300
+    },
+    {
+      "text": "Every run ends. Both waits are bounded by command-line parameters.",
+      "pause": 300
+    },
+    {
+      "text": "Scan limit honoured. Both waits are bounded by command-line parameters.",
+      "pause": 300
+    },
+    {
+      "text": "Answer limit honoured. Both waits are bounded by command-line parameters.",
+      "pause": 300
+    },
+    {
+      "text": "One request per run. One scan carries one request.",
+      "pause": 300
+    },
+    {
+      "text": "First wallet served. The first wallet that connects is served.",
+      "pause": 300
+    },
+    {
+      "text": "Missing call. One JSON object for every outcome.",
+      "pause": 300
+    },
+    {
+      "text": "Success only with result. One JSON object for every outcome.",
+      "pause": 300
+    },
+    {
+      "text": "Signature checked. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
+      "pause": 300
+    },
+    {
+      "text": "Malformed signature. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
+      "pause": 300
+    },
+    {
+      "text": "Signature does not verify. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
+      "pause": 300
+    },
+    {
+      "text": "Outcomes match request. One scan carries one request.",
+      "pause": 300
+    },
+    {
+      "text": "Wallet errors told apart. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
+      "pause": 300
+    },
+    {
+      "text": "Bad text never reaches network. The text to sign comes on standard input.",
+      "pause": 300
+    },
+    {
+      "text": "Unreadable identifier. An answer the program cannot read.",
+      "pause": 300
+    },
+    {
+      "text": "Unreadable error. An answer the program cannot read.",
+      "pause": 300
+    },
+    {
+      "text": "Interrupt ends run. Both waits are bounded by command-line parameters.",
+      "pause": 300
+    },
+    {
+      "text": "Decided outcome kept. Once the result is in, it is kept.",
+      "pause": 300
+    },
+    {
+      "text": "Open link closed before result. One scan carries one request.",
+      "pause": 300
+    },
+    {
+      "text": "Approval screen declaration. The name shown on the approval screen.",
+      "pause": 300
+    },
+    {
+      "text": "Tracker unreachable only if none answered. The trackers the program announces on.",
+      "pause": 300
+    },
+    {
+      "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
+      "pause": 300
+    }
+  ],
+  "_source": {
+    "sha256": "da9fa50975ba5821f8537d82dabcfdc3c38ea4e30739e69d469284f414203706"
+  }
+}
