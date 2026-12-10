@@ -1,0 +1,70 @@
+{
+  "who-this-page-is-for" : [ {
+    "text" : "Who this page is for.",
+    "pause" : 500
+  }, {
+    "text" : "You want to know what cip45-cli protects, against whom, and what it deliberately leaves to others. The page first lists every party that can see or touch a run, from the protocol as it ships (see the link, as the program sees it); then it states what the design defends and what it accepts, each tied to a decision.",
+    "pause" : 400
+  } ],
+  "who-can-see-or-touch-a-run" : [ {
+    "text" : "Who can see or touch a run.",
+    "pause" : 500
+  }, {
+    "text" : "<!-- diagram: trust-boundaries --> <div class=\"diagram\"><a href=\"../diagrams/trust-boundaries.png?v=ab92109aefc155e8\"><img src=\"../diagrams/trust-boundaries.png?v=ab92109aefc155e8\" alt=\"The calling program and cip45-cli run on the person&#x27;s computer, Veridian with the keys on the phone; the tracker and STUN servers are public and untrusted; the two peers exchange signed and encrypted packets; anyone who sees the QR code can race to scan it.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"../diagrams/trust-boundaries.png?v=ab92109aefc155e8\">Open full size</a> · <a href=\"../diagrams/trust-boundaries.mmd?v=f6afdbe335a78b9e\">Mermaid source</a></p>",
+    "pause" : 400
+  }, {
+    "text" : "A table with 7 rows is shown here.",
+    "pause" : 400
+  }, {
+    "text" : "Every meerkat packet after the handshake is signed by its sender and encrypted to its receiver, so the tracker and the network can delay or drop the conversation but cannot read or change it. The meerkat signature identifies the transport peer only; it says nothing about which KERI identifier answers.",
+    "pause" : 400
+  } ],
+  "what-the-design-defends" : [ {
+    "text" : "What the design defends.",
+    "pause" : 500
+  }, {
+    "text" : "No wrong signature is handed over as a signature. The shape is always checked, and the signature is verified when the caller passes the key (what is checked before a signature is printed); a failure ends in its own group, \"unusable signature\" (exit status groups for the failures of a signature request)..",
+    "pause" : 300
+  }, {
+    "text" : "No answer the program cannot read is handed over as a result (an answer the program cannot read)..",
+    "pause" : 300
+  }, {
+    "text" : "An old QR code is useless. Every run has a new address and no secret is written to disk (a new address for every run)..",
+    "pause" : 300
+  }, {
+    "text" : "The text stays off the process list. It comes on standard input, byte for byte, and is checked before anything touches the network (the text to sign comes on standard input)..",
+    "pause" : 300
+  }, {
+    "text" : "A link never outlives its run. One request per scan, and the link is closed before the result is printed (one scan carries one request); both waits are bounded (both waits are bounded)..",
+    "pause" : 300
+  }, {
+    "text" : "The tracker and the network cannot read or change the conversation; they can only delay or drop it, which ends the run with \"tracker unreachable\" or \"link broken\"..",
+    "pause" : 300
+  } ],
+  "what-the-design-accepts" : [ {
+    "text" : "What the design accepts.",
+    "pause" : 500
+  }, {
+    "text" : "A stranger who scans first is served. The program accepts the first wallet that connects, with no confirmation step (see the first wallet that connects is served). What that wallet obtains depends on the request:",
+    "pause" : 400
+  }, {
+    "text" : "A signature request: the stranger reads the whole text and can return a signature made with their own keys. It fails the caller's key check when the caller passes the key (see what is checked before a signature is printed) and fails on chain. The text is disclosed..",
+    "pause" : 300
+  }, {
+    "text" : "An identifier request: the stranger answers with an identifier and OOBI address of their choosing, and the calling program receives it as if it were the person's. A tool such as ckeri could then register that identifier, paying the deposit from the person's funds. This consequence is accepted by the decision..",
+    "pause" : 300
+  }, {
+    "text" : "The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone.",
+    "pause" : 400
+  }, {
+    "text" : "Every run adds an entry to Veridian's connection history. Every run has a new address (see a new address for every run), so Veridian remembers each run as a separate connection. In exchange, a photo, screenshot or recording of an old QR code is useless, and no secret is ever written to disk.",
+    "pause" : 400
+  }, {
+    "text" : "The name on the approval screen is a hint, not a proof. The calling program chooses the name Veridian shows; the web address is fixed to the project's page (see the name shown on the approval screen). Any other program speaking the same protocol can declare the same name and address; the person decides by the text they are asked to sign.",
+    "pause" : 400
+  } ],
+  "_source" : {
+    "file" : "threat-model.md",
+    "sha256" : "62257fc0db85ae7ad5a1ecf3832db259a73076059fade440662aef1e34ed2ee0"
+  }
+}

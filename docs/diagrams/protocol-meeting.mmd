@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant P as cip45-cli
+  participant T as WebTorrent tracker
+  participant W as Veridian
+  P->>P: derive meerkat address from seed,<br/>swarm name from the address
+  P-->>W: QR code on the terminal holds the address<br/>(read by the person's camera)
+  P->>T: announce the swarm, with WebRTC offers
+  W->>T: announce the same swarm
+  T->>P: relay the wallet's answer to an offer
+  P-->>W: WebRTC data channel opens (direct, or relayed)
+  P->>W: BitTorrent handshake with the extension bit
+  W->>P: extension handshake: meerkat channel,<br/>signing and encryption public keys
+  Note over P,W: from here every packet is signed by its sender<br/>and encrypted to its receiver

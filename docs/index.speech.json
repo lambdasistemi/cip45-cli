@@ -6,7 +6,7 @@
     "text" : "You hold a KERI identity in the Veridian wallet on your phone, and you work with Cardano tools from a terminal. Today, to hand your identity to a terminal program you copy its OOBI address by hand, and nothing in a terminal can ask Veridian for a signature.",
     "pause" : 400
   }, {
-    "text" : "cip45-cli is a command-line program that opens a CIP-45 link to your wallet. It shows a QR code in the terminal; you scan it with Veridian; the program then obtains what the calling program asked for and prints it as JSON:",
+    "text" : "cip45-cli is a library, and a command-line program on top of it, that opens a CIP-45 link to your wallet. It shows a QR code in the terminal; you scan it with Veridian; the program then obtains what the calling program asked for and prints it as JSON:",
     "pause" : 400
   }, {
     "text" : "Hand over your identity. The program receives your identifier and its OOBI address, so a tool such as ckeri can register or rotate the identity on Cardano without anything typed by hand..",
@@ -18,7 +18,7 @@
     "text" : "Say no. If you refuse on the phone, or nobody answers in time, the program reports that and prints no signature..",
     "pause" : 300
   }, {
-    "text" : "<!-- diagram: context --> <div class=\"diagram\"><a href=\"diagrams/context.png?v=2e9bb6091881e9ba\"><img src=\"diagrams/context.png?v=2e9bb6091881e9ba\" alt=\"A calling program runs cip45-cli, which shows a QR code; the person scans it with Veridian; both peers meet through a public tracker and then talk over a direct encrypted channel.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"diagrams/context.png?v=2e9bb6091881e9ba\">Open full size</a> · <a href=\"diagrams/context.mmd?v=999529b46cd62147\">Mermaid source</a></p>",
+    "text" : "<!-- diagram: context --> <div class=\"diagram\"><a href=\"diagrams/context.png?v=b5b1a21688f1cd47\"><img src=\"diagrams/context.png?v=b5b1a21688f1cd47\" alt=\"A calling program runs cip45-cli, which shows a QR code; the person scans it with Veridian; both peers meet through a public tracker and then talk over a direct encrypted channel.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"diagrams/context.png?v=b5b1a21688f1cd47\">Open full size</a> · <a href=\"diagrams/context.mmd?v=999529b46cd62147\">Mermaid source</a></p>",
     "pause" : 400
   }, {
     "text" : "The calling program runs cip45-cli and reads its result. You only scan and approve. The phone and the terminal find each other through a public tracker, then talk over a direct encrypted channel.",
@@ -28,11 +28,29 @@
     "text" : "Status.",
     "pause" : 500
   }, {
-    "text" : "This repository is in its design phase. Nothing ships yet. The design is settled one ruling at a time, recorded with the owner's words, and then stated as a formal model before any implementation starts.",
+    "text" : "This repository is in its design phase. Nothing ships yet. The design is settled one decision at a time, recorded with the owner's words, and then stated as a formal model before any implementation starts.",
+    "pause" : 400
+  }, {
+    "text" : "Where to read next:",
+    "pause" : 400
+  }, {
+    "text" : "User stories: what a person and a calling program see, run by run..",
+    "pause" : 300
+  }, {
+    "text" : "Decisions: every decision, with the question, the owner's words and what it means..",
+    "pause" : 300
+  }, {
+    "text" : "One run, from start to result: the states of a run and every outcome it can end with..",
+    "pause" : 300
+  }, {
+    "text" : "How the parts fit, the link, as the program sees it and who can do what..",
+    "pause" : 300
+  }, {
+    "text" : "Still open: the implementation language, the exit status numbers and the JSON field names.",
     "pause" : 400
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "eee19b13aff2d3fed315a3606f804eef53bc8160fb0b55a90f8d20f471114fe9"
+    "sha256" : "312a5ae221db1fe193d2a074a41a08441aa8f712ad10420761582c0b8ac19dd1"
   }
 }

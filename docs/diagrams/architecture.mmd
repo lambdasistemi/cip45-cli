@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph program["The program"]
+    args["Arguments<br/>request, text, limits, key"]
+    out["Output<br/>QR and progress on standard error<br/>one JSON object on standard output<br/>exit status"]
+  end
+  subgraph library["The library"]
+    run["One run<br/>states, limits, outcome"]
+    check["Signature check<br/>shape, optional key"]
+    rpc["Wallet calls<br/>connect, interface, request, answer"]
+    meerkat["Meerkat<br/>seed, address, signed and encrypted packets"]
+    wire["BitTorrent wire<br/>handshake, extension protocol"]
+    rtc["WebRTC data channel"]
+    tracker["Tracker client<br/>swarm, offers, answers"]
+  end
+  caller(["Calling program"]) -- "runs" --> args
+  caller -. "or links" .-> run
+  args -- "one request" --> run
+  run -- "one outcome" --> out
+  out -- "reads" --> caller
+  run -- "returned signature" --> check
+  run -- "request, limits" --> rpc
+  rpc -- "messages" --> meerkat
+  meerkat -- "packets" --> wire
+  wire -- "bytes" --> rtc
+  rtc -- "signalling" --> tracker

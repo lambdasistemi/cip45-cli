@@ -1,0 +1,12 @@
+flowchart LR
+  evidence["Evidence<br/>runs with Veridian,<br/>library and wallet source"]
+  question["One question<br/>with its binding facts"]
+  owner{{"Project owner"}}
+  record["Decisions record<br/>owner's words and meaning"]
+  model["Formal model of the link<br/>states, outcomes, theorems"]
+  code["Implementation<br/>conforms to the model"]
+  evidence -- "informs" --> question
+  question -- "put to" --> owner
+  owner -- "rules" --> record
+  record -- "is stated as" --> model
+  model -- "governs" --> code

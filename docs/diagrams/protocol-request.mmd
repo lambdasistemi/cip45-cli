@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  participant P as cip45-cli
+  participant W as Veridian
+  actor U as Person with the phone
+  W->>P: connect (wallet name, version, autoconnect wish)
+  P->>W: connected (program name and address)
+  W->>P: api (method lists, experimental calls offered)
+  P->>W: api accepted
+  alt identifier request
+    P->>W: getKeriIdentifier
+    W->>P: identifier and OOBI address
+  else signature request
+    P->>W: signKeri (identifier, text)
+    W->>U: approval screen: program name, identifier, text
+    U->>W: approve or decline
+    W->>P: signature, or error code and text
+  end
+  P->>W: shutdown ("server is closing connections"), then leave
