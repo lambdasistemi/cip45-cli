@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block extrahead %}
+<link id="cip45-dark-palette" href="{{ 'css/palettes/dark.css' | url }}" rel="stylesheet" media="(prefers-color-scheme: dark)">
+<script src="{{ 'javascripts/palette.js' | url }}?v=c887385cbad8d2f3"></script>
+{% endblock %}
+{% block side_panel %}
+<aside id="terminal-mkdocs-side-panel">
+  <details id="cip45-navigation">
+    <summary>Explore cip45-cli</summary>
+    {% include "partials/side-nav/side-nav.html" %}
+    {% include "partials/side-panel/side-toc.html" %}
+  </details>
+</aside>
+{% endblock %}
