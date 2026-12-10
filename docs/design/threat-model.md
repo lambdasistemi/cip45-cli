@@ -7,8 +7,8 @@ You want to know what cip45-cli protects, against whom, and what it deliberately
 ## Who can see or touch a run
 
 <!-- diagram: trust-boundaries -->
-<div class="diagram"><a href="../diagrams/trust-boundaries.png?v=ab92109aefc155e8"><img src="../diagrams/trust-boundaries.png?v=ab92109aefc155e8" alt="The calling program and cip45-cli run on the person&#x27;s computer, Veridian with the keys on the phone; the tracker and STUN servers are public and untrusted; the two peers exchange signed and encrypted packets; anyone who sees the QR code can race to scan it." width="784" loading="lazy"></a></div>
-<p class="diagram-links"><a href="../diagrams/trust-boundaries.png?v=ab92109aefc155e8">Open full size</a> · <a href="../diagrams/trust-boundaries.mmd?v=f6afdbe335a78b9e">Mermaid source</a></p>
+<div class="diagram"><a href="../diagrams/trust-boundaries.png?v=246debf0a1293a1e"><img src="../diagrams/trust-boundaries.png?v=246debf0a1293a1e" alt="The calling program and cip45-cli run on the person&#x27;s computer, Veridian with the keys on the phone; the tracker and STUN servers are public and untrusted; the two peers exchange signed and encrypted packets; anyone who sees the QR code can race to scan it." width="784" loading="lazy"></a></div>
+<p class="diagram-links"><a href="../diagrams/trust-boundaries.png?v=246debf0a1293a1e">Open full size</a> · <a href="../diagrams/trust-boundaries.mmd?v=f6afdbe335a78b9e">Mermaid source</a></p>
 
 | Party | What it sees | What it can do |
 |---|---|---|

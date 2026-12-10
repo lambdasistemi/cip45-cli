@@ -7,8 +7,8 @@ You are writing a program that calls cip45-cli, or you are building the formal m
 ## The states of one run
 
 <!-- diagram: lifecycle -->
-<div class="diagram"><a href="../diagrams/lifecycle.png?v=0f5a905f6db40460"><img src="../diagrams/lifecycle.png?v=0f5a905f6db40460" alt="One run goes from starting, to announcing at the tracker, to waiting for the scan, to connected, to waiting for the answer, optionally to checking the signature, to closing the link; every failure leads to the end with its own outcome, and the run always ends by printing one JSON object." width="784" loading="lazy"></a></div>
-<p class="diagram-links"><a href="../diagrams/lifecycle.png?v=0f5a905f6db40460">Open full size</a> · <a href="../diagrams/lifecycle.mmd?v=453745694ada9a97">Mermaid source</a></p>
+<div class="diagram"><a href="../diagrams/lifecycle.png?v=22766e041ea43f29"><img src="../diagrams/lifecycle.png?v=22766e041ea43f29" alt="One run goes from starting, to announcing at the tracker, to waiting for the scan, to connected, to waiting for the answer, optionally to checking the signature, to closing the link; every failure leads to the end with its own outcome, and the run always ends by printing one JSON object." width="784" loading="lazy"></a></div>
+<p class="diagram-links"><a href="../diagrams/lifecycle.png?v=22766e041ea43f29">Open full size</a> · <a href="../diagrams/lifecycle.mmd?v=2095f4cdae4f2ae6">Mermaid source</a></p>
 
 - **Starting**: the program reads its arguments: which request (identifier or signature), and for a signature the identifier, with the text read from standard input byte for byte; the two waiting limits; optionally the expected public key. Invalid arguments, or a text that is empty or not valid UTF-8, end the run with the outcome "bad usage" before anything touches the network.
 - **Announcing**: the program creates a new address (see [a new address for every run](decisions.md#a-new-address-for-every-run)), joins its swarm on every tracker of its list (see [the trackers the program announces on](decisions.md#the-trackers-the-program-announces-on)) and shows the QR code on the terminal. If none of the trackers answers, the run ends with "tracker unreachable".
@@ -18,7 +18,7 @@ You are writing a program that calls cip45-cli, or you are building the formal m
 - **Checking the signature**: only after a signature request. The returned text must be a well-formed Ed25519 signature in KERI text form, and, when the caller passed the expected key, it must verify over the exact UTF-8 bytes of the text (see [what is checked before a signature is printed](decisions.md#what-is-checked-before-a-signature-is-printed)).
 - **Closing**: when a link is open, the program tells the wallet it is shutting down and leaves the channel before printing the result.
 
-Ctrl-C ends the run from any state with "interrupted", closing the link first if one is open.
+Ctrl-C ends the run with "interrupted", closing the link first if one is open, from any state before the outcome is decided. Once it is decided, Ctrl-C or a broken link only cuts the closing short and the decided outcome is printed (see [once the result is in, it is kept](decisions.md#once-the-result-is-in-it-is-kept)).
 
 ## Every outcome
 

@@ -6,7 +6,7 @@
     "text" : "You want to know why cip45-cli behaves the way it does. Every behaviour of the program traces to a decision the project owner made, recorded here with the owner's exact words, the date, the question that was put, and what the decision means for the program. A recommendation that was put to the owner but not adopted is not a decision, and it is marked as such where it matters.",
     "pause" : 400
   }, {
-    "text" : "<!-- diagram: decisions --> <div class=\"diagram\"><a href=\"../diagrams/decisions.png?v=2f661defcc3c2e54\"><img src=\"../diagrams/decisions.png?v=2f661defcc3c2e54\" alt=\"Evidence informs one question; the owner rules; the ruling is recorded, stated in the formal model, and the model governs the implementation.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"../diagrams/decisions.png?v=2f661defcc3c2e54\">Open full size</a> · <a href=\"../diagrams/decisions.mmd?v=5ebb5c3db8234317\">Mermaid source</a></p>",
+    "text" : "<!-- diagram: decisions --> <div class=\"diagram\"><a href=\"../diagrams/decisions.png?v=21b2a81dcf8fc53f\"><img src=\"../diagrams/decisions.png?v=21b2a81dcf8fc53f\" alt=\"Evidence informs one question; the owner rules; the ruling is recorded, stated in the formal model, and the model governs the implementation.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"../diagrams/decisions.png?v=21b2a81dcf8fc53f\">Open full size</a> · <a href=\"../diagrams/decisions.mmd?v=5ebb5c3db8234317\">Mermaid source</a></p>",
     "pause" : 400
   }, {
     "text" : "The design is settled one question at a time. Each answer below is the owner's; the meaning that follows it is how the design record reads it, and the formal model of the link is built from these meanings.",
@@ -42,6 +42,22 @@
     "pause" : 400
   }, {
     "text" : "Meaning: \"wallet could not sign\" ends in the group \"refused or declined\". \"Malformed signature\" and \"signature does not verify\" end in a seventh group, \"unusable signature\". This adds to one JSON object for every outcome; nothing there is replaced.",
+    "pause" : 400
+  } ],
+  "once-the-result-is-in-it-is-kept" : [ {
+    "text" : "Once the result is in, it is kept.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-10.",
+    "pause" : 400
+  }, {
+    "text" : "The question: after the wallet answers, the program decides the outcome and closes the link before printing it. When Ctrl-C arrives, or the link breaks, while the link is being closed, does the run end with the result already received, or with \"interrupted\" or \"link broken\"? The facts shown: \"interrupted\" would throw away a signature the person has already approved, and the phone leaving first is normal once it has answered.",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"keep the result\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the outcome decided when the answer arrived is final. Ctrl-C or a broken link while the link is closing only ends the closing early; the run prints the outcome already decided, for example \"signature received\" with the signature, and its exit status.",
     "pause" : 400
   } ],
   "an-answer-the-program-cannot-read" : [ {
@@ -182,7 +198,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "b68adee4b30c3e1b02bfd6c4af1d1d883eaf9c65dd561d315a5bd529e2fedbad"
+    "sha256" : "a4b0405d7306fdfbeb906eb7dc1e6901640ee13bf490b326faeef815d0078aab"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",

@@ -5,8 +5,8 @@
 You want to know why cip45-cli behaves the way it does. Every behaviour of the program traces to a decision the project owner made, recorded here with the owner's exact words, the date, the question that was put, and what the decision means for the program. A recommendation that was put to the owner but not adopted is not a decision, and it is marked as such where it matters.
 
 <!-- diagram: decisions -->
-<div class="diagram"><a href="../diagrams/decisions.png?v=2f661defcc3c2e54"><img src="../diagrams/decisions.png?v=2f661defcc3c2e54" alt="Evidence informs one question; the owner rules; the ruling is recorded, stated in the formal model, and the model governs the implementation." width="784" loading="lazy"></a></div>
-<p class="diagram-links"><a href="../diagrams/decisions.png?v=2f661defcc3c2e54">Open full size</a> · <a href="../diagrams/decisions.mmd?v=5ebb5c3db8234317">Mermaid source</a></p>
+<div class="diagram"><a href="../diagrams/decisions.png?v=21b2a81dcf8fc53f"><img src="../diagrams/decisions.png?v=21b2a81dcf8fc53f" alt="Evidence informs one question; the owner rules; the ruling is recorded, stated in the formal model, and the model governs the implementation." width="784" loading="lazy"></a></div>
+<p class="diagram-links"><a href="../diagrams/decisions.png?v=21b2a81dcf8fc53f">Open full size</a> · <a href="../diagrams/decisions.mmd?v=5ebb5c3db8234317">Mermaid source</a></p>
 
 The design is settled one question at a time. Each answer below is the owner's; the meaning that follows it is how the design record reads it, and the formal model of the link is built from these meanings.
 
@@ -150,3 +150,13 @@ The question: the first wallet to connect is served, and it may not be Veridian,
 The owner: "accepted"
 
 Meaning: the run ends with "unexpected answer", in the group "wrong wallet", carrying what was received, when the wallet answers with an error whose code is not 1, 2 or 3 or has no code, or answers an identifier request with an identifier that is not a well-formed KERI identifier in text form or an OOBI address that is not an http or https URL. Nothing from such an answer is printed as an identifier or a signature.
+
+## Once the result is in, it is kept
+
+Decided on 2026-12-10.
+
+The question: after the wallet answers, the program decides the outcome and closes the link before printing it. When Ctrl-C arrives, or the link breaks, while the link is being closed, does the run end with the result already received, or with "interrupted" or "link broken"? The facts shown: "interrupted" would throw away a signature the person has already approved, and the phone leaving first is normal once it has answered.
+
+The owner: "keep the result"
+
+Meaning: the outcome decided when the answer arrived is final. Ctrl-C or a broken link while the link is closing only ends the closing early; the run prints the outcome already decided, for example "signature received" with the signature, and its exit status.
