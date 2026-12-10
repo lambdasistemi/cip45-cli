@@ -23,6 +23,7 @@ stateDiagram-v2
   WaitingForAnswer: Waiting for the answer
   CheckingSignature: Checking the signature
   note right of Ended
-    Ctrl-C in any state ends here
-    with the outcome "interrupted"
+    Ctrl-C before the outcome is decided
+    ends here with "interrupted";
+    in Closing it keeps the decided outcome
   end note

@@ -54,6 +54,7 @@ As the person at the terminal, I want Ctrl-C to end the run at any moment, so th
 Acceptance:
 
 - At any point, Ctrl-C ends the run: the link, if open, is closed, the program prints one JSON object naming the outcome "interrupted", and ends with a non-zero status in the group "interrupted".
+- When Ctrl-C comes after the wallet has answered, while the link is closing, the answer is kept: the program prints the outcome it had already received, for example "signature received" with the signature.
 
 ## The link or the network fails
 

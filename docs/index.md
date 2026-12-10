@@ -11,8 +11,8 @@ cip45-cli is a library, and a command-line program on top of it, that opens a CI
 - **Say no.** If you refuse on the phone, or nobody answers in time, the program reports that and prints no signature.
 
 <!-- diagram: context -->
-<div class="diagram"><a href="diagrams/context.png?v=b5b1a21688f1cd47"><img src="diagrams/context.png?v=b5b1a21688f1cd47" alt="A calling program runs cip45-cli, which shows a QR code; the person scans it with Veridian; both peers meet through a public tracker and then talk over a direct encrypted channel." width="784" loading="lazy"></a></div>
-<p class="diagram-links"><a href="diagrams/context.png?v=b5b1a21688f1cd47">Open full size</a> · <a href="diagrams/context.mmd?v=999529b46cd62147">Mermaid source</a></p>
+<div class="diagram"><a href="diagrams/context.png?v=49bcf2af5982c704"><img src="diagrams/context.png?v=49bcf2af5982c704" alt="A calling program runs cip45-cli, which shows a QR code; the person scans it with Veridian; both peers meet through a public tracker and then talk over a direct encrypted channel." width="784" loading="lazy"></a></div>
+<p class="diagram-links"><a href="diagrams/context.png?v=49bcf2af5982c704">Open full size</a> · <a href="diagrams/context.mmd?v=999529b46cd62147">Mermaid source</a></p>
 
 The calling program runs cip45-cli and reads its result. You only scan and approve. The phone and the terminal find each other through a public tracker, then talk over a direct encrypted channel.
 

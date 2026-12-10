@@ -7,8 +7,8 @@ You are going to build cip45-cli, write the formal model, or link the library fr
 ## The parts
 
 <!-- diagram: architecture -->
-<div class="diagram"><a href="../diagrams/architecture.png?v=aa07ecd26b24a16a"><img src="../diagrams/architecture.png?v=aa07ecd26b24a16a" alt="The calling program runs the program or links the library; the program turns arguments into one request and the outcome into one JSON object and exit status; inside the library one run drives the wallet calls over meerkat, the BitTorrent wire and the WebRTC channel, which meets its peer through the tracker client, and hands a returned signature to the signature check." width="784" loading="lazy"></a></div>
-<p class="diagram-links"><a href="../diagrams/architecture.png?v=aa07ecd26b24a16a">Open full size</a> · <a href="../diagrams/architecture.mmd?v=07cc3d12c19618cd">Mermaid source</a></p>
+<div class="diagram"><a href="../diagrams/architecture.png?v=1a71700f3908ce32"><img src="../diagrams/architecture.png?v=1a71700f3908ce32" alt="The calling program runs the program or links the library; the program turns arguments into one request and the outcome into one JSON object and exit status; inside the library one run drives the wallet calls over meerkat, the BitTorrent wire and the WebRTC channel, which meets its peer through the tracker client, and hands a returned signature to the signature check." width="784" loading="lazy"></a></div>
+<p class="diagram-links"><a href="../diagrams/architecture.png?v=1a71700f3908ce32">Open full size</a> · <a href="../diagrams/architecture.mmd?v=07cc3d12c19618cd">Mermaid source</a></p>
 
 cip45-cli is a library and a program on top of it (see [a library and a program on top of it](decisions.md#a-library-and-a-program-on-top-of-it)). A calling program either runs the program and reads its JSON, or links the library and receives the outcome as a value. Both see the same set of outcomes, listed in [one run, from start to result](lifecycle.md#every-outcome).
 

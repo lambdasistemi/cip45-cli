@@ -52,7 +52,7 @@
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "d2418e48044d3fcc5f7197093edb20be44654d03b9b6c477c2926e55aa19cb36"
+    "sha256" : "41079b32a5043ae9bf489a964df5932af71581c144e036e3fbaf4eee72032ac1"
   },
   "nobody-scans-or-nobody-answers" : [ {
     "text" : "Nobody scans, or nobody answers.",
@@ -144,6 +144,9 @@
     "pause" : 400
   }, {
     "text" : "At any point, Ctrl-C ends the run: the link, if open, is closed, the program prints one JSON object naming the outcome \"interrupted\", and ends with a non-zero status in the group \"interrupted\"..",
+    "pause" : 300
+  }, {
+    "text" : "When Ctrl-C comes after the wallet has answered, while the link is closing, the answer is kept: the program prints the outcome it had already received, for example \"signature received\" with the signature..",
     "pause" : 300
   } ]
 }
