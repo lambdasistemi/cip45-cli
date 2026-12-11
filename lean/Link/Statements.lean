@@ -431,6 +431,24 @@ theorem announcingEndsWithinLimit {e t obs} (reachable : Reachable p c (.announc
         obs = .printed (.interrupted .announcing))) := by
   sorry
 
+/-- The wait for the trackers is bounded. Given any run, when its history is read, then the run
+received at most the tracker limit's number of ticks while announcing, and every step that left
+Announcing was a tracker answer that started the scan wait at zero, an ending with tracker
+unreachable, or Ctrl-C ending the run as interrupted. -/
+theorem trackerWaitBounded (run : Run p c h s) :
+    h.countP (fun row => match row.before, row.event with
+      | .announcing _, .tick => true
+      | _, _ => false) ≤ p.trackerLimit.val ∧
+    ∀ pre row post n, h = pre ++ row :: post → row.before = .announcing n →
+      let next := match post with
+        | [] => s
+        | following :: _ => following.before
+      (∃ m, next = .announcing m) ∨
+      (row.event = .trackerAnswered ∧ next = .waitingForScan 0) ∨
+      (∃ failure, next = .ended (.trackerUnreachable failure)) ∨
+      (row.event = .interrupt ∧ next = .ended (.interrupted .announcing)) := by
+  sorry
+
 /-- One scan carries one request. Given any run, when its sends are counted,
 then it sent nothing or exactly the request supplied in its parameters. -/
 theorem oneRequestPerRun (run : Run p c h s) : sent h = [] ∨ sent h = [p.request] := by
