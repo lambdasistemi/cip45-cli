@@ -177,9 +177,9 @@ Meaning: the outcome decided when the answer arrived is final. Ctrl-C or a broke
 
 Decided on 2026-12-11.
 
-The question put to the owner was "F4, a repeat connection from the same address. ... The model, on my instruction, acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that. The auditor points out that a wallet presenting the held address with a different declared name would be acknowledged, and that this edge sits outside your rulings. Is a connection from the address already held the same wallet, to be acknowledged, or another wallet, to be refused?"
+The question put to the owner: the model acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that, so a wallet presenting the held address with a different declared name would be acknowledged, an edge no earlier decision covered. Is a wallet connecting again from the held address, possibly with a different declared name, the same wallet, to be acknowledged, or another wallet, to be refused?
 
-The owner answered “F4 ok” (typed “G4 ok”).
+The owner answered “ok”; the reply named the question by its internal label, which is left off this page.
 
 The program identifies the connected wallet by its address. If that address connects again, even with a different name or offered calls, the program acknowledges the peer and keeps the held wallet, calls or elapsed time exactly as they were. The acknowledgement sends no request and decides no outcome. A different address receives a refusal.
 

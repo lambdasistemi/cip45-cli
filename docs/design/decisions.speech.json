@@ -35,10 +35,10 @@
     "text" : "Decided on 2026-12-11.",
     "pause" : 400
   }, {
-    "text" : "The question put to the owner was \"F4, a repeat connection from the same address. ... The model, on my instruction, acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that. The auditor points out that a wallet presenting the held address with a different declared name would be acknowledged, and that this edge sits outside your rulings. Is a connection from the address already held the same wallet, to be acknowledged, or another wallet, to be refused?\"",
+    "text" : "The question put to the owner: the model acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that, so a wallet presenting the held address with a different declared name would be acknowledged, an edge no earlier decision covered. Is a wallet connecting again from the held address, possibly with a different declared name, the same wallet, to be acknowledged, or another wallet, to be refused?",
     "pause" : 400
   }, {
-    "text" : "The owner answered “F4 ok” (typed “G4 ok”).",
+    "text" : "The owner answered “ok”; the reply named the question by its internal label, which is left off this page.",
     "pause" : 400
   }, {
     "text" : "The program identifies the connected wallet by its address. If that address connects again, even with a different name or offered calls, the program acknowledges the peer and keeps the held wallet, calls or elapsed time exactly as they were. The acknowledgement sends no request and decides no outcome. A different address receives a refusal.",
@@ -246,7 +246,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "adbe95c4ab242edafd2b75e21bca9c001e81b247601296d43d1e0ec0e3aa3dad"
+    "sha256" : "30fe2e336a21bd3bb7389985c7a64334439189899b9dbfa99f62aa1361bb4319"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",
