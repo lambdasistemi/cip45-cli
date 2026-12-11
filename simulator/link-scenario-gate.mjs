@@ -641,6 +641,19 @@ async function sectionPage(env, html) {
       const txt = $('narration').textContent;
       if (!/refused: event-outside-state/.test(txt) || !/has no transition for/.test(txt)) problems.push(`page: the refused step does not show its reason: ${txt.slice(0, 160)}`);
     }
+    // story 6: the tracker limit passes, and the printed outcome says which limit
+    picker.value = '6'; picker.dispatchEvent(win.makeEvent('change'));
+    const lim = L.app.nodes.find(n => n.record && n.record.ok && L.ctorOf(n.record.event) === 'tick' && L.ctorOf(n.record.state) === 'ended'
+      && L.ctorOf(n.record.state.ended.outcome) === 'trackerUnreachable' && L.ctorOf(n.record.state.ended.outcome.trackerUnreachable.failure) === 'limitReached');
+    if (!lim) problems.push('page: story 6 draws no tracker-limit branch');
+    else {
+      L.goTo(lim.id);
+      const want = 'tracker unreachable: the tracker limit of ' + lim.record.state.ended.outcome.trackerUnreachable.failure.limitReached.limit + ' tick';
+      if (!/Ended/.test($('state-name').textContent) || !$('narration').textContent.includes(want) || !$('where').textContent.includes(want)) problems.push(`page: the tracker-limit branch does not show “${want}” (${$('state-name').textContent}; ${$('narration').textContent.slice(0, 160)})`);
+    }
+    picker.value = '1'; picker.dispatchEvent(win.makeEvent('change'));
+    while (!$('hist-next').disabled) $('hist-next').click();
+    [...$('tree').querySelectorAll('.node.no')][0].dispatchEvent(win.makeEvent('click'));
     // the branches panel switches a branch
     const n0 = L.app.cursor;
     const fork = [...$('branches').querySelectorAll('.branch')];
@@ -803,6 +816,7 @@ async function selftest(env) {
     for (const [name, page, expect] of [
       ['an element of the contract removed', env.page.replace('id="history-drawer"', 'id="history-gone"'), /no #history-drawer/],
       ['a page script that throws', env.page.replace('function renderTree() {', 'function renderTree() { throw new Error("dead tree");'), /dead tree/],
+      ['the tracker limit no longer shown in the outcome', env.page.replace('the tracker limit of ${f.failure.limitReached.limit}', 'the limit'), /the tracker-limit branch does not show/],
       ['the page self-test emptied of stories', env.page.replace('/* @@SCENARIOS@@ */\nconst SCENARIOS = ', '/* @@SCENARIOS@@ */\nconst SCENARIOS = [] || '), /picker offers|zero stories|titled|errors on load/],
     ]) {
       run++;

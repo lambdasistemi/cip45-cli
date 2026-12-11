@@ -396,7 +396,7 @@
     <button type="button" class="ghost danger" id="btn-reset" title="a new run in free play">Reset</button>
   </div>
 </header>
-<p id="status-line"><strong>Status: accepted design.</strong> This page plays the accepted model, <a href="https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean"><code>lean/Link/Machine.lean</code></a> at commit <code>f8a646b</code>, not a program: nothing ships yet, and no program or library is released.</p>
+<p id="status-line"><strong>Status: design, revision 2.</strong> This page plays revision 2 of the link model, <a href="https://github.com/lambdasistemi/cip45-cli/blob/a4b1ef4ff9c3548856468013fbd3998f5803079a/lean/Link/Machine.lean"><code>lean/Link/Machine.lean</code></a> at commit <code>a4b1ef4</code> (<a href="https://github.com/lambdasistemi/cip45-cli/issues/42">issue 42</a>): a clock and a limit while announcing on the trackers, and outcomes that carry what failed, the error code and its text. It is not a program: nothing ships yet, and no program or library is released.</p>
 <div id="hud" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <main>
@@ -417,7 +417,7 @@
       <span id="pos">0 / 0</span>
     </div>
     <div id="where"></div>
-    <details id="pots"><summary>What the words mean: the states of a run, the two limits, the checks and the exit groups</summary>
+    <details id="pots"><summary>What the words mean: the states of a run, the three limits, the checks and the exit groups</summary>
       <svg id="hub" role="img" aria-label="the states of a run: Starting, Announcing, Waiting for the scan, Connected, Waiting for the answer, Closing the link, Ended"></svg>
       <dl id="pots-dl"></dl>
     </details>
@@ -456,15 +456,15 @@
     </details>
 
     <details class="card" id="numbers-drawer">
-      <summary>The run in numbers <small>the state, the wallet held, the clocks, the outcome and its group</small></summary>
+      <summary>The run in numbers <small>the state, the wallet held, the clocks, the outcome, what it carries and its group</small></summary>
       <div id="state-name">Starting</div>
       <div id="run-numbers"></div>
       <div id="verdict"></div>
     </details>
 
     <details class="card wide" id="chart-drawer">
-      <summary>The two clocks over the play <small>scan ticks against the scan limit, answer ticks against the answer limit · the current branch</small></summary>
-      <canvas id="value-chart" width="640" height="200" role="img" aria-label="the elapsed ticks of the scan wait and of the answer wait, step by step"></canvas>
+      <summary>The three clocks over the play <small>tracker ticks against the tracker limit, scan ticks against the scan limit, answer ticks against the answer limit · the current branch</small></summary>
+      <canvas id="value-chart" width="640" height="270" role="img" aria-label="the elapsed ticks of the wait for the trackers, of the scan wait and of the answer wait, step by step"></canvas>
     </details>
 
     <details class="card" id="history-drawer">
@@ -475,6 +475,7 @@
     <details class="card about" id="about-drawer">
       <summary>What this is <small>and is not</small></summary>
       <p>A transcription of <code>lean/Link/Machine.lean</code>: the states of one run, the events (exactly the Lean's), what each step makes observable, and the one refusal the Lean has. The four checks (identifier, OOBI address, signature shape, verification) are tables you can read in the drawer above: a value passes exactly when it is listed. Every theorem of <code>lean/Link/Statements.lean</code> runs as a property on every step. Each story is a tree: the trunk and the branches it implies; click any node to jump there.</p>
+      <p>The model is revision 2 (<a href="https://github.com/lambdasistemi/cip45-cli/issues/42">issue 42</a>): while announcing, ticks count toward a tracker limit, and reaching it ends the run with tracker unreachable carrying that limit; declined, wallet could not sign and wallet timed out carry the error code and text; tracker unreachable and link broken carry what failed.</p>
       <p>Not here: the QR code itself, the trackers' protocol, encryption, real keys and signatures, the JSON encoding and the exit status numbers. A Lean natural number is unbounded; this page represents it exactly up to 2^53 − 1 and refuses anything beyond by name. What the Lean left open, and every place a story and the Lean disagree: <a href="LEAN-CLARITY/" target="_top">what the Lean left open</a>.</p>
     </details>
   </section>
@@ -1585,7 +1586,7 @@ function offersFor(actor, sess) {
   const ev = (kind, label, event) => out.push({ kind, label, event });
   switch (actor) {
     case 'caller': ev('start', 'run cip45-cli with these parameters', 'start'); break;
-    case 'trackers': ev('trackerAnswered', 'a tracker answers the announcement', 'trackerAnswered'); ev('noTrackerAnswered', 'no tracker answers', 'noTrackerAnswered'); break;
+    case 'trackers': ev('trackerAnswered', 'a tracker answers the announcement', 'trackerAnswered'); ev('noTrackerAnswered', 'no tracker answers: the tracker client reports what failed', mk('noTrackerAnswered', { failure: 'wss://tracker-a.example and wss://tracker-b.example refused the connection' })); break;
     case 'phone':
       ev('walletConnects', 'scan the QR code (Veridian offers both calls)', mk('walletConnects', { offeredCalls: ['identifier', 'signature'], wallet: PHONE }));
       ev('walletConnects', 'scan with a wallet that offers only signing', mk('walletConnects', { offeredCalls: ['signature'], wallet: PHONE }));
@@ -1603,9 +1604,9 @@ function offersFor(actor, sess) {
       ev('answerError', 'an error without a code', mk('answerError', { code: null, text: 'Something odd' }));
       break;
     case 'program': ev('proceed', 'send the one request to the connected wallet', 'proceed'); ev('closed', 'the link has finished closing', 'closed'); break;
-    case 'clock': ev('tick', 'one tick (a minute here)', 'tick'); break;
+    case 'clock': ev('tick', 'one tick (a minute here): it counts while announcing, waiting for the scan or for the answer', 'tick'); break;
     case 'phone2': ev('walletConnects', 'scan the same QR code', mk('walletConnects', { offeredCalls: ['identifier', 'signature'], wallet: PHONE2 })); break;
-    case 'network': ev('linkBroken', 'the link breaks', 'linkBroken'); break;
+    case 'network': ev('linkBroken', 'the link breaks: the transport reports what failed', mk('linkBroken', { failure: 'the data channel closed' })); break;
     case 'person': ev('interrupt', 'press Ctrl-C', 'interrupt'); break;
   }
   return out;
@@ -1646,7 +1647,7 @@ const INTEREST = {
   trackers: 'hold the announcement; answer it, or not',
   phone: 'holds the identifier and its keys; wants to answer only what you approve',
   program: 'holds the run; sends the one request and closes the link',
-  clock: 'holds the two limits; every tick counts toward one of them',
+  clock: 'holds the three limits: the trackers’, the scan’s and the answer’s; every tick counts toward one of them',
   phone2: 'holds a scan of the same QR code; wants to know whether it was accepted',
   network: 'holds nothing; can break the link at any time',
   person: 'holds Ctrl-C; wants never to be stuck',
@@ -1687,7 +1688,7 @@ function drawScene() {
       for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (((i * 7 + j) * 2654435761 >>> 3) % 3 === 0 || ((i < 2 || i > 4) && (j < 2 || j > 4))) qr.append(s('rect', { class: 'qr', x: i * 7, y: j * 7, width: 6, height: 6 }));
       g.append(qr);
     }
-    const limit = k === 'waitingForScan' ? p.scanLimit : k === 'waitingForAnswer' ? p.answerLimit : null;
+    const limit = k === 'announcing' ? p.trackerLimit : k === 'waitingForScan' ? p.scanLimit : k === 'waitingForAnswer' ? p.answerLimit : null;
     if (limit !== null) {
       const el = F.elapsed;
       g.append(s('rect', { class: 'track', x: -70, y: 42, width: 140, height: 8, rx: 4 }), s('rect', { class: 'fill', x: -70, y: 42, width: Math.max(0, Math.min(140, 140 * el / limit)), height: 8, rx: 4 }));
@@ -1701,7 +1702,7 @@ function drawScene() {
   {
     const q = layout.clock, path = pathTo(app.cursor);
     const ticks = path.filter(id => node(id).record && node(id).record.ok && ctorOf(node(id).record.event) === 'tick').length;
-    parts.push(s('g', { dataset: { obj: 'clock', key: 'clock' }, transform: `translate(${q.x},${q.y})` }, s('circle', { class: 'clock', r: 16 }), s('text', { class: 'clock-t start', x: 24, y: 5 }, `${ticks} tick${ticks === 1 ? '' : 's'} · scan ${p.scanLimit} · answer ${p.answerLimit}`)));
+    parts.push(s('g', { dataset: { obj: 'clock', key: 'clock' }, transform: `translate(${q.x},${q.y})` }, s('circle', { class: 'clock', r: 16 }), s('text', { class: 'clock-t start', x: 24, y: 5 }, `${ticks} tick${ticks === 1 ? '' : 's'} · trackers ${p.trackerLimit} · scan ${p.scanLimit} · answer ${p.answerLimit}`)));
   }
   // standard output: the one JSON object
   {
@@ -1923,6 +1924,7 @@ function renderWhere() {
   w.append(h('span', { class: 'state' + (k === 'closing' ? ' poisoned' : '') }, STATE_WORDS[k]));
   const held = heldBy(st);
   if (held) w.append(h('span', { class: 'tiny' }, `holds ${held.name} at ${held.address}`));
+  if (k === 'announcing') w.append(h('span', { class: 'tiny' }, `trackers: ${F.elapsed} of ${p.trackerLimit} tick${p.trackerLimit === 1 ? '' : 's'}`));
   if (k === 'waitingForScan') w.append(h('span', { class: 'tiny' }, `scan: ${F.elapsed} of ${p.scanLimit} ticks`));
   if (k === 'waitingForAnswer') w.append(h('span', { class: 'tiny' }, `answer: ${F.elapsed} of ${p.answerLimit} ticks`));
   if (k === 'closing' || k === 'ended') {
@@ -1936,7 +1938,7 @@ function renderWhere() {
 const HUB = { starting: [60, 50], announcing: [190, 50], waitingForScan: [330, 50], connected: [470, 50], waitingForAnswer: [610, 50], closing: [470, 160], ended: [190, 160] };
 const HUB_EDGES = [['starting', 'announcing', 'start'], ['announcing', 'waitingForScan', 'tracker ✓'], ['waitingForScan', 'connected', 'scan'], ['connected', 'waitingForAnswer', 'proceed'],
   ['waitingForAnswer', 'closing', 'answer · tick · Ctrl-C'], ['connected', 'closing', 'no call · Ctrl-C'], ['closing', 'ended', 'closed · Ctrl-C · broken'],
-  ['starting', 'ended', 'bad usage · Ctrl-C'], ['announcing', 'ended', 'no tracker · Ctrl-C'], ['waitingForScan', 'ended', 'scan limit · Ctrl-C']];
+  ['starting', 'ended', 'bad usage · Ctrl-C'], ['announcing', 'ended', 'no tracker · tracker limit · Ctrl-C'], ['waitingForScan', 'ended', 'scan limit · Ctrl-C']];
 function renderHub(word) {
   const svg = $('hub'); if (!svg) return;
   clear(svg); svg.setAttribute('viewBox', '0 0 680 236');
@@ -1965,6 +1967,7 @@ function renderPots() {
   const dl = clear($('pots-dl'));
   const row = (t, d) => dl.append(h('dt', {}, t), h('dd', {}, d));
   row('a tick', 'The Lean counts time in ticks and leaves the unit open. This page plays one tick as one minute, so the stories’ five minutes are five ticks.');
+  row('tracker limit (' + p.trackerLimit + ')', 'How many ticks the run announces on the trackers before it gives up. The tick that reaches it ends the run with tracker unreachable, carrying the limit. The tracker client’s 15 seconds are less than one tick here, so the stories pass one tick.');
   row('scan limit (' + p.scanLimit + ')', 'How many ticks the QR code waits for a wallet to connect. The tick that reaches it ends the run with scan timed out.');
   row('answer limit (' + p.answerLimit + ')', 'How many ticks the run waits for the wallet’s answer once the request is sent. The tick that reaches it decides answer timed out; the link then closes.');
   row('the checks', 'Four decisions the Lean leaves abstract: is this an identifier, is this OOBI address an HTTP URL, is this a well-formed signature, does it verify with this key over these bytes. Here each is a table: a value passes exactly when it is listed (the parameters drawer shows them).');
@@ -2070,7 +2073,7 @@ function renderChecks() {
   const row = (k, v) => h('tr', {}, h('td', {}, k), h('td', {}, v));
   const req = p.request === 'identifier' ? 'identifier' : `signature by ${p.request.signature.identifier} over ${textOf(p.request.signature.text)} (${p.request.signature.text.length} bytes)`;
   clear($('params-table')).append(h('table', {}, h('tbody', {}, row('request', req), row('arguments valid', String(p.argumentsValid)), row('scan limit', p.scanLimit + ' ticks'),
-    row('answer limit', p.answerLimit + ' ticks'), row('expected key', p.expectedKey === null ? 'none passed' : p.expectedKey), row('declared name', p.declaredName === null ? 'none passed (“cip45-cli”)' : p.declaredName),
+    row('answer limit', p.answerLimit + ' ticks'), row('tracker limit', p.trackerLimit + (p.trackerLimit === 1 ? ' tick' : ' ticks')), row('expected key', p.expectedKey === null ? 'none passed' : p.expectedKey), row('calling program’s name', p.callerName === null ? 'none passed (“cip45-cli”)' : p.callerName),
     row('trackers', p.trackers.join(', ') || 'none'))));
   clear($('checks-table')).append(h('table', {}, h('tbody', {},
     row('well-formed identifiers', c.wellFormedIdentifier.join(', ') || 'none'), row('HTTP URLs', c.isHttpUrl.join(', ') || 'none'),
@@ -2115,17 +2118,17 @@ function renderChart() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const dpr = window.devicePixelRatio || 1;
-  const W = Math.max(300, canvas.clientWidth || 640), H = 200;
+  const W = Math.max(300, canvas.clientWidth || 640), H = 270;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const css = getComputedStyle(document.documentElement);
   const col = v => (css.getPropertyValue(v) || '').trim() || '#888';
   ctx.clearRect(0, 0, W, H);
   const path = currentPath(), tl = path.map(node), n = tl.length, cursorI = path.indexOf(app.cursor);
-  const left = 46, right = 10, top = 8, gap = 10, laneH = (H - top - 22 - gap) / 2;
+  const left = 46, right = 10, top = 8, gap = 10, laneH = (H - top - 22 - 2 * gap) / 3;
   const x = i => left + (n > 1 ? (W - left - right) * i / (n - 1) : (W - left - right) / 2);
   ctx.font = '10px ' + col('--mono');
-  [['waitingForScan', 'scanLimit', '--accent', 'scan'], ['waitingForAnswer', 'answerLimit', '--warn', 'answer']].forEach(([state, lim, cv, label], li) => {
+  [['announcing', 'trackerLimit', '--ok', 'tracker'], ['waitingForScan', 'scanLimit', '--accent', 'scan'], ['waitingForAnswer', 'answerLimit', '--warn', 'answer']].forEach(([state, lim, cv, label], li) => {
     const y0 = top + li * (laneH + gap), y1 = y0 + laneH;
     const max = Math.max(1, ...tl.map(t => t.session.params[lim]));
     const vals = tl.map(t => (ctorOf(t.session.state) === state ? fieldsOf(t.session.state).elapsed : null));
