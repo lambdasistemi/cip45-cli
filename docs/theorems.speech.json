@@ -3,13 +3,13 @@
     "text" : "Reading the statements.",
     "pause" : 500
   }, {
-    "text" : "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. At the accepted revision every statement is proved in Lean, and the build contains no placeholder proofs. The next revision of the model, below, changes some of them.",
+    "text" : "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses and says what it guarantees. Every statement is proved in Lean, and the build contains no placeholder proofs. What revision 2 changed, below, says which statements are new or changed since revision 1.",
     "pause" : 400
   }, {
-    "text" : "A table with 22 rows is shown here.",
+    "text" : "A table with 27 rows is shown here.",
     "pause" : 400
   }, {
-    "text" : "When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.",
+    "text" : "Together these say that a run always ends, within its tracker, scan and answer limits, with one printed outcome that matches its request; that a result is printed only after its checks pass; and that what a failure carries is exactly what the wallet, the tracker client or the transport reported, or the limit that passed.",
     "pause" : 400
   } ],
   "steps-and-outcomes" : [ {
@@ -25,11 +25,11 @@
     "text" : "Lean already requires the group function to return one group for each outcome. The group table specifies which group it returns. The distinctness and completeness statement also requires every group to occur and reserves success for the two results.",
     "pause" : 400
   } ],
-  "the-next-revision-of-the-model" : [ {
-    "text" : "The next revision of the model.",
+  "what-revision-2-changed" : [ {
+    "text" : "What revision 2 changed.",
     "pause" : 500
   }, {
-    "text" : "Revision 2 of the model, lean/Link at commit 194aeb4, is the revision pull request 40 names for acceptance; until that pull request merges, revision 1 above governs. Revision 2 follows two decisions of 2026-12-11 and issue 12:",
+    "text" : "Revision 2 of the model, lean/Link at commit 194aeb4, follows two decisions of 2026-12-11 and issue 12:",
     "pause" : 400
   }, {
     "text" : "The run has a third limit, the tracker limit, beside the scan and answer limits. While announcing, each tick of the clock counts towards it; when it passes before any tracker answers, the run ends with \"tracker unreachable\" carrying the limit (the wait for the trackers is bounded)..",
@@ -41,10 +41,7 @@
     "text" : "The two fields that were both called declaredName now say whose name each is: Parameters.callerName is the calling program's name shown to the wallet, and the data of \"wrong wallet\" is walletName, the name the wallet declared (the name shown on the approval screen)..",
     "pause" : 300
   }, {
-    "text" : "Every statement in the table below is new or has changed, and each is proved in Lean; the build contains no placeholder proofs. One statement whose words did not change, exitGroupsDistinctAndComplete, is listed because its proof was redone: its old proof named outcomes without their new data. Every other statement of the accepted revision keeps its words and its proof.",
-    "pause" : 400
-  }, {
-    "text" : "A table with 19 rows is shown here.",
+    "text" : "Five statements are new: the three about the tracker wait, and the two that tie the data of a wallet error and of a broken link to what was received. Thirteen statements changed their words to follow the tracker clock and the data the outcomes now carry. One statement kept its words and had its proof redone, because its old proof named outcomes without their new data: the one that says only the two results succeed and every exit status group occurs. Every other statement of revision 1 keeps its words and its proof. Revision 1, at commit f8a646b, stated 43 guarantees; revision 2 states 48.",
     "pause" : 400
   }, {
     "text" : "The names of the JSON fields that carry this data are not decided (issue 22); the model fixes what each outcome carries, not how it is printed.",
@@ -65,6 +62,6 @@
   } ],
   "_source" : {
     "file" : "theorems.md",
-    "sha256" : "6e62432a9414f057b666841af5f7edf2a4724b967a8e42953d4d1cd7f8e24fa6"
+    "sha256" : "c3ac9d09f62d1dade1cc06187428bd8f30d17fe8bc66cea6199fdfa16e4c28ca"
   }
 }
