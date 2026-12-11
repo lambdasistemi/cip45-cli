@@ -91,3 +91,39 @@ jobs:
       - uses: paolino/dev-assets/static-preview@main
         with:
           mode: cleanup
+  build:
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix build -L .#checks.x86_64-linux.build
+  tests:
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix build -L .#checks.x86_64-linux.tests
+  format:
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix build -L .#checks.x86_64-linux.format
+  hlint:
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix build -L .#checks.x86_64-linux.hlint
+  dev-shell:
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix develop --quiet -c cabal build all -O0
+  public-tracker-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix run .#public-tracker-smoke

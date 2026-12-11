@@ -1,0 +1,11 @@
+packages: .
+index-state: 2026-02-17T10:15:41Z
+tests: True
+
+source-repository-package
+  type: git
+  location: https://github.com/lambdasistemi/haskell-libdatachannel
+  tag: 82fae3bbec9624695dfdd85155e56a41e82458cd
+
+package cip45-cli
+  ghc-options: -Werror

@@ -1,0 +1,11 @@
+{
+  "name": "cip45-tracker-harness",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "bittorrent-tracker": "11.2.3",
+    "webrtc-polyfill": "1.2.2",
+    "ws": "8.23.2",
+    "uint8-util": "2.3.3"
+  }
+}
