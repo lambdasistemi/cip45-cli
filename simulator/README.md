@@ -12,11 +12,12 @@ A playable transcription of `lean/Link/Machine.lean`, published as the docs page
 | `link.html` | the page; `link-build.mjs` fills it and writes the identical copy `docs/simulator/link.html` |
 | `link-scenario-gate.mjs`, `link-trace-gate.mjs` | the gates, each with `--selftest` |
 | `link-minidom.mjs` | the minimal browser the gates drive the page with |
+| `link-phone-check.mjs` | the page in headless Chromium at 390 and 360 px wide: every story and branch walked, with drawers closed and open; fails on any horizontal scroll; `--selftest` seeds layout faults it must catch |
 
 Run every gate:
 
 ```sh
-nix shell nixpkgs#elan nixpkgs#nodejs -c ./simulator/gate.sh
+nix shell nixpkgs#elan nixpkgs#nodejs nixpkgs#chromium -c ./simulator/gate.sh
 ```
 
 After changing the core, a story or the driver: `node simulator/link-trace-gate.mjs --write` (from a shell with `lake`) regenerates the corpus, then `node simulator/link-build.mjs` refreshes the page and its docs copy. Commit both copies.

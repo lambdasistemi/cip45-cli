@@ -335,7 +335,7 @@
   #challenge details { margin-top: 4px; color: var(--muted); font-size: .84rem; }
   @media (max-width: 640px) {
     header h1 small { display: none; }
-    #scene-drawer { overflow-x: auto; }
+    #scene-wrap { overflow-x: auto; }
     #scene { min-width: 720px; max-height: 72vh; }
     #pots dl { max-height: 42vh; overflow: auto; }
     #ledger { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
@@ -370,6 +370,16 @@
   .newrun { margin: 6px 6px 0 0; }
   #scene .state-word.mid, #scene .hint.mid, #scene .held.mid { text-anchor: middle; }
   #scene .clock-t.start { text-anchor: start; }
+  /* phone width: every row wraps inside the screen instead of widening the page */
+  .branch { flex-wrap: wrap; max-width: 100%; }
+  .branch .fork-t, .branch .who, .branch .res { white-space: normal; }
+  .branch .txt { flex: 1 1 14em; }
+  .branch, .thm .body, .thm .lean, #where, #narration, .say, .result, .exh, .tchip, #verdict, #pots dd, .refused-row .why, .mover { overflow-wrap: anywhere; }
+  .tchip { white-space: normal; }
+  .drawers { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+  #next-moves { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+  #scrub { min-width: min(160px, 100%); }
+  main, .card, details.card { min-width: 0; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -426,7 +436,7 @@
 
   <details class="card" id="scene-drawer" open>
     <summary>The scene <small>the terminal, the relay and the phones · every step plays on it</small></summary>
-    <svg id="scene" viewBox="0 0 1000 430" role="group" aria-label="the scene: the terminal, the trackers and the link, the phones"></svg>
+    <div id="scene-wrap"><svg id="scene" viewBox="0 0 1000 430" role="group" aria-label="the scene: the terminal, the trackers and the link, the phones"></svg></div>
   </details>
 
   <section class="card" id="lamps">

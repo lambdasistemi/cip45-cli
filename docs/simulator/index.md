@@ -20,10 +20,10 @@ The tree at the top is the play: every node is one event, a tick on a node means
 
 The page is a transcription of the step function in `lean/Link/Machine.lean`. A small Lean program in `lean/LinkTraceDriver.lean` runs that function over more than five thousand inputs, including every step of every story and every refused pair, and the page embeds its output by hash. The page replays every one of those steps and must give the Lean's answer, refusal for refusal.
 
-Every theorem of `lean/Link/Statements.lean` is a check the page runs on every step. Each check is shown able to fail: a deliberately broken copy of the page's machine, one per theorem, must turn that theorem's check red. The same holds for the story expectations, the tie of every story clause to the Lean, and the page itself. One command runs all of it, and the continuous integration runs it on every change:
+Every theorem of `lean/Link/Statements.lean` is a check the page runs on every step. Each check is shown able to fail: a deliberately broken copy of the page's machine, one per theorem, must turn that theorem's check red. The same holds for the story expectations, the tie of every story clause to the Lean, and the page itself. The page is also opened in a real browser at phone width, 390 and 360 pixels: every story and every branch is walked with its drawers closed and open, and a step where the page scrolls sideways fails. One command runs all of it, and the continuous integration runs it on every change:
 
 ```sh
-nix shell nixpkgs#elan nixpkgs#nodejs -c ./simulator/gate.sh
+nix shell nixpkgs#elan nixpkgs#nodejs nixpkgs#chromium -c ./simulator/gate.sh
 ```
 
 ## What the Lean left open
