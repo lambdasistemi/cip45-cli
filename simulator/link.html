@@ -47,6 +47,8 @@
   header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); padding: 7px 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
   header h1 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.2rem; letter-spacing: .01em; }
   header h1 small { display: block; font-family: system-ui, sans-serif; color: var(--muted); font-weight: 400; font-size: .7rem; letter-spacing: .02em; }
+  #status-line { margin: 0; padding: 6px 14px; background: var(--card); border-bottom: 1px solid var(--line); font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); }
+  #status-line strong { color: var(--ink); }
   .slotbar { display: flex; align-items: center; gap: 6px; font-size: .86rem; }
   .slotbar b { font-family: var(--mono); font-size: 1.05rem; min-width: 2ch; }
   .hbtns { margin-left: auto; display: flex; gap: 6px; align-items: center; }
@@ -394,6 +396,7 @@
     <button type="button" class="ghost danger" id="btn-reset" title="a new run in free play">Reset</button>
   </div>
 </header>
+<p id="status-line"><strong>Status: accepted design.</strong> This page plays the accepted model, <a href="https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean"><code>lean/Link/Machine.lean</code></a> at commit <code>f8a646b</code>, not a program: nothing ships yet, and no program or library is released.</p>
 <div id="hud" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <main>
