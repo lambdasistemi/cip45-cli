@@ -21,6 +21,14 @@ jobs:
       - name: Build the link model
         working-directory: lean
         run: nix shell nixpkgs#elan -c lake build
+  mutant-ledger:
+    name: Mutant ledger
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - name: Refute each row's theorem under its edit of the link model
+        run: nix shell nixpkgs#elan nixpkgs#jq -c ./tools/run-mutants.sh
   simulator-gate:
     name: Simulator gate
     if: github.event.action != 'closed'
