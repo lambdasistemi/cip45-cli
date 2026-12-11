@@ -629,6 +629,91 @@
      }
     }
    ]
+  },
+  {
+   "id": "link-breaks-closing",
+   "at": 3,
+   "title": "The link breaks while closing: the signature is kept",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "You approve; the signature arrives.",
+     "event": {
+      "answerSignature": {
+       "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "signatureAccepted"
+      ]
+     }
+    },
+    {
+     "who": "network",
+     "say": "The link breaks while it is closing.",
+     "event": "linkBroken",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "decidedOutcomeKept",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs",
+       "signatureChecked",
+       "successOnlyWithResult"
+      ]
+     }
+    }
+   ]
   }
  ]
 }
