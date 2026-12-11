@@ -1,0 +1,435 @@
+{
+ "note": "One seeded fault of link-core.mjs per theorem of lean/Link/Statements.lean: each edit is applied exactly once to a copy of the core, every story and every corpus input is replayed through that copy, and the theorem named must turn red. The page lists them under each lamp.",
+ "mutants": [
+  {
+   "theorem": "exactlyOneOutcome",
+   "name": "the ended arm prints again",
+   "edits": [
+    [
+     "{ id: 'ended', lean: ['.ended o, _'], when: (s) => S(s) === 'ended', run: (p, c, s) => move(mk('ended', { outcome: s.ended.outcome })) }",
+     "{ id: 'ended', lean: ['.ended o, _'], when: (s) => S(s) === 'ended', run: (p, c, s) => move(mk('ended', { outcome: s.ended.outcome }), mk('printed', { outcome: s.ended.outcome })) }"
+    ]
+   ]
+  },
+  {
+   "theorem": "everyRunEnds",
+   "name": "closed no longer ends Closing",
+   "edits": [
+    [
+     "['closed', 'interrupt', 'linkBroken'].includes(S(e)), run: (p, c, s) => finish(s.closing.outcome)",
+     "['interrupt', 'linkBroken'].includes(S(e)), run: (p, c, s) => finish(s.closing.outcome)"
+    ]
+   ]
+  },
+  {
+   "theorem": "scanLimitHonoured",
+   "name": "the scan guard compares with >",
+   "edits": [
+    [
+     "if (n1 >= p.scanLimit)",
+     "if (n1 > p.scanLimit)"
+    ]
+   ]
+  },
+  {
+   "theorem": "answerLimitHonoured",
+   "name": "the answer guard compares with >",
+   "edits": [
+    [
+     "if (n1 >= p.answerLimit)",
+     "if (n1 > p.answerLimit)"
+    ]
+   ]
+  },
+  {
+   "theorem": "oneRequestPerRun",
+   "name": "proceed sends an identifier request whatever was asked",
+   "edits": [
+    [
+     "mk('sent', { request: p.request, wallet: w })",
+     "mk('sent', { request: 'identifier', wallet: w })"
+    ]
+   ]
+  },
+  {
+   "theorem": "firstWalletServed",
+   "name": "a refused wallet replaces the held one while Connected",
+   "edits": [
+    [
+     "seen.push('other-address');\n      return move(s, mk('walletRefused', { wallet: w }));",
+     "seen.push('other-address');\n      return move(S(s) === 'connected' ? mk('connected', { offeredCalls: s.connected.offeredCalls, wallet: w }) : s, mk('walletRefused', { wallet: w }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "missingCall",
+   "name": "wrong wallet names the address",
+   "edits": [
+    [
+     "mk('wrongWallet', { declaredName: w.name })",
+     "mk('wrongWallet', { declaredName: w.address })"
+    ]
+   ]
+  },
+  {
+   "theorem": "successOnlyWithResult",
+   "name": "an identifier passes on either check",
+   "edits": [
+    [
+     "if (wf && url) return move",
+     "if (wf || url) return move"
+    ]
+   ]
+  },
+  {
+   "theorem": "signatureChecked",
+   "name": "the expected key is never used",
+   "edits": [
+    [
+     "  if (expected !== null) {\n    seen.push('expected-key-supplied');",
+     "  if (false) {\n    seen.push('expected-key-supplied');"
+    ]
+   ]
+  },
+  {
+   "theorem": "malformedSignature",
+   "name": "a malformed signature is reported as not verifying",
+   "edits": [
+    [
+     "return mk('malformedSignature', { received: signature }); }",
+     "return mk('signatureDoesNotVerify', { key: signature }); }"
+    ]
+   ]
+  },
+  {
+   "theorem": "signatureDoesNotVerify",
+   "name": "signature does not verify is grouped wrong wallet",
+   "edits": [
+    [
+     "    case 'malformedSignature': case 'signatureDoesNotVerify': return 'unusableSignature';",
+     "    case 'malformedSignature': return 'unusableSignature';\n    case 'signatureDoesNotVerify': return 'wrongWallet';"
+    ]
+   ]
+  },
+  {
+   "theorem": "outcomesMatchRequest",
+   "name": "a signature answering an identifier request is received",
+   "edits": [
+    [
+     "return move(mk('closing', { outcome: mk('unexpectedAnswer', { answer: mk('signature', { value: sig }) }), wallet: w }));",
+     "return move(mk('closing', { outcome: mk('signatureReceived', { signature: sig }), wallet: w }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "walletErrorsToldApart",
+   "name": "code 2 closes as wallet timed out",
+   "edits": [
+    [
+     "return mk('declined', { text }); }",
+     "return mk('walletTimedOut', { text }); }"
+    ]
+   ]
+  },
+  {
+   "theorem": "badTextNeverReachesNetwork",
+   "name": "invalid text is ignored at start",
+   "edits": [
+    [
+     "if (!p.argumentsValid || invalidText) {",
+     "if (!p.argumentsValid) {"
+    ]
+   ]
+  },
+  {
+   "theorem": "unreadableIdentifier",
+   "name": "the OOBI check is ignored",
+   "edits": [
+    [
+     "if (wf && url) return move",
+     "if (wf) return move"
+    ]
+   ]
+  },
+  {
+   "theorem": "unreadableError",
+   "name": "an unknown code closes as declined",
+   "edits": [
+    [
+     "  seen.push('error-code-other');\n  return mk('unexpectedAnswer', { answer: mk('error', { code, text }) });",
+     "  seen.push('error-code-other');\n  return mk('declined', { text });"
+    ]
+   ]
+  },
+  {
+   "theorem": "interruptEndsRun",
+   "name": "Ctrl-C while Connected skips Closing",
+   "edits": [
+    [
+     "run: (p, c, s) => move(mk('closing', { outcome: mk('interrupted', { during: 'connected' }), wallet: s.connected.wallet })) }",
+     "run: (p, c, s) => finish(mk('interrupted', { during: 'connected' })) }"
+    ]
+   ]
+  },
+  {
+   "theorem": "decidedOutcomeKept",
+   "name": "Ctrl-C while Closing prints interrupted",
+   "edits": [
+    [
+     "run: (p, c, s) => finish(s.closing.outcome) }",
+     "run: (p, c, s, e) => finish(S(e) === 'interrupt' ? mk('interrupted', { during: 'connected' }) : s.closing.outcome) }"
+    ]
+   ]
+  },
+  {
+   "theorem": "openLinkClosedBeforeResult",
+   "name": "a missing call ends without Closing",
+   "edits": [
+    [
+     "return move(mk('closing', { outcome: mk('wrongWallet', { declaredName: w.name }), wallet: w }));",
+     "return finish(mk('wrongWallet', { declaredName: w.name }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "approvalScreenDeclaration",
+   "name": "the default name is cip45",
+   "edits": [
+    [
+     "mk('declared', { address: DECLARED_ADDRESS, name: p.declaredName === null ? 'cip45-cli' : p.declaredName, wallet: w })",
+     "mk('declared', { address: DECLARED_ADDRESS, name: p.declaredName === null ? 'cip45' : p.declaredName, wallet: w })"
+    ]
+   ]
+  },
+  {
+   "theorem": "trackerUnreachableOnlyIfNoneAnswered",
+   "name": "a broken link prints tracker unreachable",
+   "edits": [
+    [
+     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken', run: () => finish('linkBroken') }",
+     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken', run: () => finish('trackerUnreachable') }"
+    ]
+   ]
+  },
+  {
+   "theorem": "exitGroupsDistinctAndComplete",
+   "name": "interrupted group becomes bad usage",
+   "edits": [
+    [
+     "    case 'interrupted': return 'interrupted';",
+     "    case 'interrupted': return 'badUsage';"
+    ]
+   ]
+  },
+  {
+   "theorem": "validStartAnnounces",
+   "name": "a valid start is bad usage",
+   "edits": [
+    [
+     "      seen.push('arguments-and-text-valid');\n      return move('announcing');",
+     "      seen.push('arguments-and-text-valid');\n      return finish(mk('badUsage', { invalidArguments: false, invalidText: false }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "invalidArgumentsEndRun",
+   "name": "the invalid-arguments flag is inverted",
+   "edits": [
+    [
+     "finish(mk('badUsage', { invalidArguments: !p.argumentsValid, invalidText }))",
+     "finish(mk('badUsage', { invalidArguments: p.argumentsValid, invalidText }))"
+    ]
+   ]
+  },
+  {
+   "theorem": "trackerAnswerStartsScan",
+   "name": "the scan wait starts at one",
+   "edits": [
+    [
+     "run: () => move(mk('waitingForScan', { elapsed: 0 })) }",
+     "run: () => move(mk('waitingForScan', { elapsed: 1 })) }"
+    ]
+   ]
+  },
+  {
+   "theorem": "noTrackerEndsRun",
+   "name": "no tracker prints link broken",
+   "edits": [
+    [
+     "run: () => finish('trackerUnreachable') }",
+     "run: () => finish('linkBroken') }"
+    ]
+   ]
+  },
+  {
+   "theorem": "scanTickBelowLimit",
+   "name": "a scan tick advances by two",
+   "edits": [
+    [
+     "return move(mk('waitingForScan', { elapsed: n1 }));",
+     "return move(mk('waitingForScan', { elapsed: n1 + 1 }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "offeredCallSendsRequest",
+   "name": "the answer clock starts at one",
+   "edits": [
+    [
+     "return move(mk('waitingForAnswer', { elapsed: 0, wallet: w }), mk('sent'",
+     "return move(mk('waitingForAnswer', { elapsed: 1, wallet: w }), mk('sent'"
+    ]
+   ]
+  },
+  {
+   "theorem": "answerTickBelowLimit",
+   "name": "an answer tick advances by two",
+   "edits": [
+    [
+     "return move(mk('waitingForAnswer', { elapsed: n1, wallet: w }));",
+     "return move(mk('waitingForAnswer', { elapsed: n1 + 1, wallet: w }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "identifierAccepted",
+   "name": "identifier and OOBI swapped",
+   "edits": [
+    [
+     "mk('identifierReceived', { identifier: i, oobi: o })",
+     "mk('identifierReceived', { identifier: o, oobi: i })"
+    ]
+   ]
+  },
+  {
+   "theorem": "signatureAccepted",
+   "name": "without an expected key a signature is malformed",
+   "edits": [
+    [
+     "  seen.push('no-expected-key');\n  return mk('signatureReceived', { signature });",
+     "  seen.push('no-expected-key');\n  return mk('malformedSignature', { received: signature });"
+    ]
+   ]
+  },
+  {
+   "theorem": "brokenLinkEndsRun",
+   "name": "a broken link while waiting for the answer is refused",
+   "edits": [
+    [
+     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken'",
+     "when: (s, e) => S(s) === 'connected' && S(e) === 'linkBroken'"
+    ]
+   ]
+  },
+  {
+   "theorem": "closedPrintsOutcome",
+   "name": "closed ends silently",
+   "edits": [
+    [
+     "run: (p, c, s) => finish(s.closing.outcome) }",
+     "run: (p, c, s, e) => S(e) === 'closed' ? move(mk('ended', { outcome: s.closing.outcome })) : finish(s.closing.outcome) }"
+    ]
+   ]
+  },
+  {
+   "theorem": "refusedPairs",
+   "name": "an invented edge: a broken link while waiting for the scan",
+   "edits": [
+    [
+     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken'",
+     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer' || S(s) === 'waitingForScan') && S(e) === 'linkBroken'"
+    ]
+   ]
+  },
+  {
+   "theorem": "outcomeGroupTable",
+   "name": "scan timed out is grouped link or network failure",
+   "edits": [
+    [
+     "    case 'scanTimedOut': case 'answerTimedOut': case 'walletTimedOut': return 'timedOut';\n    case 'trackerUnreachable': case 'linkBroken': return 'linkOrNetworkFailure';",
+     "    case 'answerTimedOut': case 'walletTimedOut': return 'timedOut';\n    case 'scanTimedOut': case 'trackerUnreachable': case 'linkBroken': return 'linkOrNetworkFailure';"
+    ]
+   ]
+  },
+  {
+   "theorem": "outcomeNameTable",
+   "name": "wallet could not sign is renamed",
+   "edits": [
+    [
+     "walletCouldNotSign: 'wallet could not sign', walletTimedOut: 'wallet timed out', scanTimedOut: 'scan timed out',\n  answerTimedOut",
+     "walletCouldNotSign: 'wallet could not sign it', walletTimedOut: 'wallet timed out', scanTimedOut: 'scan timed out',\n  answerTimedOut"
+    ]
+   ]
+  },
+  {
+   "theorem": "outcomeNamesDistinguishCases",
+   "name": "wallet timed out is named declined",
+   "edits": [
+    [
+     "walletCouldNotSign: 'wallet could not sign', walletTimedOut: 'wallet timed out', scanTimedOut: 'scan timed out',\n  answerTimedOut",
+     "walletCouldNotSign: 'wallet could not sign', walletTimedOut: 'declined', scanTimedOut: 'scan timed out',\n  answerTimedOut"
+    ]
+   ]
+  },
+  {
+   "theorem": "repeatConnectionAcknowledged",
+   "name": "an acknowledgement while Closing ends the run",
+   "edits": [
+    [
+     "if (held.address === w.address) { seen.push('same-address'); return move(s, mk('alreadyConnected', { wallet: w })); }",
+     "if (held.address === w.address) { seen.push('same-address'); return S(s) === 'closing' ? finish(s.closing.outcome) : move(s, mk('alreadyConnected', { wallet: w })); }"
+    ]
+   ]
+  },
+  {
+   "theorem": "wrongKindAnswerCloses",
+   "name": "an identifier answering a signature request loses its data",
+   "edits": [
+    [
+     "      seen.push('signature-request-gets-identifier');\n      return unexpected;",
+     "      seen.push('signature-request-gets-identifier');\n      return move(mk('closing', { outcome: mk('unexpectedAnswer', { answer: mk('identifier', { oobi: '', value: '' }) }), wallet: w }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "validTextIff",
+   "name": "no text is valid",
+   "edits": [
+    [
+     "const validText = text => text.length !== 0 && fromUTF8(text) !== null;",
+     "const validText = text => text.length !== 0 && fromUTF8(text) !== null && false;"
+    ]
+   ]
+  },
+  {
+   "theorem": "requestCallMatchesKind",
+   "name": "every request needs the identifier call",
+   "edits": [
+    [
+     "const requestCall = r => (ctorOf(r) === 'identifier' ? 'identifier' : 'signature');",
+     "const requestCall = r => 'identifier';"
+    ]
+   ]
+  },
+  {
+   "theorem": "heldWalletPreserved",
+   "name": "a refused wallet replaces the held one while Closing",
+   "edits": [
+    [
+     "seen.push('other-address');\n      return move(s, mk('walletRefused', { wallet: w }));",
+     "seen.push('other-address');\n      return move(S(s) === 'closing' ? mk('closing', { outcome: s.closing.outcome, wallet: w }) : s, mk('walletRefused', { wallet: w }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "elapsedBelowLimits",
+   "name": "the scan wait is entered at the scan limit",
+   "edits": [
+    [
+     "run: () => move(mk('waitingForScan', { elapsed: 0 })) }",
+     "run: () => move(mk('waitingForScan', { elapsed: 3 })) }"
+    ]
+   ]
+  }
+ ]
+}

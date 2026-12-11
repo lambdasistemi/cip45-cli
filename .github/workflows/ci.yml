@@ -21,6 +21,14 @@ jobs:
       - name: Build the link model
         working-directory: lean
         run: nix shell nixpkgs#elan -c lake build
+  simulator-gate:
+    name: Simulator gate
+    if: github.event.action != 'closed'
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - name: Play the link against the Lean model
+        run: nix shell nixpkgs#elan nixpkgs#nodejs nixpkgs#chromium -c ./simulator/gate.sh
   build-gate:
     name: Build Gate
     if: github.event.action != 'closed'

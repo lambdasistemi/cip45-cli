@@ -1,0 +1,1689 @@
+{
+ "note": "Every clause of every acceptance bullet of docs/stories/index.md, split into atomic claims. Each claim names a Lean declaration and the exact text that entails it, tied to a step of the story’s own scenario, or is an omission with the outside source that decides it.",
+ "kinds": [
+  "guard",
+  "refusal",
+  "observation",
+  "post-state",
+  "verdict",
+  "omission"
+ ],
+ "atoms": [
+  {
+   "id": "hand-over.qr-code-appears",
+   "story": 1,
+   "clause": "The QR code appears on the terminal",
+   "kind": "omission",
+   "source": "not modelled",
+   "note": "The Lean has no QR code or terminal display. The page shows the code while the run is Waiting for the scan, the state a tracker answer enters."
+  },
+  {
+   "id": "hand-over.connect-screen",
+   "story": 1,
+   "clause": "I open Veridian's connect screen",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Veridian’s screens are outside the Lean; the model sees only the connection the scan makes (Event.walletConnects)."
+  },
+  {
+   "id": "hand-over.choose-identifier",
+   "story": 1,
+   "clause": "choose the identifier",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Event.walletConnects carries a wallet and the calls it offers; the model has no identifier choice. Which identifier Veridian hands over is chosen on the phone, outside the Lean."
+  },
+  {
+   "id": "hand-over.scan-connects",
+   "story": 1,
+   "clause": "and scan it",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.connected w calls)",
+   "match": {
+    "branch": "trunk",
+    "step": 2
+   }
+  },
+  {
+   "id": "hand-over.no-further-tap",
+   "story": 1,
+   "clause": "Without any further tap",
+   "kind": "omission",
+   "source": "outside",
+   "note": "The Lean’s proceed event has no actor; that no tap precedes it is the story’s claim. The page has the program itself send it."
+  },
+  {
+   "id": "hand-over.one-json-identifier",
+   "story": 1,
+   "clause": "the calling program receives one JSON object on standard output naming the outcome \"identifier received\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "hand-over.one-json-identifier-once",
+   "story": 1,
+   "clause": "the calling program receives one JSON object on standard output naming the outcome \"identifier received\"",
+   "kind": "verdict",
+   "decl": "exactlyOneOutcome",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "hand-over.one-json-identifier-name",
+   "story": 1,
+   "clause": "the calling program receives one JSON object on standard output naming the outcome \"identifier received\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".identifierReceived .. => \"identifier received\"",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "hand-over.with-identifier-and-oobi",
+   "story": 1,
+   "clause": "with the identifier and its OOBI address",
+   "kind": "post-state",
+   "decl": "step",
+   "text": ".identifierReceived i o",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "hand-over.exit-zero",
+   "story": 1,
+   "clause": "and cip45-cli ends with exit status 0",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "hand-over.exit-zero-group",
+   "story": 1,
+   "clause": "and cip45-cli ends with exit status 0",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".identifierReceived .. | .signatureReceived _ => .success",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "hand-over.link-closed-at-end",
+   "story": 1,
+   "clause": "The link is closed when the program ends",
+   "kind": "verdict",
+   "decl": "openLinkClosedBeforeResult",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "hand-over.again-needs-new-scan",
+   "story": 1,
+   "clause": "using it again needs a new scan",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.ended o)",
+   "match": {
+    "branch": "scan-again",
+    "step": 0
+   }
+  },
+  {
+   "id": "hand-over.again-silent",
+   "story": 1,
+   "clause": "using it again needs a new scan",
+   "kind": "verdict",
+   "decl": "exactlyOneOutcome",
+   "match": {
+    "branch": "scan-again",
+    "step": 0
+   }
+  },
+  {
+   "id": "hand-over.new-qr-per-run",
+   "story": 1,
+   "clause": "Every run shows a new QR code",
+   "kind": "omission",
+   "source": "not modelled",
+   "note": "Parameters.seed (Fin 32 → UInt8) is fixed for the run and step never reads it; that each run draws a new one, and so a new QR code, is outside the Lean."
+  },
+  {
+   "id": "hand-over.separate-connections",
+   "story": 1,
+   "clause": "Veridian lists each run as a separate connection in its history",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Veridian’s history is outside the Lean."
+  },
+  {
+   "id": "sign.text-on-stdin",
+   "story": 2,
+   "clause": "The calling program gives cip45-cli the identifier on the command line and the text on standard input, byte for byte",
+   "kind": "guard",
+   "decl": "step",
+   "text": ".signature _ text",
+   "match": {
+    "branch": "trunk",
+    "step": 0
+   }
+  },
+  {
+   "id": "sign.stdin-channel",
+   "story": 2,
+   "clause": "The calling program gives cip45-cli the identifier on the command line and the text on standard input, byte for byte",
+   "kind": "omission",
+   "source": "outside",
+   "note": "The Lean receives the request already built (Request.signature identifier text with the text as a ByteArray); the command line and standard input are outside it."
+  },
+  {
+   "id": "sign.qr-code-appears",
+   "story": 2,
+   "clause": "The QR code appears",
+   "kind": "omission",
+   "source": "not modelled",
+   "note": "The Lean has no QR code or terminal display."
+  },
+  {
+   "id": "sign.scan",
+   "story": 2,
+   "clause": "I scan it with Veridian",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.connected w calls)",
+   "match": {
+    "branch": "trunk",
+    "step": 2
+   }
+  },
+  {
+   "id": "sign.approval-name",
+   "story": 2,
+   "clause": "Veridian shows the approval screen with the name the calling program passed",
+   "kind": "observation",
+   "decl": "step",
+   "text": "(.declared w (p.declaredName.getD \"cip45-cli\")",
+   "match": {
+    "branch": "trunk",
+    "step": 2
+   }
+  },
+  {
+   "id": "sign.approval-name-theorem",
+   "story": 2,
+   "clause": "Veridian shows the approval screen with the name the calling program passed",
+   "kind": "verdict",
+   "decl": "approvalScreenDeclaration",
+   "match": {
+    "branch": "trunk",
+    "step": 2
+   }
+  },
+  {
+   "id": "sign.default-name",
+   "story": 2,
+   "clause": "\"cip45-cli\" when it passed none",
+   "kind": "observation",
+   "decl": "step",
+   "text": "(.declared w (p.declaredName.getD \"cip45-cli\")",
+   "match": {
+    "branch": "no-name",
+    "step": 2
+   }
+  },
+  {
+   "id": "sign.project-address",
+   "story": 2,
+   "clause": "the project's web address https://github.com/lambdasistemi/cip45-cli",
+   "kind": "observation",
+   "decl": "step",
+   "text": "\"https://github.com/lambdasistemi/cip45-cli\"",
+   "match": {
+    "branch": "trunk",
+    "step": 2
+   }
+  },
+  {
+   "id": "sign.identifier-and-text",
+   "story": 2,
+   "clause": "the identifier and the text",
+   "kind": "observation",
+   "decl": "step",
+   "text": "(.sent w p.request)",
+   "match": {
+    "branch": "trunk",
+    "step": 3
+   }
+  },
+  {
+   "id": "sign.approve",
+   "story": 2,
+   "clause": "I approve",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (checkSignature c p.expectedKey text s))",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.one-json-signature",
+   "story": 2,
+   "clause": "The calling program receives one JSON object naming the outcome \"signature received\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "sign.one-json-signature-once",
+   "story": 2,
+   "clause": "The calling program receives one JSON object naming the outcome \"signature received\"",
+   "kind": "verdict",
+   "decl": "exactlyOneOutcome",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "sign.one-json-signature-name",
+   "story": 2,
+   "clause": "The calling program receives one JSON object naming the outcome \"signature received\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".signatureReceived _ => \"signature received\"",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "sign.with-signature",
+   "story": 2,
+   "clause": "with the signature",
+   "kind": "post-state",
+   "decl": "checkSignature",
+   "text": ".signatureReceived signature",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.exit-zero",
+   "story": 2,
+   "clause": "and cip45-cli ends with exit status 0",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "sign.exit-zero-group",
+   "story": 2,
+   "clause": "and cip45-cli ends with exit status 0",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".identifierReceived .. | .signatureReceived _ => .success",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "sign.verifies",
+   "story": 2,
+   "clause": "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "checks.verifies key text signature",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.verifies-theorem",
+   "story": 2,
+   "clause": "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key",
+   "kind": "verdict",
+   "decl": "signatureChecked",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "sign.current-key",
+   "story": 2,
+   "clause": "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key",
+   "kind": "omission",
+   "source": "disagreement",
+   "note": "The Lean verifies with the key the caller passes (Parameters.expectedKey), not with the identifier’s current key, and only when one is passed; it knows no key state."
+  },
+  {
+   "id": "sign.changed-character",
+   "story": 2,
+   "clause": "the same signature fails over a text with one changed character",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "checks.verifies key text signature",
+   "match": {
+    "branch": "changed-text",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.changed-character-theorem",
+   "story": 2,
+   "clause": "the same signature fails over a text with one changed character",
+   "kind": "verdict",
+   "decl": "signatureDoesNotVerify",
+   "match": {
+    "branch": "changed-text",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.changed-character-fails",
+   "story": 2,
+   "clause": "the same signature fails over a text with one changed character",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Checks.verifies is an abstract decision in the Lean. That a signature made over one text fails over a text with one changed character is a property of Ed25519 verification, outside the Lean; the page’s fork lists this signature as verifying for the original bytes only. The Lean guarantees that verification runs over the exact request bytes and that a failure is reported (signatureDoesNotVerify)."
+  },
+  {
+   "id": "decline.decline",
+   "story": 3,
+   "clause": "I decline on the approval screen",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (walletError code text))",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "decline.decline-code",
+   "story": 3,
+   "clause": "I decline on the approval screen",
+   "kind": "guard",
+   "decl": "walletError",
+   "text": "some 2",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "decline.one-json-declined",
+   "story": 3,
+   "clause": "The calling program receives one JSON object naming the outcome \"declined\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "decline.one-json-declined-name",
+   "story": 3,
+   "clause": "The calling program receives one JSON object naming the outcome \"declined\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".declined _ => \"declined\"",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "decline.declined-told-apart",
+   "story": 3,
+   "clause": "The calling program receives one JSON object naming the outcome \"declined\"",
+   "kind": "verdict",
+   "decl": "walletErrorsToldApart",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "decline.error-code-kept",
+   "story": 3,
+   "clause": "with Veridian's error code and text",
+   "kind": "omission",
+   "source": "disagreement",
+   "note": "Outcome.declined keeps only the text; the error code is not part of the outcome. Either the Lean drops it or the story over-promises."
+  },
+  {
+   "id": "decline.error-text-kept",
+   "story": 3,
+   "clause": "with Veridian's error code and text",
+   "kind": "post-state",
+   "decl": "walletError",
+   "text": ".declined text",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "decline.no-signature-in-it",
+   "story": 3,
+   "clause": "no signature anywhere in it",
+   "kind": "post-state",
+   "decl": "Outcome",
+   "text": "| declined (text : String)",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "decline.late-signature-refused",
+   "story": 3,
+   "clause": "no signature anywhere in it",
+   "kind": "refusal",
+   "decl": "step",
+   "text": ".error (.eventOutsideState state event)",
+   "reason": "event-outside-state",
+   "match": {
+    "branch": "late-signature",
+    "step": 0
+   }
+  },
+  {
+   "id": "decline.group",
+   "story": 3,
+   "clause": "and a non-zero exit status in the group \"refused or declined\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".declined _ | .walletCouldNotSign _ => .refusedOrDeclined",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "decline.non-zero",
+   "story": 3,
+   "clause": "and a non-zero exit status in the group \"refused or declined\"",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "timeouts.scan-limit",
+   "story": 4,
+   "clause": "When no wallet connects within the scan limit",
+   "kind": "guard",
+   "decl": "step",
+   "text": "n + 1 ≥ p.scanLimit.val",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "timeouts.scan-limit-theorem",
+   "story": 4,
+   "clause": "When no wallet connects within the scan limit",
+   "kind": "verdict",
+   "decl": "scanLimitHonoured",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "timeouts.five-minutes",
+   "story": 4,
+   "clause": "five minutes unless I set another on the command line",
+   "kind": "omission",
+   "source": "outside",
+   "note": "The Lean counts ticks against Parameters.scanLimit, a positive number with no default and no unit. Five minutes is the stories’ default; the page plays one tick as one minute."
+  },
+  {
+   "id": "timeouts.qr-removed",
+   "story": 4,
+   "clause": "the program removes the QR code",
+   "kind": "omission",
+   "source": "not modelled",
+   "note": "The Lean has no QR code or terminal display."
+  },
+  {
+   "id": "timeouts.scan-timed-out",
+   "story": 4,
+   "clause": "prints one JSON object naming the outcome \"scan timed out\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish (.scanTimedOut p.scanLimit.val)",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "timeouts.scan-timed-out-name",
+   "story": 4,
+   "clause": "prints one JSON object naming the outcome \"scan timed out\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".scanTimedOut _ => \"scan timed out\"",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "timeouts.scan-group",
+   "story": 4,
+   "clause": "and ends with a non-zero status in the group \"timed out\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "timeouts.scan-non-zero",
+   "story": 4,
+   "clause": "and ends with a non-zero status in the group \"timed out\"",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "timeouts.answer-limit",
+   "story": 4,
+   "clause": "When the wallet does not answer within the answer limit",
+   "kind": "guard",
+   "decl": "step",
+   "text": "n + 1 ≥ p.answerLimit.val",
+   "match": {
+    "branch": "no-answer",
+    "step": 3
+   }
+  },
+  {
+   "id": "timeouts.answer-limit-theorem",
+   "story": 4,
+   "clause": "When the wallet does not answer within the answer limit",
+   "kind": "verdict",
+   "decl": "answerLimitHonoured",
+   "match": {
+    "branch": "no-answer",
+    "step": 3
+   }
+  },
+  {
+   "id": "timeouts.one-hour",
+   "story": 4,
+   "clause": "one hour unless I set another",
+   "kind": "omission",
+   "source": "outside",
+   "note": "The Lean has Parameters.answerLimit, positive, with no default and no unit. One hour is the stories’ default; this story passes two on the command line."
+  },
+  {
+   "id": "timeouts.answer-timed-out",
+   "story": 4,
+   "clause": "the program prints one JSON object naming the outcome \"answer timed out\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "no-answer",
+    "step": 4
+   }
+  },
+  {
+   "id": "timeouts.answer-timed-out-decided",
+   "story": 4,
+   "clause": "the program prints one JSON object naming the outcome \"answer timed out\"",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (.answerTimedOut p.answerLimit.val))",
+   "match": {
+    "branch": "no-answer",
+    "step": 3
+   }
+  },
+  {
+   "id": "timeouts.answer-timed-out-name",
+   "story": 4,
+   "clause": "the program prints one JSON object naming the outcome \"answer timed out\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".answerTimedOut _ => \"answer timed out\"",
+   "match": {
+    "branch": "no-answer",
+    "step": 4
+   }
+  },
+  {
+   "id": "timeouts.answer-group",
+   "story": 4,
+   "clause": "and ends in the same group",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut",
+   "match": {
+    "branch": "no-answer",
+    "step": 4
+   }
+  },
+  {
+   "id": "timeouts.wallet-gives-up",
+   "story": 4,
+   "clause": "When Veridian itself gives up waiting for my approval",
+   "kind": "guard",
+   "decl": "walletError",
+   "text": "some 3",
+   "match": {
+    "branch": "wallet-gave-up",
+    "step": 2
+   }
+  },
+  {
+   "id": "timeouts.wallet-timed-out",
+   "story": 4,
+   "clause": "the program prints the outcome \"wallet timed out\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "wallet-gave-up",
+    "step": 3
+   }
+  },
+  {
+   "id": "timeouts.wallet-timed-out-name",
+   "story": 4,
+   "clause": "the program prints the outcome \"wallet timed out\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".walletTimedOut _ => \"wallet timed out\"",
+   "match": {
+    "branch": "wallet-gave-up",
+    "step": 3
+   }
+  },
+  {
+   "id": "timeouts.wallet-code-kept",
+   "story": 4,
+   "clause": "with Veridian's error code and text",
+   "kind": "omission",
+   "source": "disagreement",
+   "note": "Outcome.walletTimedOut keeps only the text; the error code is not part of the outcome."
+  },
+  {
+   "id": "timeouts.wallet-text-kept",
+   "story": 4,
+   "clause": "with Veridian's error code and text",
+   "kind": "post-state",
+   "decl": "walletError",
+   "text": ".walletTimedOut text",
+   "match": {
+    "branch": "wallet-gave-up",
+    "step": 2
+   }
+  },
+  {
+   "id": "timeouts.wallet-group",
+   "story": 4,
+   "clause": "in the same group",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut",
+   "match": {
+    "branch": "wallet-gave-up",
+    "step": 3
+   }
+  },
+  {
+   "id": "stop.any-point-answer",
+   "story": 5,
+   "clause": "At any point, Ctrl-C ends the run",
+   "kind": "verdict",
+   "decl": "interruptEndsRun",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "stop.any-point-start",
+   "story": 5,
+   "clause": "At any point, Ctrl-C ends the run",
+   "kind": "verdict",
+   "decl": "interruptEndsRun",
+   "match": {
+    "branch": "at-start",
+    "step": 0
+   }
+  },
+  {
+   "id": "stop.any-point-announcing",
+   "story": 5,
+   "clause": "At any point, Ctrl-C ends the run",
+   "kind": "verdict",
+   "decl": "interruptEndsRun",
+   "match": {
+    "branch": "announcing",
+    "step": 0
+   }
+  },
+  {
+   "id": "stop.any-point-scan",
+   "story": 5,
+   "clause": "At any point, Ctrl-C ends the run",
+   "kind": "verdict",
+   "decl": "interruptEndsRun",
+   "match": {
+    "branch": "at-the-qr",
+    "step": 0
+   }
+  },
+  {
+   "id": "stop.any-point-connected",
+   "story": 5,
+   "clause": "At any point, Ctrl-C ends the run",
+   "kind": "verdict",
+   "decl": "interruptEndsRun",
+   "match": {
+    "branch": "connected",
+    "step": 0
+   }
+  },
+  {
+   "id": "stop.link-closed-answer",
+   "story": 5,
+   "clause": "the link, if open, is closed",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (.interrupted .waitingForAnswer))",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "stop.link-closed-connected",
+   "story": 5,
+   "clause": "the link, if open, is closed",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (.interrupted .connected))",
+   "match": {
+    "branch": "connected",
+    "step": 0
+   }
+  },
+  {
+   "id": "stop.no-link-at-scan",
+   "story": 5,
+   "clause": "the link, if open, is closed",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "finish (.interrupted .waitingForScan)",
+   "match": {
+    "branch": "at-the-qr",
+    "step": 0
+   }
+  },
+  {
+   "id": "stop.prints-interrupted",
+   "story": 5,
+   "clause": "the program prints one JSON object naming the outcome \"interrupted\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "stop.prints-interrupted-name",
+   "story": 5,
+   "clause": "the program prints one JSON object naming the outcome \"interrupted\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".interrupted _ => \"interrupted\"",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "stop.group",
+   "story": 5,
+   "clause": "and ends with a non-zero status in the group \"interrupted\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".interrupted _ => .interrupted",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "stop.non-zero",
+   "story": 5,
+   "clause": "and ends with a non-zero status in the group \"interrupted\"",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "stop.answer-kept",
+   "story": 5,
+   "clause": "When Ctrl-C comes after the wallet has answered, while the link is closing, the answer is kept",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "after-the-answer",
+    "step": 1
+   }
+  },
+  {
+   "id": "stop.answer-kept-theorem",
+   "story": 5,
+   "clause": "When Ctrl-C comes after the wallet has answered, while the link is closing, the answer is kept",
+   "kind": "verdict",
+   "decl": "decidedOutcomeKept",
+   "match": {
+    "branch": "after-the-answer",
+    "step": 1
+   }
+  },
+  {
+   "id": "stop.prints-received",
+   "story": 5,
+   "clause": "the program prints the outcome it had already received, for example \"signature received\" with the signature",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "after-the-answer",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.tracker-unreachable",
+   "story": 6,
+   "clause": "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish .trackerUnreachable",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.tracker-unreachable-theorem",
+   "story": 6,
+   "clause": "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "kind": "verdict",
+   "decl": "noTrackerEndsRun",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.tracker-unreachable-only",
+   "story": 6,
+   "clause": "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "kind": "verdict",
+   "decl": "trackerUnreachableOnlyIfNoneAnswered",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.link-broken",
+   "story": 6,
+   "clause": "when the link breaks before the answer, \"link broken\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish .linkBroken",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "failures.link-broken-theorem",
+   "story": 6,
+   "clause": "when the link breaks before the answer, \"link broken\"",
+   "kind": "verdict",
+   "decl": "brokenLinkEndsRun",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "failures.both-group-link",
+   "story": 6,
+   "clause": "both end with a non-zero status in the group \"link or network failure\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".trackerUnreachable | .linkBroken => .linkOrNetworkFailure",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "failures.both-group-tracker",
+   "story": 6,
+   "clause": "both end with a non-zero status in the group \"link or network failure\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".trackerUnreachable | .linkBroken => .linkOrNetworkFailure",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.both-non-zero",
+   "story": 6,
+   "clause": "both end with a non-zero status in the group \"link or network failure\"",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "failures.call-missing",
+   "story": 6,
+   "clause": "When the wallet that connected does not offer the requested call",
+   "kind": "guard",
+   "decl": "step",
+   "text": "p.request.call ∈ calls",
+   "match": {
+    "branch": "wrong-wallet",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.call-missing-theorem",
+   "story": 6,
+   "clause": "When the wallet that connected does not offer the requested call",
+   "kind": "verdict",
+   "decl": "missingCall",
+   "match": {
+    "branch": "wrong-wallet",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.wrong-wallet",
+   "story": 6,
+   "clause": "the program prints \"wrong wallet\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "wrong-wallet",
+    "step": 2
+   }
+  },
+  {
+   "id": "failures.wrong-wallet-name",
+   "story": 6,
+   "clause": "the program prints \"wrong wallet\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".wrongWallet _ => \"wrong wallet\"",
+   "match": {
+    "branch": "wrong-wallet",
+    "step": 2
+   }
+  },
+  {
+   "id": "failures.wrong-wallet-group",
+   "story": 6,
+   "clause": "and ends in the group \"wrong wallet\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".wrongWallet _ | .unexpectedAnswer _ => .wrongWallet",
+   "match": {
+    "branch": "wrong-wallet",
+    "step": 2
+   }
+  },
+  {
+   "id": "failures.unknown-error",
+   "story": 6,
+   "clause": "When the wallet returns an unknown error",
+   "kind": "guard",
+   "decl": "walletError",
+   "text": "other",
+   "match": {
+    "branch": "unknown-error",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.no-code",
+   "story": 6,
+   "clause": "When the wallet returns an unknown error",
+   "kind": "guard",
+   "decl": "walletError",
+   "text": "other",
+   "match": {
+    "branch": "no-code",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.unknown-error-theorem",
+   "story": 6,
+   "clause": "When the wallet returns an unknown error",
+   "kind": "verdict",
+   "decl": "unreadableError",
+   "match": {
+    "branch": "unknown-error",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.malformed-identifier",
+   "story": 6,
+   "clause": "a malformed identifier",
+   "kind": "guard",
+   "decl": "step",
+   "text": "c.wellFormedIdentifier i",
+   "match": {
+    "branch": "malformed-identifier",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.malformed-identifier-theorem",
+   "story": 6,
+   "clause": "a malformed identifier",
+   "kind": "verdict",
+   "decl": "unreadableIdentifier",
+   "match": {
+    "branch": "malformed-identifier",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.bad-oobi",
+   "story": 6,
+   "clause": "or OOBI address",
+   "kind": "guard",
+   "decl": "step",
+   "text": "c.isHttpUrl o",
+   "match": {
+    "branch": "bad-oobi",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.bad-oobi-theorem",
+   "story": 6,
+   "clause": "or OOBI address",
+   "kind": "verdict",
+   "decl": "unreadableIdentifier",
+   "match": {
+    "branch": "bad-oobi",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.wrong-kind",
+   "story": 6,
+   "clause": "or a reply of the wrong kind",
+   "kind": "guard",
+   "decl": "step",
+   "text": ".identifier",
+   "match": {
+    "branch": "wrong-kind",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.wrong-kind-theorem",
+   "story": 6,
+   "clause": "or a reply of the wrong kind",
+   "kind": "verdict",
+   "decl": "wrongKindAnswerCloses",
+   "match": {
+    "branch": "wrong-kind",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.unexpected-answer",
+   "story": 6,
+   "clause": "the program prints \"unexpected answer\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "unknown-error",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.unexpected-answer-name",
+   "story": 6,
+   "clause": "the program prints \"unexpected answer\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".unexpectedAnswer _ => \"unexpected answer\"",
+   "match": {
+    "branch": "unknown-error",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.nothing-presented",
+   "story": 6,
+   "clause": "with nothing presented as an identifier or a signature",
+   "kind": "post-state",
+   "decl": "Outcome",
+   "text": "| unexpectedAnswer (answer : UnexpectedAnswer)",
+   "match": {
+    "branch": "malformed-identifier",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.nothing-presented-theorem",
+   "story": 6,
+   "clause": "with nothing presented as an identifier or a signature",
+   "kind": "verdict",
+   "decl": "outcomesMatchRequest",
+   "match": {
+    "branch": "wrong-kind",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.unexpected-group",
+   "story": 6,
+   "clause": "and ends in the group \"wrong wallet\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".wrongWallet _ | .unexpectedAnswer _ => .wrongWallet",
+   "match": {
+    "branch": "unknown-error",
+    "step": 1
+   }
+  },
+  {
+   "id": "wrong-signature.malformed",
+   "story": 7,
+   "clause": "When the wallet returns anything that is not a well-formed Ed25519 signature in KERI text form",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "!checks.wellFormedSignature signature",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "wrong-signature.malformed-theorem",
+   "story": 7,
+   "clause": "When the wallet returns anything that is not a well-formed Ed25519 signature in KERI text form",
+   "kind": "verdict",
+   "decl": "malformedSignature",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "wrong-signature.ed25519",
+   "story": 7,
+   "clause": "When the wallet returns anything that is not a well-formed Ed25519 signature in KERI text form",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Checks.wellFormedSignature is an abstract decision in the Lean; Ed25519 in KERI text form is the stories’ meaning of it."
+  },
+  {
+   "id": "wrong-signature.prints-malformed",
+   "story": 7,
+   "clause": "the program prints one JSON object naming the outcome \"malformed signature\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "wrong-signature.prints-malformed-name",
+   "story": 7,
+   "clause": "the program prints one JSON object naming the outcome \"malformed signature\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".malformedSignature _ => \"malformed signature\"",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "wrong-signature.malformed-no-field",
+   "story": 7,
+   "clause": "and no signature field",
+   "kind": "omission",
+   "source": "outside",
+   "note": "JSON field names are outside the Lean. Outcome.malformedSignature does carry what was received, as its field received; that it is not printed as a signature field is the encoding’s promise, not the Lean’s."
+  },
+  {
+   "id": "wrong-signature.malformed-group",
+   "story": 7,
+   "clause": "and ends with a non-zero status in the group \"unusable signature\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".malformedSignature _ | .signatureDoesNotVerify _ => .unusableSignature",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "wrong-signature.malformed-non-zero",
+   "story": 7,
+   "clause": "and ends with a non-zero status in the group \"unusable signature\"",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "wrong-signature.key-passed",
+   "story": 7,
+   "clause": "When I pass the expected public key",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "some key",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 0
+   }
+  },
+  {
+   "id": "wrong-signature.does-not-verify",
+   "story": 7,
+   "clause": "and the returned signature does not verify over the exact UTF-8 bytes of the text",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "checks.verifies key text signature",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 0
+   }
+  },
+  {
+   "id": "wrong-signature.does-not-verify-theorem",
+   "story": 7,
+   "clause": "and the returned signature does not verify over the exact UTF-8 bytes of the text",
+   "kind": "verdict",
+   "decl": "signatureDoesNotVerify",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 0
+   }
+  },
+  {
+   "id": "wrong-signature.prints-does-not-verify",
+   "story": 7,
+   "clause": "the program prints one JSON object naming the outcome \"signature does not verify\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 1
+   }
+  },
+  {
+   "id": "wrong-signature.prints-does-not-verify-name",
+   "story": 7,
+   "clause": "the program prints one JSON object naming the outcome \"signature does not verify\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".signatureDoesNotVerify _ => \"signature does not verify\"",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 1
+   }
+  },
+  {
+   "id": "wrong-signature.does-not-verify-no-field",
+   "story": 7,
+   "clause": "and no signature field",
+   "kind": "post-state",
+   "decl": "Outcome",
+   "text": "| signatureDoesNotVerify (key : Key)",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 1
+   }
+  },
+  {
+   "id": "wrong-signature.does-not-verify-group",
+   "story": 7,
+   "clause": "and ends with a non-zero status in the group \"unusable signature\"",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".malformedSignature _ | .signatureDoesNotVerify _ => .unusableSignature",
+   "match": {
+    "branch": "does-not-verify",
+    "step": 1
+   }
+  },
+  {
+   "id": "wrong-signature.key-and-verifies",
+   "story": 7,
+   "clause": "When I pass the expected public key and the signature verifies",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "checks.verifies key text signature",
+   "match": {
+    "branch": "verifies",
+    "step": 0
+   }
+  },
+  {
+   "id": "wrong-signature.key-and-verifies-theorem",
+   "story": 7,
+   "clause": "When I pass the expected public key and the signature verifies",
+   "kind": "verdict",
+   "decl": "signatureAccepted",
+   "match": {
+    "branch": "verifies",
+    "step": 0
+   }
+  },
+  {
+   "id": "wrong-signature.received",
+   "story": 7,
+   "clause": "the outcome is \"signature received\", as in the signing story",
+   "kind": "post-state",
+   "decl": "checkSignature",
+   "text": ".signatureReceived signature",
+   "match": {
+    "branch": "verifies",
+    "step": 0
+   }
+  },
+  {
+   "id": "wrong-signature.received-name",
+   "story": 7,
+   "clause": "the outcome is \"signature received\", as in the signing story",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".signatureReceived _ => \"signature received\"",
+   "match": {
+    "branch": "verifies",
+    "step": 1
+   }
+  },
+  {
+   "id": "wrong-signature.no-oobi-no-agent",
+   "story": 7,
+   "clause": "The program contacts no OOBI address and no agent to find a key",
+   "kind": "omission",
+   "source": "not modelled",
+   "note": "No Event or Observation of the Lean contacts an OOBI address or an agent; the only key is Parameters.expectedKey. Without one, a well-formed signature is printed unverified (the no-key branch)."
+  },
+  {
+   "id": "different-question.stops-waiting",
+   "story": 8,
+   "clause": "The program immediately stops waiting and closes the link",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (.unexpectedAnswer (.signature s)))",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "different-question.stops-waiting-theorem",
+   "story": 8,
+   "clause": "The program immediately stops waiting and closes the link",
+   "kind": "verdict",
+   "decl": "wrongKindAnswerCloses",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "different-question.stops-waiting-identifier",
+   "story": 8,
+   "clause": "The program immediately stops waiting and closes the link",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move (.closing w (.unexpectedAnswer (.identifier i o)))",
+   "match": {
+    "branch": "identifier-for-signature",
+    "step": 4
+   }
+  },
+  {
+   "id": "different-question.one-unexpected",
+   "story": 8,
+   "clause": "The calling program receives one \"unexpected answer\" outcome containing the received data",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "different-question.received-data",
+   "story": 8,
+   "clause": "The calling program receives one \"unexpected answer\" outcome containing the received data",
+   "kind": "post-state",
+   "decl": "UnexpectedAnswer",
+   "text": "| signature (value : Signature)",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "different-question.received-data-identifier",
+   "story": 8,
+   "clause": "The calling program receives one \"unexpected answer\" outcome containing the received data",
+   "kind": "post-state",
+   "decl": "UnexpectedAnswer",
+   "text": "| identifier (value oobi : String)",
+   "match": {
+    "branch": "identifier-for-signature",
+    "step": 5
+   }
+  },
+  {
+   "id": "different-question.group",
+   "story": 8,
+   "clause": "and an exit status in the \"wrong wallet\" group",
+   "kind": "post-state",
+   "decl": "Outcome.group",
+   "text": ".wrongWallet _ | .unexpectedAnswer _ => .wrongWallet",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "different-question.exit-status",
+   "story": 8,
+   "clause": "and an exit status in the \"wrong wallet\" group",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
+  },
+  {
+   "id": "second-phone.different-address",
+   "story": 9,
+   "clause": "If my phone connects from a different address during closing, I see the refusal on my phone",
+   "kind": "guard",
+   "decl": "step",
+   "text": "held.address = w.address",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "second-phone.refusal-seen",
+   "story": 9,
+   "clause": "If my phone connects from a different address during closing, I see the refusal on my phone",
+   "kind": "observation",
+   "decl": "step",
+   "text": "move state (.walletRefused w)",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "second-phone.refusal-theorem",
+   "story": 9,
+   "clause": "If my phone connects from a different address during closing, I see the refusal on my phone",
+   "kind": "verdict",
+   "decl": "firstWalletServed",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "second-phone.outcome-already-decided",
+   "story": 9,
+   "clause": "The calling program receives the outcome already decided with the first phone",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 7
+   }
+  },
+  {
+   "id": "second-phone.outcome-already-decided-theorem",
+   "story": 9,
+   "clause": "The calling program receives the outcome already decided with the first phone",
+   "kind": "verdict",
+   "decl": "closedPrintsOutcome",
+   "match": {
+    "branch": "trunk",
+    "step": 7
+   }
+  },
+  {
+   "id": "second-phone.first-phone-held",
+   "story": 9,
+   "clause": "The calling program receives the outcome already decided with the first phone",
+   "kind": "verdict",
+   "decl": "heldWalletPreserved",
+   "match": {
+    "branch": "trunk",
+    "step": 7
+   }
+  },
+  {
+   "id": "second-phone.held-address",
+   "story": 9,
+   "clause": "If the first phone connects again from its held address during closing",
+   "kind": "guard",
+   "decl": "step",
+   "text": "held.address = w.address",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "second-phone.acknowledgement",
+   "story": 9,
+   "clause": "it sees an acknowledgement",
+   "kind": "observation",
+   "decl": "step",
+   "text": "move state (.alreadyConnected w)",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "second-phone.acknowledgement-theorem",
+   "story": 9,
+   "clause": "it sees an acknowledgement",
+   "kind": "verdict",
+   "decl": "repeatConnectionAcknowledged",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "second-phone.same-outcome-kept",
+   "story": 9,
+   "clause": "and the same outcome is kept",
+   "kind": "post-state",
+   "decl": "step",
+   "text": "move state (.alreadyConnected w)",
+   "match": {
+    "branch": "trunk",
+    "step": 6
+   }
+  },
+  {
+   "id": "second-phone.same-outcome-printed",
+   "story": 9,
+   "clause": "and the same outcome is kept",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish o",
+   "match": {
+    "branch": "trunk",
+    "step": 7
+   }
+  }
+ ]
+}
