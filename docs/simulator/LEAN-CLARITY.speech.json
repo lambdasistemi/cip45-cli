@@ -166,7 +166,7 @@
   } ],
   "_source" : {
     "file" : "LEAN-CLARITY.md",
-    "sha256" : "33a67e6db9751b52953192e4363713d9540bee26a516343fd137dfc0c83fc741"
+    "sha256" : "8c13d375adf1ac75f7a9ac4e605b00c11989fe1a6b53494a5534dcc7b050df42"
   },
   "questions-asked" : [ {
     "text" : "Questions asked.",

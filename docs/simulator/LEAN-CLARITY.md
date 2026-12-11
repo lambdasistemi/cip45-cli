@@ -19,7 +19,7 @@ The model and its theorems these entries were written against:
 | File | sha256 |
 |---|---|
 | `lean/Link/Machine.lean` | `6b962a61f56f4fb52af215a8bcced345d9935483df3ffc05536d509b3ffeff04` at `a4b1ef4` and `8b6de85` |
-| `lean/Link/Statements.lean` | `fd740d63c7a273711322a407b889a67396a101d1c1a97e9a5e8102a0f6d7b15d` at `8b6de85`, where the statements were frozen; proofs added later change this file but not what it states |
+| `lean/Link/Statements.lean` | `fd740d63c7a273711322a407b889a67396a101d1c1a97e9a5e8102a0f6d7b15d` at `8b6de85`, where the statements were frozen; `4bd334a39f6d59c144708610cb160e0240082bb8414bc8e26d76c1d11be0e12a` at `194aeb4`, where the proofs were added: the 48 guarantees, docstrings included, are textually the same |
 | `docs/stories/index.md` | `8bc369492ba2521d35d8b3bcd725032054a521c22e0326f4bc6624703be45b58` at `1c6ce72` |
 
 A change to the model or the stories can invalidate the page; the gate regenerates the Lean's output and fails until the page agrees again. A new or changed theorem statement fails the gate until it has its own check.
