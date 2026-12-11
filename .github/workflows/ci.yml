@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Refute each row's theorem under its edit of the link model
-        run: nix shell nixpkgs#elan nixpkgs#jq -c ./tools/run-mutants.sh
+        run: ./tools/run-mutants.sh
   simulator-gate:
     name: Simulator gate
     if: github.event.action != 'closed'

@@ -13,9 +13,10 @@ constrains the rule the edit breaks. It does not rely on the theorem's proof:
 a proof that stops building under an edit shows only that the proof reads
 that line, not that the theorem has become false.
 
-One command checks every row:
+One command checks every row; it enters a nix shell that holds Lean (through
+elan), jq and the shell tools it uses:
 
-    nix shell nixpkgs#elan nixpkgs#jq -c ./tools/run-mutants.sh
+    ./tools/run-mutants.sh
 
 For each row it
 

@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ -z "${RUN_MUTANTS_IN_SHELL:-}" ]; then
+  export RUN_MUTANTS_IN_SHELL=1
+  exec nix shell nixpkgs#elan nixpkgs#jq nixpkgs#gawk nixpkgs#gnused nixpkgs#gnugrep \
+    nixpkgs#diffutils nixpkgs#findutils nixpkgs#coreutils nixpkgs#bash -c bash "$0" "$@"
+fi
+
 usage() {
   echo "usage: $0 [--write] [--only ID]..." >&2
   echo "  checks every row of lean/LINK-MUTANTS.md: the edit applies to one place of" >&2
@@ -29,7 +35,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-for tool in lean jq awk; do
+for tool in lean jq awk sed grep diff cmp xargs mktemp nproc tr; do
   command -v "$tool" >/dev/null || { echo "missing $tool on PATH" >&2; exit 2; }
 done
 
