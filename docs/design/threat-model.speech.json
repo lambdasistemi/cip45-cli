@@ -54,7 +54,7 @@
     "text" : "An identifier request: the stranger answers with an identifier and OOBI address of their choosing, and the calling program receives it as if it were the person's. A tool such as ckeri could then register that identifier, paying the deposit from the person's funds. This consequence is accepted by the decision..",
     "pause" : 300
   }, {
-    "text" : "The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone.",
+    "text" : "The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone even while the first link is closing. A repeat from the held address is acknowledged and keeps the decided outcome.",
     "pause" : 400
   }, {
     "text" : "Every run adds an entry to Veridian's connection history. Every run has a new address (see a new address for every run), so Veridian remembers each run as a separate connection. In exchange, a photo, screenshot or recording of an old QR code is useless, and no secret is ever written to disk.",
@@ -65,6 +65,6 @@
   } ],
   "_source" : {
     "file" : "threat-model.md",
-    "sha256" : "c35348502776425ee70871e84d650cf6076fa3b325d3ead99c21f980919f6210"
+    "sha256" : "e3c5eefaec8157e0ae18178fcc1fa3765e193595df06b8c94e8457c3cfde636a"
   }
 }

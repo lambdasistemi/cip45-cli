@@ -38,7 +38,7 @@ Every meerkat packet after the handshake is signed by its sender and encrypted t
 - A signature request: the stranger reads the whole text and can return a signature made with their own keys. It fails the caller's key check when the caller passes the key (see [what is checked before a signature is printed](decisions.md#what-is-checked-before-a-signature-is-printed)) and fails on chain. The text is disclosed.
 - An identifier request: the stranger answers with an identifier and OOBI address of their choosing, and the calling program receives it as if it were the person's. A tool such as `ckeri` could then register that identifier, paying the deposit from the person's funds. This consequence is accepted by the decision.
 
-The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone.
+The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone even while the first link is closing. A repeat from the held address is acknowledged and keeps the decided outcome.
 
 **Every run adds an entry to Veridian's connection history.** Every run has a new address (see [a new address for every run](decisions.md#a-new-address-for-every-run)), so Veridian remembers each run as a separate connection. In exchange, a photo, screenshot or recording of an old QR code is useless, and no secret is ever written to disk.
 
