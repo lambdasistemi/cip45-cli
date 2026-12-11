@@ -41,10 +41,10 @@
     "text" : "The two fields that were both called declaredName now say whose name each is: Parameters.callerName is the calling program's name shown to the wallet, and the data of \"wrong wallet\" is walletName, the name the wallet declared (the name shown on the approval screen)..",
     "pause" : 300
   }, {
-    "text" : "Every statement in the table below is new or has changed, and each is stated and not yet proved: its proof is a placeholder until a later change proves it. One statement whose words did not change, exitGroupsDistinctAndComplete, also waits for a new proof, because its old proof named outcomes without their new data. Every other statement of the accepted revision keeps its words and its proof.",
+    "text" : "Every statement in the table below is new or has changed, and each is proved in Lean; the build contains no placeholder proofs. One statement whose words did not change, exitGroupsDistinctAndComplete, is listed because its proof was redone: its old proof named outcomes without their new data. Every other statement of the accepted revision keeps its words and its proof.",
     "pause" : 400
   }, {
-    "text" : "A table with 18 rows is shown here.",
+    "text" : "A table with 19 rows is shown here.",
     "pause" : 400
   }, {
     "text" : "The names of the JSON fields that carry this data are not decided (issue 22); the model fixes what each outcome carries, not how it is printed.",
@@ -65,6 +65,6 @@
   } ],
   "_source" : {
     "file" : "theorems.md",
-    "sha256" : "9b9f4bdc0fc55cdd85bea13ba714d78395b8b2b4959108a41cfdfceb582f4f50"
+    "sha256" : "d4cbd729f3cbb99ad8075648f88defcad905997f72bda7fb02c95896fe03562d"
   }
 }
