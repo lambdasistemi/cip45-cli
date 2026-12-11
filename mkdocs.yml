@@ -20,6 +20,8 @@ nav:
       - Who can do what: design/threat-model.md
       - Decisions: design/decisions.md
       - Theorems of the link: theorems.md
+      - Play the link: simulator/index.md
+      - What the Lean left open: simulator/LEAN-CLARITY.md
 plugins:
   - search
 markdown_extensions:
