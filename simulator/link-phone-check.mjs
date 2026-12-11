@@ -35,16 +35,20 @@ const HEIGHT = 844;
 
 const profile = mkdtempSync(join(tmpdir(), 'link-phone-'));
 let browser = null;
+let browserErr = '';
+const browserTail = () => browserErr.trim().split('\n').slice(-12).join('\n') || '(no output)';
+// a step that has no answer within this many seconds fails, naming what the browser printed
+const ANSWER_SECONDS = 300;
 const cleanup = () => { try { browser && browser.kill('SIGKILL'); } catch (e) { /* gone */ } rmSync(profile, { recursive: true, force: true }); };
 process.on('exit', cleanup);
 const fail = msg => { console.error('RED: ' + msg); process.exit(1); };
 
 async function launch() {
-  browser = spawn(BROWSER, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  browser = spawn(BROWSER, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-background-networking', '--no-first-run', '--no-default-browser-check',
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  let err = '';
-  browser.stderr.on('data', d => { err += d; });
-  const failed = new Promise((_, rej) => { browser.on('error', e => rej(new Error(`cannot start ${BROWSER}: ${e.message}`))); browser.on('exit', c => rej(new Error(`${BROWSER} exited ${c}: ${err.slice(-400)}`))); });
+  browser.stderr.on('data', d => { browserErr = (browserErr + d).slice(-20000); });
+  browser.on('exit', (c, sig) => { browserErr += `\n${BROWSER} exited (${c === null ? sig : c})`; });
+  const failed = new Promise((_, rej) => { browser.on('error', e => rej(new Error(`cannot start ${BROWSER}: ${e.message}`))); browser.on('exit', c => rej(new Error(`${BROWSER} exited ${c}:\n${browserTail()}`))); });
   const port = join(profile, 'DevToolsActivePort');
   const ready = (async () => {
     for (let i = 0; i < 300; i++) {
@@ -64,8 +68,16 @@ function connect(url) {
     const m = JSON.parse(ev.data);
     if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result); }
   };
-  const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
-  return new Promise((res, rej) => { ws.onopen = () => res({ send, close: () => ws.close() }); ws.onerror = () => rej(new Error('DevTools socket failed')); });
+  let closed = false;
+  ws.onclose = () => { closed = true; for (const { rej } of pending.values()) rej(new Error(`the DevTools socket closed; the browser printed:\n${browserTail()}`)); pending.clear(); };
+  const send = (method, params = {}, sessionId) => new Promise((res, rej) => {
+    if (closed) return rej(new Error(`the DevTools socket is closed; the browser printed:\n${browserTail()}`));
+    const i = ++id;
+    const timer = setTimeout(() => { if (pending.delete(i)) rej(new Error(`${method} had no answer in ${ANSWER_SECONDS} s; the browser printed:\n${browserTail()}`)); }, ANSWER_SECONDS * 1000);
+    pending.set(i, { res: v => { clearTimeout(timer); res(v); }, rej: e => { clearTimeout(timer); rej(e); } });
+    ws.send(JSON.stringify({ id: i, method, params, sessionId }));
+  });
+  return new Promise((res, rej) => { ws.onopen = () => res({ send, close: () => ws.close() }); ws.onerror = () => rej(new Error(`DevTools socket failed; the browser printed:\n${browserTail()}`)); });
 }
 
 // Runs in the page: walk every story's tree with the page's own buttons.
@@ -128,7 +140,8 @@ function walkInPage() {
 }
 
 const wsUrl = await launch().catch(e => fail(e.message));
-const cdp = await connect(wsUrl);
+process.on('unhandledRejection', e => fail(e && e.message || String(e)));
+const cdp = await connect(wsUrl).catch(e => fail(e.message));
 const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
 const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
 const s = (m, p) => cdp.send(m, p, sessionId);
