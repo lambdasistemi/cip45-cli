@@ -3,7 +3,9 @@
  * link-trace-gate.mjs — parity of the simulator with the Lean, cell by cell.
  *
  *   node simulator/link-trace-gate.mjs             build the driver's imports, run lean/LinkTraceDriver.lean,
- *                                                  compare its output with the embedded corpus, replay every cell
+ *                                                  compare its output with the embedded corpus, replay every cell;
+ *                                                  run lean/LinkTheorems.lean, compare its list with link-theorems.json
+ *   node simulator/link-trace-gate.mjs --write     rewrite link-corpus.json and link-theorems.json from the Lean
  *   node simulator/link-trace-gate.mjs --selftest  prove each check can fail for its own reason, including the cold control
  *
  * Needs `lake` (elan) and node on PATH. The driver's imports are read off its
@@ -11,6 +13,9 @@
  *
  * Checks, each with its denominator:
  *   fresh      the Lean's fresh output is byte-identical to simulator/link-corpus.json
+ *   theorem list  the theorems the Lean lists from its compiled environment for
+ *              lean/Link/Statements.lean are byte-identical to simulator/link-theorems.json,
+ *              the list the scenario gate reads its guarantees from
  *   embedded   the page embeds that corpus with the same sha256, and its docs copy too
  *   replay     every cell (applied and refused) replayed through link-core.mjs agrees
  *   page       every cell replayed through the page's own inlined core agrees
@@ -32,16 +37,17 @@ const sha256 = b => createHash('sha256').update(b).digest('hex');
 const TMP = mkdtempSync(join(tmpdir(), 'link-trace-'));
 process.on('exit', () => rmSync(TMP, { recursive: true, force: true }));
 
-// build the driver's own imports, then run it; returns {status, stdout, stderr}
+// build a Lean program's own imports, then run it; returns {status, stdout, stderr}
 function runDriver(leanDir, opts) {
   opts = opts || {};
-  const driver = readFileSync(join(leanDir, 'LinkTraceDriver.lean'), 'utf8');
+  const program = opts.program || 'LinkTraceDriver.lean';
+  const driver = readFileSync(join(leanDir, program), 'utf8');
   const mods = [...driver.matchAll(/^import\s+(\S+)/gm)].map(m => m[1]).filter(m => m.startsWith('Link'));
   if (!opts.skipBuild) {
     const b = spawnSync('lake', ['build', ...mods], { cwd: leanDir, encoding: 'utf8' });
     if (b.status !== 0) return { status: b.status, stdout: '', stderr: 'lake build failed: ' + (b.stderr || b.stdout) };
   }
-  const r = spawnSync('lake', ['env', 'lean', 'LinkTraceDriver.lean'], { cwd: leanDir, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const r = spawnSync('lake', ['env', 'lean', program], { cwd: leanDir, encoding: 'utf8', maxBuffer: 1 << 28 });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, imports: mods };
 }
 const blockRe = tag => new RegExp(`/\\* @@${tag}@@ \\*/\\n([\\s\\S]*?)/\\* @@${tag}:END@@ \\*/`);
@@ -63,7 +69,17 @@ function pageCorpusSha(html) {
 async function check(inputs) {
   const problems = [];
   const counts = {};
-  const { fresh, embedded, html, docsHtml, core } = inputs;
+  const { fresh, embedded, html, docsHtml, core, freshTheorems, theoremList } = inputs;
+  // the theorem list: what the Lean lists from its compiled environment, against the file the scenario gate reads
+  if (!freshTheorems) problems.push('theorem list: the Lean printed no theorem list');
+  else if (sha256(freshTheorems) !== sha256(theoremList)) {
+    const names = t => { try { return JSON.parse(t).theorems.map(x => x.name); } catch (e) { return null; } };
+    const a = names(freshTheorems), b = names(theoremList);
+    const why = a && b ? [...a.filter(n => !b.includes(n)).map(n => 'only the Lean lists ' + n), ...b.filter(n => !a.includes(n)).map(n => 'only the file lists ' + n)].join(', ') || 'same names, different content' : 'unparsable';
+    problems.push(`theorem list: the Lean's list (sha256 ${sha256(freshTheorems).slice(0, 12)}) differs from link-theorems.json (sha256 ${sha256(theoremList).slice(0, 12)}): ${why}`);
+  }
+  try { counts.theorems = JSON.parse(theoremList).theorems.length; } catch (e) { problems.push('theorem list: link-theorems.json is not JSON'); }
+  if (!counts.theorems) problems.push('theorem list: zero theorems in link-theorems.json');
   // fresh vs embedded
   if (fresh === null) problems.push('fresh: the driver produced no output');
   else if (sha256(fresh) !== sha256(embedded)) {
@@ -112,15 +128,18 @@ async function main() {
   const leanDir = join(ROOT, 'lean');
   const d = runDriver(leanDir);
   if (d.status !== 0) { console.error('RED: the driver did not run: ' + d.stderr.slice(0, 2000)); process.exit(1); }
+  const t = runDriver(leanDir, { program: 'LinkTheorems.lean' });
+  if (t.status !== 0) { console.error('RED: the theorem list did not run: ' + (t.stderr + t.stdout).slice(0, 2000)); process.exit(1); }
   const inputs = {
     fresh: d.stdout, embedded: readFileSync(join(HERE, 'link-corpus.json'), 'utf8'),
     html: readFileSync(join(HERE, 'link.html'), 'utf8'), docsHtml: readFileSync(join(ROOT, 'docs', 'simulator', 'link.html'), 'utf8'),
     core: await loadCore(join(HERE, 'link-core.mjs')),
+    freshTheorems: t.stdout, theoremList: readFileSync(join(HERE, 'link-theorems.json'), 'utf8'),
   };
-  if (process.argv.includes('--write')) { writeFileSync(join(HERE, 'link-corpus.json'), d.stdout); console.log('wrote link-corpus.json'); return; }
+  if (process.argv.includes('--write')) { writeFileSync(join(HERE, 'link-corpus.json'), d.stdout); writeFileSync(join(HERE, 'link-theorems.json'), t.stdout); console.log('wrote link-corpus.json and link-theorems.json'); return; }
   if (SELFTEST) return selftest(inputs, d);
   const r = await check(inputs);
-  console.log(`${r.problems.length ? 'RED' : 'GREEN'}: trace gate ${JSON.stringify(r.counts)} (built ${d.imports.join(', ')})`);
+  console.log(`${r.problems.length ? 'RED' : 'GREEN'}: trace gate ${JSON.stringify(r.counts)} (built ${[...new Set([...d.imports, ...t.imports])].join(', ')})`);
   if (r.problems.length) { console.log(r.problems.slice(0, 40).map(p => '  ' + p).join('\n')); process.exit(1); }
 }
 
@@ -137,6 +156,8 @@ async function selftest(inputs, d) {
   const mutCore = async (find, repl) => { if (coreSrc.split(find).length !== 2) throw new Error('needle ' + find); const f = join(TMP, `core-${run}.mjs`); writeFileSync(f, coreSrc.split(find).join(repl)); return loadCore(f); };
   const controls = [
     ['the corpus emptied', () => withCorpus({ ...corpus, grid: [], traces: [], stories: [] }), /replay: zero cells/],
+    ['a theorem the Lean lists that the file does not: a protected guarantee', () => { const j = JSON.parse(inputs.freshTheorems); j.theorems.push({ doc: 'The wait for the trackers is bounded. Given a tick below the tracker limit while announcing, then the tracker clock advances by one.', line: 99999, name: 'trackerTickBelowLimit', private: false, protected: true }); return { ...inputs, freshTheorems: JSON.stringify(j) }; }, /theorem list: the Lean's list .* differs from link-theorems\.json .*only the Lean lists trackerTickBelowLimit/],
+    ['a theorem list the Lean did not print', () => ({ ...inputs, freshTheorems: '' }), /theorem list: the Lean printed no theorem list/],
     ['a fresh output that differs from the embedded corpus', () => ({ ...inputs, fresh: inputs.fresh.replace('"version":1', '"version":2') }), /fresh: the Lean's output .* differs/],
     ['the page embedding a stale corpus', () => ({ ...inputs, html: inputs.html.replace(/const LEAN_CORPUS_SHA256 = '[0-9a-f]{64}';/, "const LEAN_CORPUS_SHA256 = '" + '0'.repeat(64) + "';") }), /embedded: the page carries corpus sha256 000000000000/],
     ['an applied cell whose result was changed', () => { const c = JSON.parse(inputs.embedded); c.grid[firstApplied].result.observation = { printed: { outcome: 'linkBroken' } }; return withCorpus(c); }, new RegExp(`grid ${firstApplied}: result differs`)],

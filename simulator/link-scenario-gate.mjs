@@ -4,14 +4,18 @@
  *
  *   node simulator/link-scenario-gate.mjs              run every section; exit 1 on any problem
  *   node simulator/link-scenario-gate.mjs --selftest   prove every section can fail, each for its own reason
- *   options: --core <file> --clauses <file> --guarantees <file> --page <file>   check another core, table, list or page
+ *   options: --core <file> --clauses <file> --guarantees <file> --theorems <file> --page <file>
+ *            check another core, clause table, pinned list, Lean theorem list or page
  *
  * Sections, each with a stated denominator that must be non-zero and fully
  * executed:
  *   stories     every scenario tree replayed; every pinned expectation; every
  *               step found its Lean cell and agrees with it
  *   theorems    one row per guarantee of lean/Link/Statements.lean, keyed by
- *               its name; each lamp is the first decision its docstring names;
+ *               its name, read off the theorem list the Lean prints from its
+ *               compiled environment (link-theorems.json, kept fresh by the
+ *               trace gate), so no modifier or attribute hides a theorem;
+ *               each lamp is the first decision its docstring names;
  *               the guarantees are exactly those pinned in link-guarantees.json;
  *               every guarantee exhibited by some story step, and every case
  *               that file pins exhibited by a step of that case
@@ -48,6 +52,7 @@ const PATHS = {
   machine: join(ROOT, 'lean', 'Link', 'Machine.lean'),
   statements: join(ROOT, 'lean', 'Link', 'Statements.lean'),
   stories: join(ROOT, 'docs', 'stories', 'index.md'),
+  theoremList: arg('--theorems') || join(HERE, 'link-theorems.json'),
   decisions: join(ROOT, 'docs', 'design', 'decisions.md'),
 };
 const read = p => readFileSync(p, 'utf8');
@@ -69,6 +74,7 @@ function loadEnv() {
     machine: read(PATHS.machine),
     statements: read(PATHS.statements),
     storiesMd: read(PATHS.stories),
+    theoremList: JSON.parse(read(PATHS.theoremList)),
     decisionsMd: read(PATHS.decisions),
     clauses: JSON.parse(read(PATHS.clauses)),
     guarantees: JSON.parse(read(PATHS.guarantees)),
@@ -98,34 +104,35 @@ function sectionStories(C, env) {
 }
 
 /* ---- theorems: one row per declaration ------------------------------------ */
-// Every theorem of Statements.lean, in file order, with the docstring right above it.
-function leanTheoremsAll(statements) {
-  const out = [];
-  const re = /(?:\/--((?:(?!-\/)[\s\S])*)-\/\s*\n)?^theorem\s+([\w.]+)/gm;
-  let m;
-  while ((m = re.exec(statements))) out.push({ name: m[2], doc: m[1] === undefined ? '' : squash(m[1]), at: m.index });
-  return out;
+// Every theorem of Statements.lean, in file order, with its docstring: the list the Lean
+// prints from its compiled environment, whatever modifiers or attributes a theorem carries.
+function leanTheoremsAll(list, problems = []) {
+  const ts = list && Array.isArray(list.theorems) ? list.theorems : [];
+  if (!list || list.source !== 'lean/Link/Statements.lean') problems.push('theorems: the theorem list is not the one of lean/Link/Statements.lean');
+  if (!ts.length) problems.push('theorems: zero theorems in the Lean theorem list');
+  return ts.map(t => ({ name: t.name, doc: typeof t.doc === 'string' ? squash(t.doc) : '', at: t.line }));
 }
 const firstGuarantee = doc => doc.split(/[.;]/)[0].trim();
+const helpersLineOf = list => { const s = ((list && list.sections) || []).find(x => /^### Proof helpers\b/.test(x.doc)); return s ? s.line : -1; };
 const decisionHeadings = md => [...md.matchAll(/^## (.+)$/gm)].map(m => m[1].trim());
 // A guarantee is a theorem whose docstring names a decision of docs/design/decisions.md
 // first. Every other theorem must sit in the "Proof helpers" section, which ends where
 // the first guarantee starts: a guarantee that lost its docstring is a problem, not a
 // silently dropped row.
-function leanTheorems(statements, decisionsMd, problems = []) {
-  const all = leanTheoremsAll(statements);
+function leanTheorems(list, decisionsMd, problems = []) {
+  const all = leanTheoremsAll(list, problems);
   const headings = decisionHeadings(decisionsMd);
   if (!headings.length) problems.push('theorems: zero decisions read from docs/design/decisions.md');
-  const helpers = statements.search(/^\/-! ### Proof helpers/m);
+  const helpers = helpersLineOf(list);
   const guarantees = all.filter(t => headings.includes(firstGuarantee(t.doc)));
-  const firstAt = guarantees.length ? guarantees[0].at : statements.length;
+  const firstAt = guarantees.length ? guarantees[0].at : Infinity;
   for (const t of all) if (!guarantees.includes(t) && !(helpers >= 0 && t.at > helpers && t.at < firstAt))
     problems.push(`theorems: ${t.name} names no decision first and is not a proof helper`);
   return guarantees;
 }
 function sectionTheorems(C, env) {
   const problems = [];
-  const decls = leanTheorems(env.statements, env.decisionsMd, problems);
+  const decls = leanTheorems(env.theoremList, env.decisionsMd, problems);
   const rows = C.THEOREMS.map(t => t.id);
   if (!decls.length) problems.push('theorems: zero declarations read from Statements.lean');
   for (const d of decls) {
@@ -150,7 +157,7 @@ function sectionTheorems(C, env) {
   for (const d of decls) if (!shown.has(d.name)) problems.push(`theorems: no story step exhibits ${d.name}`);
   // the pinned list: a guarantee leaves the set, or joins it, only with this file in the same change
   const pinned = (env.guarantees && env.guarantees.guarantees) || [];
-  const all = leanTheoremsAll(env.statements);
+  const all = leanTheoremsAll(env.theoremList);
   if (!pinned.length) problems.push('theorems: zero guarantees pinned in link-guarantees.json');
   if (new Set(pinned).size !== pinned.length) problems.push('theorems: a pinned guarantee is listed twice');
   for (const n of pinned) if (!decls.some(d => d.name === n)) problems.push(`theorems: the pinned guarantee ${n} is not a guarantee of Statements.lean: ${all.some(t => t.name === n) ? 'its docstring no longer names a decision first' : 'there is no such theorem'}`);
@@ -173,7 +180,7 @@ function sectionTheorems(C, env) {
     if (hit) shownCases++; else problems.push(`theorems: no story step exhibits ${k.theorem} on ${k.event} in ${k.before} (${k.why})`);
   }
   if (!played.length) problems.push('theorems: zero story steps played for the pinned cases');
-  return { problems, counts: { declarations: decls.length, pinned: pinned.length, rows: rows.length, lamps: C.LAMPS.length, exhibitedByStories: [...shown].filter(x => rows.includes(x)).length, cases: cases.length, casesShown: shownCases } };
+  return { problems, counts: { theorems: all.length, declarations: decls.length, pinned: pinned.length, rows: rows.length, lamps: C.LAMPS.length, exhibitedByStories: [...shown].filter(x => rows.includes(x)).length, cases: cases.length, casesShown: shownCases } };
 }
 
 /* ---- properties: each row reds on a record that violates it -------------- */
@@ -489,7 +496,7 @@ function sectionClauses(C, env) {
   const bullets = storyBullets(env.storiesMd);
   const decls = { ...leanDecls(env.machine) };
   const arms = decls.step ? armsOf(decls.step) : [];
-  const theorems = leanTheorems(env.statements, env.decisionsMd).map(t => t.name);
+  const theorems = leanTheorems(env.theoremList, env.decisionsMd).map(t => t.name);
   const ids = atoms.map(a => a.id);
   if (!atoms.length) problems.push('clauses: zero atoms');
   for (const id of ids) if (ids.filter(x => x === id).length !== 1) { problems.push(`clauses: the atom ${id} is listed twice`); break; }
@@ -708,7 +715,11 @@ function controls(env) {
   const sc0 = env.scenarios;
   const clauses = f => ({ clauses: { ...env.clauses, atoms: f(env.clauses.atoms.map(a => ({ ...a }))) } });
   const atom = id => env.clauses.atoms.findIndex(a => a.id === id);
-  const lean = (find, repl, what) => { try { return { statements: replaceOnce(env.statements, find, repl, what) }; } catch (e) { return { needle: e.message }; } };
+  // the Lean's theorem list, edited: a theorem changed, removed or added
+  const listed = (f) => ({ theoremList: { ...env.theoremList, theorems: f(env.theoremList.theorems.map(t => ({ ...t }))) } });
+  const theorem = (name, f) => listed(ts => { const i = ts.findIndex(t => t.name === name); if (i < 0) return ts; const r = f(ts[i]); return r ? ts.map((t, j) => j === i ? r : t) : ts.filter((t, j) => j !== i); });
+  const lastLine = Math.max(...env.theoremList.theorems.map(t => t.line));
+  const added = (mods) => listed(ts => [...ts, { doc: 'The wait for the trackers is bounded. Given a tick below the tracker limit while announcing, then the tracker clock advances by one and the run keeps announcing.', line: lastLine + 5, name: 'trackerTickBelowLimit', private: false, protected: false, ...mods }]);
   // a checker row of the core, deleted whole: the one line that starts with its name
   const dropRow = id => { const ls = env.coreSrc.split('\n'), at = ls.filter(l => l.startsWith(`  ['${id}', G.`)); return at.length === 1 ? { coreSrc: ls.filter(l => l !== at[0]).join('\n') } : { needle: `the row ${id} found ${at.length} times` }; };
   return [
@@ -717,8 +728,13 @@ function controls(env) {
     { name: 'a pinned exhibit removed', only: ['stories'], env: E({ scenarios: sc0.map((s, i) => i ? s : { ...s, steps: s.steps.map((t, j) => j === 0 ? { ...t, expect: { ...t.expect, exhibits: t.expect.exhibits.slice(1) } } : t) }) }), expect: /story 1 step 0: exhibits/ },
     { name: 'a story without a cell', only: ['stories'], env: E({ corpus: { ...env.corpus, stories: [] , grid: [], traces: [] } }), expect: /no Lean cell for this step/ },
     { name: 'a story heading missing', only: ['stories'], env: E({ scenarios: sc0.slice(1) }), expect: /the story "Hand over the identity with one scan" has no scenario/ },
-    { name: 'a guarantee loses its docstring', only: ['theorems'], env: E({ statements: env.statements.replace(/\/--(?:(?!-\/)[\s\S])*-\/\s*\n(?=theorem elapsedBelowLimits\b)/, '') }), expect: /elapsedBelowLimits names no decision first and is not a proof helper/ },
-    { name: 'the proof helpers heading removed', only: ['theorems'], env: E({ statements: env.statements.replace(/^\/-! ### Proof helpers/m, '/-! ### Helpers') }), expect: /step_ended names no decision first and is not a proof helper/ },
+    { name: 'a guarantee loses its docstring', only: ['theorems'], env: E(theorem('elapsedBelowLimits', t => ({ ...t, doc: null }))), expect: /elapsedBelowLimits names no decision first and is not a proof helper/ },
+    { name: 'the proof helpers heading removed', only: ['theorems'], env: E({ theoremList: { ...env.theoremList, sections: env.theoremList.sections.map(x => ({ ...x, doc: x.doc.replace(/^### Proof helpers/, '### Helpers') })) } }), expect: /step_ended names no decision first and is not a proof helper/ },
+    { name: 'the Lean theorem list emptied', only: ['theorems'], env: E(listed(() => [])), expect: /zero theorems in the Lean theorem list/ },
+    { name: 'a theorem list of another file', only: ['theorems'], env: E({ theoremList: { ...env.theoremList, source: 'lean/Link/Machine.lean' } }), expect: /the theorem list is not the one of lean\/Link\/Statements\.lean/ },
+    { name: 'a guarantee declared protected', only: ['theorems'], env: E(added({ protected: true })), expect: /declaration trackerTickBelowLimit has no checker row/ },
+    { name: 'a guarantee declared private', only: ['theorems'], env: E(added({ private: true })), expect: /the guarantee trackerTickBelowLimit is not pinned in link-guarantees\.json/ },
+    { name: 'a guarantee among the proof helpers', only: ['theorems'], env: E(added({ line: helpersLineOf(env.theoremList) + 2 })), expect: /no story step exhibits trackerTickBelowLimit/ },
     { name: 'a decision heading renamed', only: ['theorems'], env: E({ decisionsMd: env.decisionsMd.replace('## Both waits are bounded by command-line parameters', '## Both waits are bounded') }), expect: /everyRunEnds names no decision first and is not a proof helper/ },
     { name: 'a theorem row deleted', only: ['theorems'], env: E(core("  ['elapsedBelowLimits', G.waits, 'In every reachable announcing or waiting state, the elapsed ticks are below the limit.'],\n", '', 'row deleted')), expect: /declaration elapsedBelowLimits has no checker row/ },
     { name: 'a theorem row renamed', only: ['theorems'], env: E(core("['validTextIff', G.text,", "['validTextIsValid', G.text,", 'row renamed')), expect: /row validTextIsValid names no declaration/ },
@@ -727,8 +743,8 @@ function controls(env) {
     { name: 'a lamp lists a name twice', only: ['theorems'], env: E(core("lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }", "lean: THEOREMS.filter(t => t.group === g || t.id === 'validTextIff').map(t => t.id) }", 'lamp twice')), expect: /validTextIff is listed in \d+ lamps/ },
     { name: 'a theorem never exhibited by a story', only: ['theorems'], env: E({ scenarios: sc0.map(s => ({ ...s, steps: s.steps.map(t => ({ ...t, expect: { ...t.expect, exhibits: (t.expect.exhibits || []).filter(x => x !== 'missingCall') } })), forks: (s.forks || []).map(f => ({ ...f, steps: f.steps.map(t => ({ ...t, expect: { ...t.expect, exhibits: (t.expect.exhibits || []).filter(x => x !== 'missingCall') } })) })) })) }), expect: /no story step exhibits missingCall/ },
     { name: 'the only story step on a broken link while closing removed', only: ['theorems'], env: E({ scenarios: sc0.map(s => ({ ...s, forks: (s.forks || []).filter(f => f.id !== 'link-breaks-closing') })) }), expect: /no story step exhibits decidedOutcomeKept on linkBroken in closing/ },
-    { name: 'a guarantee rewords its docstring and loses its checker row', only: ['theorems'], env: E({ ...lean('/-- One JSON object for every outcome. Given a run, when it reaches Ended,', '/-- Given a run, when it reaches Ended,', 'docstring reworded'), ...dropRow('exactlyOneOutcome') }), expect: /the pinned guarantee exactlyOneOutcome is not a guarantee of Statements\.lean: its docstring no longer names a decision first/ },
-    { name: 'a guarantee deleted from the Lean with its row', only: ['theorems'], env: E({ statements: env.statements.replace(/\/--(?:(?!-\/)[\s\S])*-\/\s*\ntheorem validTextIff\b[\s\S]*?(?=\n\/--)/, ''), ...dropRow('validTextIff') }), expect: /the pinned guarantee validTextIff is not a guarantee of Statements\.lean: there is no such theorem/ },
+    { name: 'a guarantee rewords its docstring and loses its checker row', only: ['theorems'], env: E({ ...theorem('exactlyOneOutcome', t => ({ ...t, doc: t.doc.replace(/^One JSON object for every outcome\. /, '') })), ...dropRow('exactlyOneOutcome') }), expect: /the pinned guarantee exactlyOneOutcome is not a guarantee of Statements\.lean: its docstring no longer names a decision first/ },
+    { name: 'a guarantee deleted from the Lean with its row', only: ['theorems'], env: E({ ...theorem('validTextIff', () => null), ...dropRow('validTextIff') }), expect: /the pinned guarantee validTextIff is not a guarantee of Statements\.lean: there is no such theorem/ },
     { name: 'a guarantee missing from the pinned list', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, guarantees: env.guarantees.guarantees.filter(n => n !== 'refusedPairs') } }), expect: /the guarantee refusedPairs is not pinned/ },
     { name: 'a pinned case citing text the Lean does not have', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, cases: env.guarantees.cases.map((k, i) => i ? k : { ...k, source: k.source + ' ∨ e = .closed' }) } }), expect: /cites “[^”]*\.closed”, which is not in Statements\.lean/ },
     { name: 'a property that cannot fail', only: ['properties'], env: E(core("set('closedPrintsOutcome', final(F.outcome));", "set('closedPrintsOutcome', true);", 'lying lamp')), expect: /closedPrintsOutcome holds on a record that violates it/ },

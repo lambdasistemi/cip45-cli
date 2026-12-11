@@ -9,6 +9,7 @@ A playable transcription of `lean/Link/Machine.lean`, published as the docs page
 | `link-clauses.json` | every clause of every story bullet, tied to the Lean text and a story step, or recorded as an omission |
 | `link-mutants.json` | one deliberate fault of the core per theorem; each must turn its theorem's check red |
 | `link-corpus.json` | the Lean's own answers, printed by `lean/LinkTraceDriver.lean` |
+| `link-theorems.json` | every theorem of `lean/Link/Statements.lean` with its docstring, listed by `lean/LinkTheorems.lean` from the compiled module, so a `private`, `protected` or attributed theorem is listed like any other; the trace gate requires it identical to the Lean's fresh list, and the scenario gate reads the guarantees from it |
 | `link.html` | the page; `link-build.mjs` fills it and writes the identical copy `docs/simulator/link.html` |
 | `link-scenario-gate.mjs`, `link-trace-gate.mjs` | the gates, each with `--selftest` |
 | `link-minidom.mjs` | the minimal browser the gates drive the page with |
@@ -21,6 +22,6 @@ Run every gate:
 nix shell nixpkgs#elan nixpkgs#nodejs nixpkgs#chromium -c ./simulator/gate.sh
 ```
 
-After changing the core, a story or the driver: `node simulator/link-trace-gate.mjs --write` (from a shell with `lake`) regenerates the corpus, then `node simulator/link-build.mjs` refreshes the page and its docs copy. Commit both copies.
+After changing the core, a story, the driver or the statements: `node simulator/link-trace-gate.mjs --write` (from a shell with `lake`) regenerates the corpus and the theorem list, then `node simulator/link-build.mjs` refreshes the page and its docs copy. Commit both copies.
 
 What the Lean left open is recorded in `docs/simulator/LEAN-CLARITY.md`.
