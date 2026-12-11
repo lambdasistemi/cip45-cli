@@ -197,11 +197,12 @@ theorem decidedOutcomeKept {e} (early : e = Event.interrupt ∨ e = .linkBroken)
     step p c (.closing w o) e = .ok (.ended o, .printed o) := by sorry
 
 /-- One scan carries one request. Given a trace that reached Connected, when it first
-enters Ended except for link broken, then the immediately preceding state was Closing. -/
+enters Ended except for link broken, then the preceding state was Closing with the same wallet
+and the outcome to print. -/
 theorem openLinkClosedBeforeResult {e obs} (run : Run p c h s)
-    (connected : ∃ w calls, s = .connected w calls ∨ ∃ row ∈ h, row.before = .connected w calls)
+    (connected : ∃ calls, s = .connected w calls ∨ ∃ row ∈ h, row.before = .connected w calls)
     (firstEnd : ∀ result, s ≠ .ended result) (ends : step p c s e = .ok (.ended o, obs))
-    (intact : o ≠ .linkBroken) : ∃ wallet, s = .closing wallet o := by sorry
+    (intact : o ≠ .linkBroken) : s = .closing w o := by sorry
 
 /-- The name shown on the approval screen. Given any declared name or none,
 when a wallet connects at scan time, then it receives the chosen name and the fixed address. -/
@@ -232,48 +233,70 @@ def requestTextValid : Request → Bool
   | .identifier => true
   | .signature _ text => validText text
 
+/-- The text to sign comes on standard input. Given valid arguments and request text, when the
+run starts, then it announces. -/
 theorem validStartAnnounces (args : p.argumentsValid = true)
     (text : requestTextValid p.request = true) :
     step p c .starting .start = .ok (.announcing, .none) := by sorry
 
+/-- The text to sign comes on standard input. Given invalid arguments, when the run starts, then
+it prints bad usage and records whether the text was invalid. -/
 theorem invalidArgumentsEndRun (args : p.argumentsValid = false) :
     let result := Outcome.badUsage true (!requestTextValid p.request)
     step p c .starting .start = .ok (.ended result, .printed result) := by sorry
 
+/-- The trackers the program announces on. Given an announcement, when a tracker answers, then
+the scan wait starts at zero. -/
 theorem trackerAnswerStartsScan :
     step p c .announcing .trackerAnswered = .ok (.waitingForScan 0, .none) := by sorry
 
+/-- The trackers the program announces on. Given an announcement, when no tracker answers, then
+the run ends and prints tracker unreachable. -/
 theorem noTrackerEndsRun :
     step p c .announcing .noTrackerAnswered =
       .ok (.ended .trackerUnreachable, .printed .trackerUnreachable) := by sorry
 
+/-- Both waits are bounded by command-line parameters. Given a scan wait, when the next tick is
+below the scan limit, then the scan clock advances by one. -/
 theorem scanTickBelowLimit (below : n + 1 < p.scanLimit.val) :
     step p c (.waitingForScan n) .tick = .ok (.waitingForScan (n + 1), .none) := by sorry
 
+/-- One scan carries one request. Given a wallet offering the requested call, when the run
+proceeds, then it sends that request and starts the answer clock at zero. -/
 theorem offeredCallSendsRequest (offered : p.request.call ∈ calls) :
     step p c (.connected w calls) .proceed =
       .ok (.waitingForAnswer w 0, .sent w p.request) := by sorry
 
+/-- Both waits are bounded by command-line parameters. Given an answer wait, when the next tick
+is below the answer limit, then the same wallet waits one tick longer. -/
 theorem answerTickBelowLimit (below : n + 1 < p.answerLimit.val) :
     step p c (.waitingForAnswer w n) .tick =
       .ok (.waitingForAnswer w (n + 1), .none) := by sorry
 
+/-- An answer the program cannot read. Given an identifier request, when the identifier and OOBI
+pass their checks, then closing keeps both as the result. -/
 theorem identifierAccepted {i url} (request : p.request = .identifier)
     (identifier : c.wellFormedIdentifier i = true) (oobi : c.isHttpUrl url = true) :
     step p c (.waitingForAnswer w n) (.answerIdentifier i url) =
       .ok (.closing w (.identifierReceived i url), .none) := by sorry
 
+/-- What is checked before a signature is printed. Given a signature request, when the signature
+is well formed and verifies with any supplied key, then closing keeps it as the result. -/
 theorem signatureAccepted {i text sig} (request : p.request = .signature i text)
     (shape : c.wellFormedSignature sig = true)
     (verified : ∀ k, p.expectedKey = some k → c.verifies k text sig = true) :
     step p c (.waitingForAnswer w n) (.answerSignature sig) =
       .ok (.closing w (.signatureReceived sig), .none) := by sorry
 
+/-- One JSON object for every outcome. Given a connected wallet, when the link breaks before a
+decision, then the run ends and prints link broken. -/
 theorem brokenLinkEndsRun :
     let final : Result := .ok (.ended .linkBroken, .printed .linkBroken)
     step p c (.connected w calls) .linkBroken = final ∧
     step p c (.waitingForAnswer w n) .linkBroken = final := by sorry
 
+/-- Once the result is in, it is kept. Given a decided outcome, when the link finishes closing,
+then the run ends and prints that outcome. -/
 theorem closedPrintsOutcome :
     step p c (.closing w o) .closed = .ok (.ended o, .printed o) := by sorry
 
@@ -293,9 +316,13 @@ def refusalFor (state : State) (event : Event) : Option Refusal :=
   | .waitingForAnswer .., .answerSignature .. => none
   | _, _ => some (.eventOutsideState state event)
 
+/-- One scan carries one request. Given a state and event, when the transition table lists a
+refusal, then the step returns exactly that refusal, and conversely. -/
 theorem refusedPairs (e : Event) (reason : Refusal) :
     step p c s e = .error reason ↔ refusalFor s e = some reason := by sorry
 
+/-- Exit status groups for the failures of a signature request. Given an outcome, when selecting
+its exit status group, then its kind determines the group in the lifecycle table. -/
 theorem outcomeGroupTable (result : Outcome) :
     result.group = match result with
       | .identifierReceived .. | .signatureReceived _ => .success
@@ -307,6 +334,8 @@ theorem outcomeGroupTable (result : Outcome) :
       | .interrupted _ => .interrupted
       | .badUsage .. => .badUsage := by sorry
 
+/-- One JSON object for every outcome. Given an outcome, when printing its JSON name, then its
+kind determines the exact name in the lifecycle table. -/
 theorem outcomeNameTable (result : Outcome) :
     result.name = match result with
       | .identifierReceived .. => "identifier received"
@@ -325,15 +354,20 @@ theorem outcomeNameTable (result : Outcome) :
       | .interrupted _ => "interrupted"
       | .badUsage .. => "bad usage" := by sorry
 
-/-- Two outcomes share a JSON name exactly when they use the same constructor,
-whatever data they carry. -/
+/-- One JSON object for every outcome. Given two outcomes, when comparing their JSON names, then
+the names agree exactly when the outcome kinds agree. -/
 theorem outcomeNamesDistinguishCases (a b : Outcome) :
     a.name = b.name ↔ a.ctorIdx = b.ctorIdx := by sorry
 
+/-- A repeat connection from the held address is the same wallet. Given a held wallet, when its
+address connects again, then the peer sees an acknowledgement and the state stays the same. -/
 theorem repeatConnectionAcknowledged (held : holds w s) (peer : Wallet)
     (same : peer.address = w.address) :
     step p c s (.walletConnects peer calls) = .ok (s, .alreadyConnected peer) := by sorry
 
+/-- An answer of the wrong kind ends the wait. Given a pending request, when the wallet replies
+with the other kind of result, then the wait ends immediately and closing keeps the reply as an
+unexpected answer. -/
 theorem wrongKindAnswerCloses {i text value url sig} :
     (p.request = .signature i text →
       step p c (.waitingForAnswer w n) (.answerIdentifier value url) =
@@ -341,5 +375,29 @@ theorem wrongKindAnswerCloses {i text value url sig} :
     (p.request = .identifier →
       step p c (.waitingForAnswer w n) (.answerSignature sig) =
         .ok (.closing w (.unexpectedAnswer (.signature sig)), .none)) := by sorry
+
+/-- The text to sign comes on standard input. Given the input bytes, when checking signature
+text, then it is valid exactly when it is nonempty and decodes as UTF-8. -/
+theorem validTextIff (text : ByteArray) :
+    validText text = true ↔ text.isEmpty = false ∧ String.fromUTF8? text ≠ none := by sorry
+
+/-- One scan carries one request. Given either kind of request, when checking the wallet's
+offered calls, then the required call is the one named by that request. -/
+theorem requestCallMatchesKind (i : Identifier) (text : ByteArray) :
+    Request.identifier.call = .identifier ∧ (Request.signature i text).call = .signature := by sorry
+
+/-- The first wallet that connects is served. Given a reachable state holding a wallet,
+when the run continues, then it still holds that wallet unless the run has ended. -/
+theorem heldWalletPreserved {initial : State} (reachable : Reachable p c initial)
+    (held : holds w initial) (later : Trace p c initial h s) :
+    holds w s ∨ ∃ result, s = .ended result := by sorry
+
+/-- Both waits are bounded by command-line parameters. Given a reachable state, when the run
+is waiting for a scan or an answer, then its elapsed time is below the corresponding limit. -/
+theorem elapsedBelowLimits (reachable : Reachable p c s) :
+    match s with
+    | .waitingForScan elapsed => elapsed < p.scanLimit.val
+    | .waitingForAnswer _ elapsed => elapsed < p.answerLimit.val
+    | _ => True := by sorry
 
 end Link
