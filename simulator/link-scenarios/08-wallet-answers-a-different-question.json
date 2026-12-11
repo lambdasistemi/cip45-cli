@@ -1,0 +1,579 @@
+{
+ "story": 8,
+ "title": "The wallet answers a different question",
+ "heading": "The wallet answers a different question",
+ "goal": "A reply of the wrong kind ends the wait at once and is reported, never presented as a result.",
+ "atoms": [
+  "different-question.stops-waiting",
+  "different-question.stops-waiting-theorem",
+  "different-question.stops-waiting-identifier",
+  "different-question.one-unexpected",
+  "different-question.received-data",
+  "different-question.received-data-identifier",
+  "different-question.group",
+  "different-question.exit-status"
+ ],
+ "params": {
+  "request": "identifier",
+  "argumentsValid": true,
+  "scanLimit": 5,
+  "answerLimit": 60,
+  "expectedKey": null,
+  "declaredName": null,
+  "trackers": [
+   "wss://tracker-a.example",
+   "wss://tracker-b.example"
+  ]
+ },
+ "checks": {
+  "wellFormedIdentifier": [
+   "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+  ],
+  "isHttpUrl": [
+   "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1"
+  ],
+  "wellFormedSignature": [
+   "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA",
+   "0BDx9eW3aLr8oY5qX2fS0uZ7vJ4pQ1bT6eG9hI3kL5mA8yD2wC0oN4rX7fS3uZ9vJ1pQ5bT8eG2hI6kL0mA4yD7wB"
+  ],
+  "verifies": [
+   {
+    "key": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
+    "text": [
+     80,
+     97,
+     121,
+     32,
+     49,
+     50,
+     46,
+     53,
+     32,
+     65,
+     68,
+     65,
+     32,
+     116,
+     111,
+     32,
+     116,
+     104,
+     101,
+     32,
+     116,
+     114,
+     101,
+     97,
+     115,
+     117,
+     114,
+     121
+    ],
+    "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "who": "caller",
+   "say": "ckeri asks for the identifier.",
+   "event": "start",
+   "expect": {
+    "ok": true,
+    "state": "announcing",
+    "observation": "none",
+    "exhibits": [
+     "everyRunEnds",
+     "refusedPairs",
+     "validStartAnnounces"
+    ]
+   }
+  },
+  {
+   "who": "trackers",
+   "say": "A tracker answers the announcement; the QR code appears on the terminal.",
+   "event": "trackerAnswered",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 0
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "trackerAnswerStartsScan"
+    ]
+   }
+  },
+  {
+   "who": "phone",
+   "say": "You scan the QR code.",
+   "event": {
+    "walletConnects": {
+     "wallet": {
+      "address": "peer:4f1c2a",
+      "name": "Veridian"
+     },
+     "offeredCalls": [
+      "identifier",
+      "signature"
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "connected": {
+      "offeredCalls": [
+       "identifier",
+       "signature"
+      ],
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "declared": {
+      "address": "https://github.com/lambdasistemi/cip45-cli",
+      "name": "cip45-cli",
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "approvalScreenDeclaration",
+     "everyRunEnds",
+     "refusedPairs"
+    ]
+   }
+  },
+  {
+   "who": "program",
+   "say": "cip45-cli sends its one request over the link.",
+   "event": "proceed",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForAnswer": {
+      "elapsed": 0,
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "sent": {
+      "request": "identifier",
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "heldWalletPreserved",
+     "offeredCallSendsRequest",
+     "oneRequestPerRun",
+     "refusedPairs",
+     "requestCallMatchesKind"
+    ]
+   }
+  },
+  {
+   "who": "phone",
+   "say": "The phone answers with a signature instead.",
+   "event": {
+    "answerSignature": {
+     "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "closing": {
+      "outcome": {
+       "unexpectedAnswer": {
+        "answer": {
+         "signature": {
+          "value": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      },
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "everyRunEnds",
+     "exitGroupsDistinctAndComplete",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "outcomeGroupTable",
+     "outcomeNameTable",
+     "outcomeNamesDistinguishCases",
+     "refusedPairs",
+     "wrongKindAnswerCloses"
+    ]
+   }
+  },
+  {
+   "who": "link",
+   "say": "The link closes; ckeri reads unexpected answer with the received signature, group wrong wallet.",
+   "event": "closed",
+   "expect": {
+    "ok": true,
+    "state": {
+     "ended": {
+      "outcome": {
+       "unexpectedAnswer": {
+        "answer": {
+         "signature": {
+          "value": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      }
+     }
+    },
+    "observation": {
+     "printed": {
+      "outcome": {
+       "unexpectedAnswer": {
+        "answer": {
+         "signature": {
+          "value": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      }
+     }
+    },
+    "exhibits": [
+     "closedPrintsOutcome",
+     "exactlyOneOutcome",
+     "exitGroupsDistinctAndComplete",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "openLinkClosedBeforeResult",
+     "outcomeGroupTable",
+     "outcomeNameTable",
+     "outcomeNamesDistinguishCases",
+     "outcomesMatchRequest",
+     "refusedPairs"
+    ]
+   }
+  }
+ ],
+ "forks": [
+  {
+   "id": "identifier-for-signature",
+   "at": -1,
+   "title": "A signature was asked for; an identifier and OOBI arrive",
+   "params": {
+    "request": {
+     "signature": {
+      "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+      "text": [
+       80,
+       97,
+       121,
+       32,
+       49,
+       50,
+       46,
+       53,
+       32,
+       65,
+       68,
+       65,
+       32,
+       116,
+       111,
+       32,
+       116,
+       104,
+       101,
+       32,
+       116,
+       114,
+       101,
+       97,
+       115,
+       117,
+       114,
+       121
+      ]
+     }
+    },
+    "argumentsValid": true,
+    "scanLimit": 5,
+    "answerLimit": 60,
+    "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
+    "declaredName": "Veridian-bound wallet",
+    "trackers": [
+     "wss://tracker-a.example",
+     "wss://tracker-b.example"
+    ]
+   },
+   "steps": [
+    {
+     "who": "caller",
+     "say": "The wallet asks for a signature.",
+     "event": "start",
+     "expect": {
+      "ok": true,
+      "state": "announcing",
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "refusedPairs",
+       "validStartAnnounces",
+       "validTextIff"
+      ]
+     }
+    },
+    {
+     "who": "trackers",
+     "say": "A tracker answers the announcement; the QR code appears on the terminal.",
+     "event": "trackerAnswered",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForScan": {
+        "elapsed": 0
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerAnswerStartsScan"
+      ]
+     }
+    },
+    {
+     "who": "phone",
+     "say": "You scan the QR code.",
+     "event": {
+      "walletConnects": {
+       "wallet": {
+        "address": "peer:4f1c2a",
+        "name": "Veridian"
+       },
+       "offeredCalls": [
+        "identifier",
+        "signature"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "connected": {
+        "offeredCalls": [
+         "identifier",
+         "signature"
+        ],
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "declared": {
+        "address": "https://github.com/lambdasistemi/cip45-cli",
+        "name": "Veridian-bound wallet",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "approvalScreenDeclaration",
+       "everyRunEnds",
+       "refusedPairs"
+      ]
+     }
+    },
+    {
+     "who": "program",
+     "say": "cip45-cli sends its one request over the link.",
+     "event": "proceed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForAnswer": {
+        "elapsed": 0,
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "sent": {
+        "request": {
+         "signature": {
+          "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+          "text": [
+           80,
+           97,
+           121,
+           32,
+           49,
+           50,
+           46,
+           53,
+           32,
+           65,
+           68,
+           65,
+           32,
+           116,
+           111,
+           32,
+           116,
+           104,
+           101,
+           32,
+           116,
+           114,
+           101,
+           97,
+           115,
+           117,
+           114,
+           121
+          ]
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "heldWalletPreserved",
+       "offeredCallSendsRequest",
+       "oneRequestPerRun",
+       "refusedPairs",
+       "requestCallMatchesKind"
+      ]
+     }
+    },
+    {
+     "who": "phone",
+     "say": "The phone answers with the identifier and OOBI instead.",
+     "event": {
+      "answerIdentifier": {
+       "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+       "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1",
+            "value": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+           }
+          }
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "wrongKindAnswerCloses"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1",
+            "value": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1",
+            "value": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,888 @@
+{
+ "story": 6,
+ "title": "The link or the network fails",
+ "heading": "The link or the network fails",
+ "goal": "When the connection fails you are told, so you scan again rather than wait.",
+ "atoms": [
+  "failures.tracker-unreachable",
+  "failures.tracker-unreachable-theorem",
+  "failures.tracker-unreachable-only",
+  "failures.link-broken",
+  "failures.link-broken-theorem",
+  "failures.both-group-link",
+  "failures.both-group-tracker",
+  "failures.both-non-zero",
+  "failures.call-missing",
+  "failures.call-missing-theorem",
+  "failures.wrong-wallet",
+  "failures.wrong-wallet-name",
+  "failures.wrong-wallet-group",
+  "failures.unknown-error",
+  "failures.no-code",
+  "failures.unknown-error-theorem",
+  "failures.malformed-identifier",
+  "failures.malformed-identifier-theorem",
+  "failures.bad-oobi",
+  "failures.bad-oobi-theorem",
+  "failures.wrong-kind",
+  "failures.wrong-kind-theorem",
+  "failures.unexpected-answer",
+  "failures.unexpected-answer-name",
+  "failures.nothing-presented",
+  "failures.nothing-presented-theorem",
+  "failures.unexpected-group"
+ ],
+ "params": {
+  "request": "identifier",
+  "argumentsValid": true,
+  "scanLimit": 5,
+  "answerLimit": 60,
+  "expectedKey": null,
+  "declaredName": null,
+  "trackers": [
+   "wss://tracker-a.example",
+   "wss://tracker-b.example"
+  ]
+ },
+ "checks": {
+  "wellFormedIdentifier": [
+   "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+  ],
+  "isHttpUrl": [
+   "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1"
+  ],
+  "wellFormedSignature": [
+   "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA",
+   "0BDx9eW3aLr8oY5qX2fS0uZ7vJ4pQ1bT6eG9hI3kL5mA8yD2wC0oN4rX7fS3uZ9vJ1pQ5bT8eG2hI6kL0mA4yD7wB"
+  ],
+  "verifies": [
+   {
+    "key": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
+    "text": [
+     80,
+     97,
+     121,
+     32,
+     49,
+     50,
+     46,
+     53,
+     32,
+     65,
+     68,
+     65,
+     32,
+     116,
+     111,
+     32,
+     116,
+     104,
+     101,
+     32,
+     116,
+     114,
+     101,
+     97,
+     115,
+     117,
+     114,
+     121
+    ],
+    "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "who": "caller",
+   "say": "ckeri asks for the identifier.",
+   "event": "start",
+   "expect": {
+    "ok": true,
+    "state": "announcing",
+    "observation": "none",
+    "exhibits": [
+     "everyRunEnds",
+     "refusedPairs",
+     "validStartAnnounces"
+    ]
+   }
+  },
+  {
+   "who": "trackers",
+   "say": "A tracker answers the announcement; the QR code appears on the terminal.",
+   "event": "trackerAnswered",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 0
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "trackerAnswerStartsScan"
+    ]
+   }
+  },
+  {
+   "who": "phone",
+   "say": "You scan the QR code.",
+   "event": {
+    "walletConnects": {
+     "wallet": {
+      "address": "peer:4f1c2a",
+      "name": "Veridian"
+     },
+     "offeredCalls": [
+      "identifier",
+      "signature"
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "connected": {
+      "offeredCalls": [
+       "identifier",
+       "signature"
+      ],
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "declared": {
+      "address": "https://github.com/lambdasistemi/cip45-cli",
+      "name": "cip45-cli",
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "approvalScreenDeclaration",
+     "everyRunEnds",
+     "refusedPairs"
+    ]
+   }
+  },
+  {
+   "who": "program",
+   "say": "cip45-cli sends its one request over the link.",
+   "event": "proceed",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForAnswer": {
+      "elapsed": 0,
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "sent": {
+      "request": "identifier",
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "heldWalletPreserved",
+     "offeredCallSendsRequest",
+     "oneRequestPerRun",
+     "refusedPairs",
+     "requestCallMatchesKind"
+    ]
+   }
+  },
+  {
+   "who": "network",
+   "say": "The phone loses its connection before answering.",
+   "event": "linkBroken",
+   "expect": {
+    "ok": true,
+    "state": {
+     "ended": {
+      "outcome": "linkBroken"
+     }
+    },
+    "observation": {
+     "printed": {
+      "outcome": "linkBroken"
+     }
+    },
+    "exhibits": [
+     "brokenLinkEndsRun",
+     "exactlyOneOutcome",
+     "exitGroupsDistinctAndComplete",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "outcomeGroupTable",
+     "outcomeNameTable",
+     "outcomeNamesDistinguishCases",
+     "outcomesMatchRequest",
+     "refusedPairs"
+    ]
+   }
+  }
+ ],
+ "forks": [
+  {
+   "id": "no-tracker",
+   "at": 0,
+   "title": "No tracker can be reached",
+   "steps": [
+    {
+     "who": "trackers",
+     "say": "None of the trackers answers.",
+     "event": "noTrackerAnswered",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": "trackerUnreachable"
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": "trackerUnreachable"
+       }
+      },
+      "exhibits": [
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "noTrackerEndsRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs",
+       "trackerUnreachableOnlyIfNoneAnswered"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wrong-wallet",
+   "at": 1,
+   "title": "The wallet that connects does not offer the identifier call",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "A wallet connects that offers only signing.",
+     "event": {
+      "walletConnects": {
+       "wallet": {
+        "address": "peer:4f1c2a",
+        "name": "Veridian"
+       },
+       "offeredCalls": [
+        "signature"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "connected": {
+        "offeredCalls": [
+         "signature"
+        ],
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "declared": {
+        "address": "https://github.com/lambdasistemi/cip45-cli",
+        "name": "cip45-cli",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "approvalScreenDeclaration",
+       "everyRunEnds",
+       "refusedPairs"
+      ]
+     }
+    },
+    {
+     "who": "program",
+     "say": "cip45-cli sends its one request over the link.",
+     "event": "proceed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "wrongWallet": {
+          "declaredName": "Veridian"
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "missingCall",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "requestCallMatchesKind"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "wrongWallet": {
+          "declaredName": "Veridian"
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "wrongWallet": {
+          "declaredName": "Veridian"
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "unknown-error",
+   "at": 3,
+   "title": "The wallet returns an error with a code the program does not know",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "The wallet answers with error code 42.",
+     "event": {
+      "answerError": {
+       "code": 42,
+       "text": "Something odd"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "error": {
+            "code": 42,
+            "text": "Something odd"
+           }
+          }
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "unreadableError"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "error": {
+            "code": 42,
+            "text": "Something odd"
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "error": {
+            "code": 42,
+            "text": "Something odd"
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "no-code",
+   "at": 3,
+   "title": "The wallet returns an error without a code",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "The wallet answers with an error that has no code.",
+     "event": {
+      "answerError": {
+       "code": null,
+       "text": "Something odd"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "error": {
+            "code": null,
+            "text": "Something odd"
+           }
+          }
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "unreadableError"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "error": {
+            "code": null,
+            "text": "Something odd"
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "error": {
+            "code": null,
+            "text": "Something odd"
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "malformed-identifier",
+   "at": 3,
+   "title": "The identifier is malformed",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "The wallet answers with something that is not an identifier.",
+     "event": {
+      "answerIdentifier": {
+       "identifier": "not-an-identifier",
+       "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1",
+            "value": "not-an-identifier"
+           }
+          }
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "unreadableIdentifier"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1",
+            "value": "not-an-identifier"
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1",
+            "value": "not-an-identifier"
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bad-oobi",
+   "at": 3,
+   "title": "The OOBI address is not an HTTP URL",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "The wallet answers with an OOBI address that is not an HTTP URL.",
+     "event": {
+      "answerIdentifier": {
+       "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+       "oobi": "keria.example/oobi"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "keria.example/oobi",
+            "value": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+           }
+          }
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "unreadableIdentifier"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "keria.example/oobi",
+            "value": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "identifier": {
+            "oobi": "keria.example/oobi",
+            "value": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wrong-kind",
+   "at": 3,
+   "title": "A reply of the wrong kind: a signature instead of an identifier",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "The wallet answers with a signature.",
+     "event": {
+      "answerSignature": {
+       "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "signature": {
+            "value": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+           }
+          }
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "wrongKindAnswerCloses"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "signature": {
+            "value": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "unexpectedAnswer": {
+          "answer": {
+           "signature": {
+            "value": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
