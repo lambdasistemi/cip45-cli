@@ -1,6 +1,6 @@
 # cip45-cli
 
-**Status: accepted design, with its next revision proposed.** This site describes the design of cip45-cli and the plan for building it: revision 1 of the model is accepted, and revision 2 is proposed in pull request 40 (see [where the design stands](#where-the-design-stands)); the implementation is in progress. Nothing ships yet: no program or library is released.
+**Status: accepted design, with its next revision proposed.** This site describes the design of cip45-cli and the plan for building it: revision 1 of the model is accepted, and revision 2 is proposed in pull request 40 (see [where the design stands](#where-the-design-stands)); the implementation is in progress. Not decided yet: the exit status number of each group ([issue 16](https://github.com/lambdasistemi/cip45-cli/issues/16)), the fields of each JSON object ([issue 22](https://github.com/lambdasistemi/cip45-cli/issues/22)), how long one step of the model's clock lasts ([issue 33](https://github.com/lambdasistemi/cip45-cli/issues/33)), whether the command line sets the tracker limit ([issue 41](https://github.com/lambdasistemi/cip45-cli/issues/41)) and the implementation language ([issue 36](https://github.com/lambdasistemi/cip45-cli/issues/36)). Nothing ships yet: no program or library is released.
 
 ## Who this is for and the stories it serves
 

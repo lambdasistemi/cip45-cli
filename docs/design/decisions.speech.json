@@ -246,7 +246,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "2906a34a2c1ca0a6daec5f947f27784dcb64e81ca53b8750cab48e0a7eaa90d0"
+    "sha256" : "28857cea0864022108b6fbee949ba5fa8145c9363348ed8ec665d036c2186b5d"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",
