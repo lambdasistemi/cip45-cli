@@ -30,7 +30,7 @@
     "text" : "The page is a transcription of the step function in lean/Link/Machine.lean. A small Lean program in lean/LinkTraceDriver.lean runs that function over more than five thousand inputs, including every step of every story and every refused pair, and the page embeds its output by hash. The page replays every one of those steps and must give the Lean's answer, refusal for refusal.",
     "pause" : 400
   }, {
-    "text" : "Every theorem of lean/Link/Statements.lean is a check the page runs on every step. Each check is shown able to fail: a deliberately broken copy of the page's machine, one per theorem, must turn that theorem's check red. The same holds for the story expectations, the tie of every story clause to the Lean, and the page itself. One command runs all of it, and the continuous integration runs it on every change:",
+    "text" : "Every theorem of lean/Link/Statements.lean is a check the page runs on every step. Each check is shown able to fail: a deliberately broken copy of the page's machine, one per theorem, must turn that theorem's check red. The same holds for the story expectations, the tie of every story clause to the Lean, and the page itself. The page is also opened in a real browser at phone width, 390 and 360 pixels: every story and every branch is walked with its drawers closed and open, and a step where the page scrolls sideways fails. One command runs all of it, and the continuous integration runs it on every change:",
     "pause" : 400
   }, {
     "text" : "A code block is shown here.",
@@ -45,6 +45,6 @@
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "f54cb9bd1b0f7c4cdabdaead0a020be03455f06f43a270296533d12346ea7e74"
+    "sha256" : "533cccd580b9a611d9fef7d31e7c3fc77770ef313e826fbf82b27f2f7891e41c"
   }
 }

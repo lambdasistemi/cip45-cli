@@ -1,6 +1,6 @@
 # What the Lean left open
 
-The simulator was built from three inputs only: the model `lean/Link/Machine.lean`, its theorems `lean/Link/Statements.lean`, and the user stories. This page records what those inputs did not decide, what the simulator chose instead and from which source, every place where a story and the model disagree, and every story clause that turned out to say more than the model does.
+The simulator was built from four inputs: the model `lean/Link/Machine.lean`, its theorems `lean/Link/Statements.lean`, the user stories, and a table of one-line edits of the model with the theorem each edit must falsify (the kind of table now published as `lean/LINK-MUTANTS.md`), from which the page's own seeded faults were written. This page records what those inputs did not decide, what the simulator chose instead and from which source, every place where a story and the model disagree, and every story clause that turned out to say more than the model does.
 
 ## Who this page is for
 
@@ -8,14 +8,14 @@ You maintain the model, the stories or the simulator, and you want to know which
 
 ## How faithful the transcription is
 
-The page transcribes `step` arm by arm, in the Lean's order: twenty arms, the last of which is the model's only refusal, `eventOutsideState`. On the first comparison with the Lean's own output, 5630 of 5632 steps agreed, applied and refused alike, before any correction. The two others tick a counter already at 2^53 − 1: the Lean computes the successor, the page refuses that step by name, because a browser number is exact only up to 2^53 − 1. Those two steps are now counted separately and checked to be exactly the steps at that bound.
+The page transcribes `step` arm by arm, in the Lean's order: twenty arms, the last of which is the model's only refusal, `eventOutsideState`. The gate compares the page with the Lean's own output on every run. On the current corpus of 5642 steps, 2925 applied and 2717 refused, the page agrees on 5640, refusal for refusal. The two others tick a counter already at 2^53 − 1: the Lean computes the successor, the page refuses that step by name, because a browser number is exact only up to 2^53 − 1. Those two are counted separately and checked to be exactly the steps at that bound.
 
-The model and its theorems these entries were written against, at commit b116b16:
+The model and its theorems these entries were written against, at commit b116b16, and checked again at 19e9b3e, where the proofs of every theorem were added with the statements unchanged:
 
 | File | sha256 |
 |---|---|
 | `lean/Link/Machine.lean` | `bd804b905053d837f1beee53dd8ec4c1ad0379b874b772516591d2dfa839ee03` |
-| `lean/Link/Statements.lean` | `d59b0b6b31ca2b8e358c75f76adca19103d900eea38992f255ad9f085bfff227` |
+| `lean/Link/Statements.lean` | `d59b0b6b31ca2b8e358c75f76adca19103d900eea38992f255ad9f085bfff227` at b116b16, `e65122c1198c3a4a110a37e594bbaa2a186575b7b3d7f03a5f640a97e00d43bf` at 19e9b3e |
 | `docs/stories/index.md` | `923057db8d7ae4d9bf39fb5f581b0db988a11b4007549236277fc18bc4b4cf80` |
 
 A change to any of the three can invalidate the page; the gate regenerates the Lean's output and fails until the page agrees again.
@@ -38,7 +38,7 @@ A change to any of the three can invalidate the page; the gate regenerates the L
 
 **Every schedule of driving events.** `everyRunEnds` quantifies over every schedule. The only choice a driving schedule has is at Announcing, between a tracker answering and none answering, so the page follows both from every reachable state and checks the bound. It does so when the bound is at most 20000 events; past that the theorem is not shown on that step.
 
-**How the lamps are grouped.** Each theorem's docstring starts by naming the guarantee it belongs to, sometimes two. The page groups the theorems by the first one named, which gives thirteen lamps. The gate reads the docstrings and fails when a theorem sits under another lamp; it caught one such mistake while the page was being built.
+**How the lamps are grouped.** Each theorem's docstring starts by naming the guarantee it belongs to, sometimes two. The page groups the theorems by the first one named, which gives thirteen lamps. The gate reads the docstrings and fails when a theorem sits under another lamp; it caught one such mistake while the page was being built. Since the proofs were added, `Statements.lean` also holds helper lemmas; the gate counts as guarantees exactly the theorems whose docstring names a decision of the design page first, and fails on any other theorem outside the proof helpers section.
 
 **Parameters fixed for the run.** The docstring on `step` says parameters and checks are fixed for the entire run. A story branch that needs other parameters, for example another text to sign, is therefore a new run from Starting, drawn as a branch from the first node.
 
@@ -65,6 +65,8 @@ These story clauses are recorded as omissions, each with the source that decides
 - that no tap precedes the request: `proceed` has no sender in the model;
 - that the identifier and the text arrive on the command line and on standard input: the model receives the request already built;
 - that a well-formed signature means Ed25519 in KERI text form: the check is abstract;
+- that the same signature fails over a text with one changed character: `Checks.verifies` is abstract, so that failure is a property of Ed25519 verification, decided on the page by the branch's own table; the model guarantees only that verification runs over the exact request bytes and that a failure is reported;
+- opening Veridian's connect screen and choosing the identifier there: `Event.walletConnects` carries a wallet and the calls it offers, and the model has no identifier choice; only the scan is tied to the connect arm;
 - that the program contacts no OOBI address and no agent to find a key: the model has no event that could, so the clause holds without being stated.
 
 Two clauses invite a tie the model does not support, and are recorded as omissions for that reason: "the QR code appears" looks like the scan wait starting, and "without any further tap" looks like the arm that sends the request. Tying them would attribute to the model what only the stories say.
@@ -75,7 +77,7 @@ The page plays each of these exactly as the model allows them.
 
 - An ended run accepts every event and observes nothing. A phone that scans a finished run's code sees no refusal; in practice the program is gone.
 - Time spent announcing on the trackers is not counted: a tick while announcing is refused. The bound of `everyRunEnds` relies on the trackers answering or failing; it counts that as one event.
-- The link breaking while it is closing ends the run with the decided outcome, not "link broken".
+- The link breaking while it is closing ends the run with the decided outcome, not "link broken". The page plays this as a branch of the story "Stop it myself".
 - A phone reconnecting from the held address is acknowledged even under another name. The model's comment cites the connect handler of cardano-peer-connect 1.2.18 for this.
 - A link-broken signal before any wallet has connected is refused, and the scan wait goes on.
 

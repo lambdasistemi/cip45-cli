@@ -10,10 +10,10 @@
     "text" : "How faithful the transcription is.",
     "pause" : 500
   }, {
-    "text" : "The page transcribes step arm by arm, in the Lean's order: twenty arms, the last of which is the model's only refusal, eventOutsideState. On the first comparison with the Lean's own output, 5630 of 5632 steps agreed, applied and refused alike, before any correction. The two others tick a counter already at 2^53 − 1: the Lean computes the successor, the page refuses that step by name, because a browser number is exact only up to 2^53 − 1. Those two steps are now counted separately and checked to be exactly the steps at that bound.",
+    "text" : "The page transcribes step arm by arm, in the Lean's order: twenty arms, the last of which is the model's only refusal, eventOutsideState. The gate compares the page with the Lean's own output on every run. On the current corpus of 5642 steps, 2925 applied and 2717 refused, the page agrees on 5640, refusal for refusal. The two others tick a counter already at 2^53 − 1: the Lean computes the successor, the page refuses that step by name, because a browser number is exact only up to 2^53 − 1. Those two are counted separately and checked to be exactly the steps at that bound.",
     "pause" : 400
   }, {
-    "text" : "The model and its theorems these entries were written against, at commit b116b16:",
+    "text" : "The model and its theorems these entries were written against, at commit b116b16, and checked again at 19e9b3e, where the proofs of every theorem were added with the statements unchanged:",
     "pause" : 400
   }, {
     "text" : "A table with 3 rows is shown here.",
@@ -50,7 +50,7 @@
     "text" : "Every schedule of driving events. everyRunEnds quantifies over every schedule. The only choice a driving schedule has is at Announcing, between a tracker answering and none answering, so the page follows both from every reachable state and checks the bound. It does so when the bound is at most 20000 events; past that the theorem is not shown on that step.",
     "pause" : 400
   }, {
-    "text" : "How the lamps are grouped. Each theorem's docstring starts by naming the guarantee it belongs to, sometimes two. The page groups the theorems by the first one named, which gives thirteen lamps. The gate reads the docstrings and fails when a theorem sits under another lamp; it caught one such mistake while the page was being built.",
+    "text" : "How the lamps are grouped. Each theorem's docstring starts by naming the guarantee it belongs to, sometimes two. The page groups the theorems by the first one named, which gives thirteen lamps. The gate reads the docstrings and fails when a theorem sits under another lamp; it caught one such mistake while the page was being built. Since the proofs were added, Statements.lean also holds helper lemmas; the gate counts as guarantees exactly the theorems whose docstring names a decision of the design page first, and fails on any other theorem outside the proof helpers section.",
     "pause" : 400
   }, {
     "text" : "Parameters fixed for the run. The docstring on step says parameters and checks are fixed for the entire run. A story branch that needs other parameters, for example another text to sign, is therefore a new run from Starting, drawn as a branch from the first node.",
@@ -100,6 +100,12 @@
     "text" : "that a well-formed signature means Ed25519 in KERI text form: the check is abstract;.",
     "pause" : 300
   }, {
+    "text" : "that the same signature fails over a text with one changed character: Checks.verifies is abstract, so that failure is a property of Ed25519 verification, decided on the page by the branch's own table; the model guarantees only that verification runs over the exact request bytes and that a failure is reported;.",
+    "pause" : 300
+  }, {
+    "text" : "opening Veridian's connect screen and choosing the identifier there: Event.walletConnects carries a wallet and the calls it offers, and the model has no identifier choice; only the scan is tied to the connect arm;.",
+    "pause" : 300
+  }, {
     "text" : "that the program contacts no OOBI address and no agent to find a key: the model has no event that could, so the clause holds without being stated..",
     "pause" : 300
   }, {
@@ -119,7 +125,7 @@
     "text" : "Time spent announcing on the trackers is not counted: a tick while announcing is refused. The bound of everyRunEnds relies on the trackers answering or failing; it counts that as one event..",
     "pause" : 300
   }, {
-    "text" : "The link breaking while it is closing ends the run with the decided outcome, not \"link broken\"..",
+    "text" : "The link breaking while it is closing ends the run with the decided outcome, not \"link broken\". The page plays this as a branch of the story \"Stop it myself\"..",
     "pause" : 300
   }, {
     "text" : "A phone reconnecting from the held address is acknowledged even under another name. The model's comment cites the connect handler of cardano-peer-connect 1.2.18 for this..",
@@ -137,6 +143,6 @@
   } ],
   "_source" : {
     "file" : "LEAN-CLARITY.md",
-    "sha256" : "37f8956d5a5ddb7f992b555428d5507ecf63c6a5647ca75bace3c1c8d2f0ccb5"
+    "sha256" : "017683c58f7af9e79b780b2bf6b44354ac4df947180d2e1cafdcdcf1dd0e39b9"
   }
 }
