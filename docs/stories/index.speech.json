@@ -19,7 +19,7 @@
     "text" : "Acceptance:",
     "pause" : 400
   }, {
-    "text" : "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"; when the link breaks before the answer, \"link broken\"; both end with a non-zero status in the group \"link or network failure\"..",
+    "text" : "When none of the trackers answers within the tracker limit, the program prints one JSON object naming the outcome \"tracker unreachable\"; when the link breaks before the answer, \"link broken\"; each says what failed, and both end with a non-zero status in the group \"link or network failure\"..",
     "pause" : 300
   }, {
     "text" : "When the wallet that connected does not offer the requested call, the program prints \"wrong wallet\" and ends in the group \"wrong wallet\"..",
@@ -62,7 +62,7 @@
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "cbbe598c287f5c6ed261ee6a49610f3b498c60dc3ab86d6dabd260a9bba99eff"
+    "sha256" : "cd80fb617b87be41cbfc6bc3b9a5b035b317438a2f51235f6e383ec4d249cdb5"
   },
   "nobody-scans-or-nobody-answers" : [ {
     "text" : "Nobody scans, or nobody answers.",
@@ -102,7 +102,7 @@
     "text" : "The calling program receives one JSON object naming the outcome \"signature received\", with the signature, and cip45-cli ends with exit status 0..",
     "pause" : 300
   }, {
-    "text" : "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key; the same signature fails over a text with one changed character..",
+    "text" : "Veridian signs with the identifier's current key over the exact UTF-8 bytes of the text. cip45-cli always checks that the signature is well formed, and never fetches a key itself. When the calling program passes the expected public key, cip45-cli verifies the signature with it over those bytes and does not print a signature that fails. When it passes none, the chain checks the signature against the identifier's current key: for the Veridian-bound wallet the Cardano script refuses a signature that does not verify, and a transaction builder that evaluates the script before submitting catches it without losing collateral (see what is checked before a signature is printed)..",
     "pause" : 300
   } ],
   "decline-on-the-phone" : [ {

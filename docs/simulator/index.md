@@ -1,12 +1,12 @@
 # Play the link
 
-**Status: accepted design.** This page plays the accepted model, `lean/Link/Machine.lean` at commit `f8a646b`, not a program: nothing ships yet, and no program or library is released.
+**Status: design, revision 2.** Revision 1 (`f8a646b`) is the accepted model; [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names revision 2 for acceptance, and its merge makes revision 2 the accepted model. This page plays revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link/Machine.lean` at commit `194aeb4`, not a program: nothing ships yet, and no program or library is released. Revision 2 counts time while the run announces on the trackers and ends it with "tracker unreachable" when the tracker limit passes, and its outcomes carry what failed, or the wallet's error code and text.
 
 One run of cip45-cli, played step by step: the calling program starts it, the trackers answer, your phone scans and answers, and the run prints one JSON object. Every step the page plays is the Lean model's own step, and every theorem of the model is checked on it.
 
 ## Who this page is for
 
-You want to see the link behave before reading its model. Pick one of the nine user stories, step through it with the arrows, and try the branches it implies: a phone that declines, a QR code nobody scans, a second phone that connects while the link is closing. In free play you choose who acts next, and the page tells you what the machine accepts and, for every refused event, why.
+You want to see the link behave before reading its model. Pick one of the nine user stories, step through it with the arrows, and try the branches it implies: a phone that declines, a QR code nobody scans, the tracker limit passing before any tracker answers, a second phone that connects while the link is closing. In free play you choose who acts next, and the page tells you what the machine accepts and, for every refused event, why.
 
 ## The simulator
 
@@ -16,7 +16,7 @@ You want to see the link behave before reading its model. Pick one of the nine u
 
 ## How to read it
 
-The tree at the top is the play: every node is one event, a tick on a node means the machine accepted it and a cross means it refused it. The strip under the tree says where the run is: its state, the wallet it holds, the clock, and the outcome once it is decided. The panel "What can happen next" lists the story's continuations and every event each participant could send now; refused events are folded under one line, each with its reason. The scene shows the terminal, the relay and the phones, and what each event makes visible. The lamps below it are the guarantees of the model: a lamp lights when the current step shows one of its theorems.
+The tree at the top is the play: every node is one event, a tick on a node means the machine accepted it and a cross means it refused it. The strip under the tree says where the run is: its state, the wallet it holds, the clock against its limit (the trackers', the scan's or the answer's), and the outcome once it is decided, with what it carries: what failed, the error code and text, the identifier or the signature. The panel "What can happen next" lists the story's continuations and every event each participant could send now; refused events are folded under one line, each with its reason. The scene shows the terminal, the relay and the phones, and what each event makes visible. The lamps below it are the guarantees of the model: a lamp lights when the current step shows one of its theorems.
 
 ## How the page is kept honest
 
@@ -30,4 +30,4 @@ nix shell nixpkgs#elan nixpkgs#nodejs nixpkgs#chromium -c ./simulator/gate.sh
 
 ## What the Lean left open
 
-The model does not decide everything a page needs: how long a tick is, which values pass the four checks, who sends each event. Where a story and the model disagree, the page plays the model and the difference is written down. Both are recorded in [what the Lean left open](LEAN-CLARITY.md).
+The model does not decide everything a page needs: how long a tick is, what the tracker limit is worth in ticks, which values pass the four checks, who sends each event. Where a story and the model disagree, the page plays the model and the difference is written down. Both are recorded in [what the Lean left open](LEAN-CLARITY.md).

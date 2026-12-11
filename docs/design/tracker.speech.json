@@ -16,7 +16,7 @@
     "text" : "When it does not work, the run ends with one of two outcomes, and they mean different things:",
     "pause" : 400
   }, {
-    "text" : "\"tracker unreachable\": no tracker could be reached, so the QR code could never have led anywhere. Check the network, or the tracker list..",
+    "text" : "\"tracker unreachable\": no tracker could be reached, so the QR code could never have led anywhere (when the QR code appears is not decided yet, issue 59). Check the network, or the tracker list..",
     "pause" : 300
   }, {
     "text" : "\"scan timed out\": at least one tracker answered, so the phone could have found the program, but no wallet connected before the scan limit. Scan sooner, or give a longer scan limit..",
@@ -68,12 +68,12 @@
     "text" : "A table with 5 rows is shown here.",
     "pause" : 400
   }, {
-    "text" : "The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. None of them is visible in the formal model.",
+    "text" : "The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. Revision 2 of the formal model has a limit on the wait for the trackers, whose value belongs to the library; whether the announce limit is that limit is not decided (issue 52). None of the other values is visible in the formal model.",
     "pause" : 400
   } ],
   "_source" : {
     "file" : "tracker.md",
-    "sha256" : "19ca726f37d783d655b80207d1767b6649ff4cc31ab7f71f18eb1da088743f29"
+    "sha256" : "bb57e87207fe839925acfb01d82cffb9f70a521e9457450233064219729e2ae9"
   },
   "offers-and-answers" : [ {
     "text" : "Offers and answers.",

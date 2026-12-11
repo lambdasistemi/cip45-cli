@@ -4,9 +4,25 @@
  "heading": "The link or the network fails",
  "goal": "When the connection fails you are told, so you scan again rather than wait.",
  "atoms": [
-  "failures.tracker-unreachable",
-  "failures.tracker-unreachable-theorem",
-  "failures.tracker-unreachable-only",
+  "failures.tracker-limit",
+  "failures.tracker-limit-theorem",
+  "failures.tracker-clock-counts",
+  "failures.tracker-clock-counts-theorem",
+  "failures.tracker-wait-bounded",
+  "failures.tracker-answers-late",
+  "failures.none-answered",
+  "failures.none-answered-theorem",
+  "failures.tracker-limit-value",
+  "failures.tracker-unreachable-limit",
+  "failures.tracker-unreachable-only-limit",
+  "failures.tracker-unreachable-only-none",
+  "failures.tracker-unreachable-name",
+  "failures.says-tracker-limit",
+  "failures.says-tracker-report",
+  "failures.says-tracker-outcome",
+  "failures.says-link-outcome",
+  "failures.says-link-kept",
+  "failures.says-report-source",
   "failures.link-broken",
   "failures.link-broken-theorem",
   "failures.both-group-link",
@@ -37,8 +53,9 @@
   "argumentsValid": true,
   "scanLimit": 5,
   "answerLimit": 60,
+  "trackerLimit": 1,
   "expectedKey": null,
-  "declaredName": null,
+  "callerName": null,
   "trackers": [
    "wss://tracker-a.example",
    "wss://tracker-b.example"
@@ -99,9 +116,14 @@
    "event": "start",
    "expect": {
     "ok": true,
-    "state": "announcing",
+    "state": {
+     "announcing": {
+      "elapsed": 0
+     }
+    },
     "observation": "none",
     "exhibits": [
+     "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
      "validStartAnnounces"
@@ -121,10 +143,12 @@
     },
     "observation": "none",
     "exhibits": [
+     "announcingEndsWithinLimit",
      "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
-     "trackerAnswerStartsScan"
+     "trackerAnswerStartsScan",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -160,7 +184,7 @@
     "observation": {
      "declared": {
       "address": "https://github.com/lambdasistemi/cip45-cli",
-      "name": "cip45-cli",
+      "callerName": "cip45-cli",
       "wallet": {
        "address": "peer:4f1c2a",
        "name": "Veridian"
@@ -170,7 +194,8 @@
     "exhibits": [
      "approvalScreenDeclaration",
      "everyRunEnds",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -205,24 +230,37 @@
      "offeredCallSendsRequest",
      "oneRequestPerRun",
      "refusedPairs",
-     "requestCallMatchesKind"
+     "requestCallMatchesKind",
+     "trackerWaitBounded"
     ]
    }
   },
   {
    "who": "network",
-   "say": "The phone loses its connection before answering.",
-   "event": "linkBroken",
+   "say": "The phone loses its connection before answering; the transport reports that the data channel closed.",
+   "event": {
+    "linkBroken": {
+     "failure": "the data channel closed"
+    }
+   },
    "expect": {
     "ok": true,
     "state": {
      "ended": {
-      "outcome": "linkBroken"
+      "outcome": {
+       "linkBroken": {
+        "failure": "the data channel closed"
+       }
+      }
      }
     },
     "observation": {
      "printed": {
-      "outcome": "linkBroken"
+      "outcome": {
+       "linkBroken": {
+        "failure": "the data channel closed"
+       }
+      }
      }
     },
     "exhibits": [
@@ -230,12 +268,14 @@
      "exactlyOneOutcome",
      "exitGroupsDistinctAndComplete",
      "heldWalletPreserved",
+     "linkBrokenKeepsWhatFailed",
      "oneRequestPerRun",
      "outcomeGroupTable",
      "outcomeNameTable",
      "outcomeNamesDistinguishCases",
      "outcomesMatchRequest",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded"
     ]
    }
   }
@@ -244,25 +284,46 @@
   {
    "id": "no-tracker",
    "at": 0,
-   "title": "No tracker can be reached",
+   "title": "No tracker answers, and the tracker client says what failed",
    "steps": [
     {
      "who": "trackers",
-     "say": "None of the trackers answers.",
-     "event": "noTrackerAnswered",
+     "say": "None of the trackers answers; the tracker client reports that both refused the connection.",
+     "event": {
+      "noTrackerAnswered": {
+       "failure": "wss://tracker-a.example and wss://tracker-b.example refused the connection"
+      }
+     },
      "expect": {
       "ok": true,
       "state": {
        "ended": {
-        "outcome": "trackerUnreachable"
+        "outcome": {
+         "trackerUnreachable": {
+          "failure": {
+           "failed": {
+            "description": "wss://tracker-a.example and wss://tracker-b.example refused the connection"
+           }
+          }
+         }
+        }
        }
       },
       "observation": {
        "printed": {
-        "outcome": "trackerUnreachable"
+        "outcome": {
+         "trackerUnreachable": {
+          "failure": {
+           "failed": {
+            "description": "wss://tracker-a.example and wss://tracker-b.example refused the connection"
+           }
+          }
+         }
+        }
        }
       },
       "exhibits": [
+       "announcingEndsWithinLimit",
        "exactlyOneOutcome",
        "exitGroupsDistinctAndComplete",
        "noTrackerEndsRun",
@@ -271,7 +332,274 @@
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
        "refusedPairs",
-       "trackerUnreachableOnlyIfNoneAnswered"
+       "trackerUnreachableOnlyIfNoneAnswered",
+       "trackerWaitBounded"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracker-limit",
+   "at": 0,
+   "title": "The tracker limit passes before any tracker answers",
+   "steps": [
+    {
+     "who": "clock",
+     "say": "The first minute passes with no tracker answering: the tracker limit of one tick on this page has passed. Whether the tracker client's 15 seconds for one announce is the value of this limit is open (issue 52).",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "trackerUnreachable": {
+          "failure": {
+           "limitReached": {
+            "limit": 1
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "trackerUnreachable": {
+          "failure": {
+           "limitReached": {
+            "limit": 1
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs",
+       "trackerLimitHonoured",
+       "trackerUnreachableOnlyIfNoneAnswered",
+       "trackerWaitBounded"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "longer-tracker-limit",
+   "at": -1,
+   "title": "A library caller passes a tracker limit of three minutes: the clock counts while announcing, then the limit passes",
+   "params": {
+    "request": "identifier",
+    "argumentsValid": true,
+    "scanLimit": 5,
+    "answerLimit": 60,
+    "trackerLimit": 3,
+    "expectedKey": null,
+    "callerName": null,
+    "trackers": [
+     "wss://tracker-a.example",
+     "wss://tracker-b.example"
+    ]
+   },
+   "steps": [
+    {
+     "who": "caller",
+     "say": "The calling program starts a run through the library, with a tracker limit of three minutes.",
+     "event": "start",
+     "expect": {
+      "ok": true,
+      "state": {
+       "announcing": {
+        "elapsed": 0
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "validStartAnnounces"
+      ]
+     }
+    },
+    {
+     "who": "clock",
+     "say": "One minute on the trackers, no answer yet.",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "announcing": {
+        "elapsed": 1
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "clock",
+     "say": "Two minutes on the trackers, no answer yet.",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "announcing": {
+        "elapsed": 2
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "clock",
+     "say": "The third minute passes with no tracker answering: the limit has passed.",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "trackerUnreachable": {
+          "failure": {
+           "limitReached": {
+            "limit": 3
+           }
+          }
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "trackerUnreachable": {
+          "failure": {
+           "limitReached": {
+            "limit": 3
+           }
+          }
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs",
+       "trackerLimitHonoured",
+       "trackerUnreachableOnlyIfNoneAnswered",
+       "trackerWaitBounded"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "late-tracker",
+   "at": -1,
+   "title": "With the same three minutes, a tracker answers in the second minute: the scan wait starts at zero",
+   "params": {
+    "request": "identifier",
+    "argumentsValid": true,
+    "scanLimit": 5,
+    "answerLimit": 60,
+    "trackerLimit": 3,
+    "expectedKey": null,
+    "callerName": null,
+    "trackers": [
+     "wss://tracker-a.example",
+     "wss://tracker-b.example"
+    ]
+   },
+   "steps": [
+    {
+     "who": "caller",
+     "say": "The calling program starts a run through the library, with a tracker limit of three minutes.",
+     "event": "start",
+     "expect": {
+      "ok": true,
+      "state": {
+       "announcing": {
+        "elapsed": 0
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "validStartAnnounces"
+      ]
+     }
+    },
+    {
+     "who": "clock",
+     "say": "One minute on the trackers, no answer yet.",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "announcing": {
+        "elapsed": 1
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "trackers",
+     "say": "A tracker answers in the second minute; the QR code appears and the scan wait starts from zero.",
+     "event": "trackerAnswered",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForScan": {
+        "elapsed": 0
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerAnswerStartsScan",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -312,7 +640,7 @@
       "observation": {
        "declared": {
         "address": "https://github.com/lambdasistemi/cip45-cli",
-        "name": "cip45-cli",
+        "callerName": "cip45-cli",
         "wallet": {
          "address": "peer:4f1c2a",
          "name": "Veridian"
@@ -322,7 +650,8 @@
       "exhibits": [
        "approvalScreenDeclaration",
        "everyRunEnds",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -336,7 +665,7 @@
        "closing": {
         "outcome": {
          "wrongWallet": {
-          "declaredName": "Veridian"
+          "walletName": "Veridian"
          }
         },
         "wallet": {
@@ -355,7 +684,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
-       "requestCallMatchesKind"
+       "requestCallMatchesKind",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -368,7 +698,7 @@
        "ended": {
         "outcome": {
          "wrongWallet": {
-          "declaredName": "Veridian"
+          "walletName": "Veridian"
          }
         }
        }
@@ -377,7 +707,7 @@
        "printed": {
         "outcome": {
          "wrongWallet": {
-          "declaredName": "Veridian"
+          "walletName": "Veridian"
          }
         }
        }
@@ -392,7 +722,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -442,6 +773,7 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
+       "trackerWaitBounded",
        "unreadableError"
       ]
      }
@@ -490,7 +822,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -540,6 +873,7 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
+       "trackerWaitBounded",
        "unreadableError"
       ]
      }
@@ -588,7 +922,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -638,6 +973,7 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
+       "trackerWaitBounded",
        "unreadableIdentifier"
       ]
      }
@@ -686,7 +1022,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -736,6 +1073,7 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
+       "trackerWaitBounded",
        "unreadableIdentifier"
       ]
      }
@@ -784,7 +1122,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -832,6 +1171,7 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
+       "trackerWaitBounded",
        "wrongKindAnswerCloses"
       ]
      }
@@ -878,7 +1218,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }

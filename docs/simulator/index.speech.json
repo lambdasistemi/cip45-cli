@@ -3,7 +3,7 @@
     "text" : "Who this page is for.",
     "pause" : 500
   }, {
-    "text" : "You want to see the link behave before reading its model. Pick one of the nine user stories, step through it with the arrows, and try the branches it implies: a phone that declines, a QR code nobody scans, a second phone that connects while the link is closing. In free play you choose who acts next, and the page tells you what the machine accepts and, for every refused event, why.",
+    "text" : "You want to see the link behave before reading its model. Pick one of the nine user stories, step through it with the arrows, and try the branches it implies: a phone that declines, a QR code nobody scans, the tracker limit passing before any tracker answers, a second phone that connects while the link is closing. In free play you choose who acts next, and the page tells you what the machine accepts and, for every refused event, why.",
     "pause" : 400
   } ],
   "the-simulator" : [ {
@@ -20,7 +20,7 @@
     "text" : "How to read it.",
     "pause" : 500
   }, {
-    "text" : "The tree at the top is the play: every node is one event, a tick on a node means the machine accepted it and a cross means it refused it. The strip under the tree says where the run is: its state, the wallet it holds, the clock, and the outcome once it is decided. The panel \"What can happen next\" lists the story's continuations and every event each participant could send now; refused events are folded under one line, each with its reason. The scene shows the terminal, the relay and the phones, and what each event makes visible. The lamps below it are the guarantees of the model: a lamp lights when the current step shows one of its theorems.",
+    "text" : "The tree at the top is the play: every node is one event, a tick on a node means the machine accepted it and a cross means it refused it. The strip under the tree says where the run is: its state, the wallet it holds, the clock against its limit (the trackers', the scan's or the answer's), and the outcome once it is decided, with what it carries: what failed, the error code and text, the identifier or the signature. The panel \"What can happen next\" lists the story's continuations and every event each participant could send now; refused events are folded under one line, each with its reason. The scene shows the terminal, the relay and the phones, and what each event makes visible. The lamps below it are the guarantees of the model: a lamp lights when the current step shows one of its theorems.",
     "pause" : 400
   } ],
   "how-the-page-is-kept-honest" : [ {
@@ -40,11 +40,11 @@
     "text" : "What the Lean left open.",
     "pause" : 500
   }, {
-    "text" : "The model does not decide everything a page needs: how long a tick is, which values pass the four checks, who sends each event. Where a story and the model disagree, the page plays the model and the difference is written down. Both are recorded in what the Lean left open.",
+    "text" : "The model does not decide everything a page needs: how long a tick is, what the tracker limit is worth in ticks, which values pass the four checks, who sends each event. Where a story and the model disagree, the page plays the model and the difference is written down. Both are recorded in what the Lean left open.",
     "pause" : 400
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "2b0596061e18c2dee01b37ba63359f77ad09ef530ead5870bd98bd00f9aa08d1"
+    "sha256" : "01cc03624c219ab33a053fde08609ccc0f4f5510ec0833eef06c4b0ae0575f06"
   }
 }

@@ -246,7 +246,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "30fe2e336a21bd3bb7389985c7a64334439189899b9dbfa99f62aa1361bb4319"
+    "sha256" : "28857cea0864022108b6fbee949ba5fa8145c9363348ed8ec665d036c2186b5d"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",
@@ -293,7 +293,94 @@
     "text" : "The owner: \"fresh\"",
     "pause" : 400
   }, {
-    "text" : "Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model treats the address as new for every run. Veridian's connection history gains one entry per run; this cost is accepted.",
+    "text" : "Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model does not state this; tests on the program check it, as a new address for every run is tested on the program records. Veridian's connection history gains one entry per run; this cost is accepted.",
+    "pause" : 400
+  } ],
+  "what-makes-the-arguments-valid" : [ {
+    "text" : "What makes the arguments valid.",
+    "pause" : 500
+  }, {
+    "text" : "This section decides nothing. It collects in one list what the decisions above fix about the arguments of a run, and the formats of what the program checks, and it names what is still open (issue 38). The model takes the result as given: Parameters.argumentsValid says whether the arguments are valid, and the four functions of Checks are the format checks at the end of this list. Invalid arguments end the run with \"bad usage\" before anything touches the network.",
+    "pause" : 400
+  }, {
+    "text" : "The arguments of a run:",
+    "pause" : 400
+  }, {
+    "text" : "The request. Exactly one: an identifier request or a signature request (one scan carries one request)..",
+    "pause" : 300
+  }, {
+    "text" : "The identifier to sign with. Required for a signature request. Its form, and whether the program checks it before the run starts, are not decided..",
+    "pause" : 300
+  }, {
+    "text" : "The text to sign. For a signature request, read from standard input byte for byte, or handed as a value to the library. It must not be empty and must be valid UTF-8 (the text to sign comes on standard input). The model checks the text itself, apart from the other arguments, and reports which of the two was wrong..",
+    "pause" : 300
+  }, {
+    "text" : "The scan limit and the answer limit. Optional, with defaults of five minutes and one hour; each must be a positive number (both waits are bounded by command-line parameters). How long one step of the model's clock lasts is not recorded yet (issue 33)..",
+    "pause" : 300
+  }, {
+    "text" : "The tracker limit. Positive; its value belongs to the library (the wait for the trackers is bounded). Whether the command line sets it is not decided (issue 41)..",
+    "pause" : 300
+  }, {
+    "text" : "The expected public key. Optional. When it is passed, the signature must verify with it (what is checked before a signature is printed); since the signature is Ed25519, so is the key. How the key is written on the command line is not decided..",
+    "pause" : 300
+  }, {
+    "text" : "The caller's name. Optional, \"cip45-cli\" when none is passed (the name shown on the approval screen). No rule on the name is decided..",
+    "pause" : 300
+  }, {
+    "text" : "The list of trackers. Optional; it replaces the default list, which is Veridian's own (the trackers the program announces on). No rule on its entries, or on an empty list, is decided..",
+    "pause" : 300
+  }, {
+    "text" : "Anything else. Which other arguments, such as an unknown option, make the arguments invalid is not decided..",
+    "pause" : 300
+  }, {
+    "text" : "The formats the program checks, which the model takes as the four functions of Checks:",
+    "pause" : 400
+  }, {
+    "text" : "A well-formed identifier: a KERI identifier in text form (an answer the program cannot read)..",
+    "pause" : 300
+  }, {
+    "text" : "An OOBI address: an http or https URL (an answer the program cannot read)..",
+    "pause" : 300
+  }, {
+    "text" : "A well-formed signature: an Ed25519 signature in KERI text form (what is checked before a signature is printed)..",
+    "pause" : 300
+  }, {
+    "text" : "A signature that verifies: Ed25519 verification of the signature, with the expected public key, over the exact UTF-8 bytes of the text (what is checked before a signature is printed)..",
+    "pause" : 300
+  } ],
+  "a-new-address-for-every-run-is-tested-on-the-program" : [ {
+    "text" : "A new address for every run is tested on the program.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question: is a new address for every run a property the formal model states, with a statement over two runs, or does it lie outside the model? The proposal shown: \"Leave it out of the model and test it on the program. The address is a hash of a freshly generated key; a model cannot prove a hash gives different outputs, it would only restate the assumption. The real risk is the program reusing a key (a fixed seed, a cached key, a bad randomness source), which lives in the code. What catches it: a test that runs the program twice and checks the two QR codes carry different addresses, and a check that no setting lets the caller supply the key.\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"leave it out\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the formal model describes one run and takes the run's seed as given; it states nothing about two runs, and nothing about the address being new. A new address for every run is enforced on the program by two tests (issue 39): one runs the program twice and checks that the two QR codes carry different addresses; the other checks that no argument, setting or environment variable lets the caller supply or fix the key.",
+    "pause" : 400
+  } ],
+  "the-wait-for-the-trackers-is-bounded" : [ {
+    "text" : "The wait for the trackers is bounded.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question: does the wait for the trackers have a time limit, and is it the model's or only the library's? The facts shown: the tracker client counts a tracker that connects and never answers as not answered after 15 seconds, an argument of the library; the formal model counted no time while announcing, so a run left announcing only when the tracker client reported that a tracker answered or that none did. The proposal shown: \"Put the bound in the design, leave its value to the library. The model gets a clock while announcing with an abstract limit, and a theorem that announcing ends by that limit with either 'tracker answered' or 'tracker unreachable'. The 15 seconds stays a library argument; the model only states that such a limit exists and is honoured.\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"ok\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the wait for the trackers is bounded, like the wait for the scan and the wait for the answer. While announcing, the run counts the steps of its clock; when the limit passes before any tracker answers, the run ends with \"tracker unreachable\", which then carries the limit as what failed. The value of the limit belongs to the library; whether the 15 seconds of the tracker client is that value is open (see below). The design states only that a positive limit exists and is honoured. Ctrl-C still ends the run at any point.",
+    "pause" : 400
+  }, {
+    "text" : "Still open: whether the 15 seconds of the tracker client is this limit or only the limit for one tracker to answer one announce, and so which \"tracker unreachable\" ending it gives (issue 52).",
     "pause" : 400
   } ],
   "the-trackers-the-program-announces-on" : [ {

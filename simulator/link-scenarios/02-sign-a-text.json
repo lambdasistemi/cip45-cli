@@ -20,12 +20,24 @@
   "sign.with-signature",
   "sign.exit-zero",
   "sign.exit-zero-group",
+  "sign.exact-bytes-sent",
+  "sign.signs-on-phone",
+  "sign.shape-checked",
+  "sign.shape-checked-without-key",
+  "sign.shape-checked-theorem",
+  "sign.no-key-fetched",
+  "sign.key-passed",
   "sign.verifies",
   "sign.verifies-theorem",
-  "sign.current-key",
-  "sign.changed-character",
-  "sign.changed-character-theorem",
-  "sign.changed-character-fails"
+  "sign.verification-abstract",
+  "sign.fails-not-printed",
+  "sign.fails-not-printed-theorem",
+  "sign.none-passed",
+  "sign.printed-unverified",
+  "sign.chain-checks",
+  "sign.script-refuses",
+  "sign.builder-catches",
+  "sign.decision-link"
  ],
  "params": {
   "request": {
@@ -66,8 +78,9 @@
   "argumentsValid": true,
   "scanLimit": 5,
   "answerLimit": 60,
+  "trackerLimit": 1,
   "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-  "declaredName": "Veridian-bound wallet",
+  "callerName": "Veridian-bound wallet",
   "trackers": [
    "wss://tracker-a.example",
    "wss://tracker-b.example"
@@ -128,9 +141,14 @@
    "event": "start",
    "expect": {
     "ok": true,
-    "state": "announcing",
+    "state": {
+     "announcing": {
+      "elapsed": 0
+     }
+    },
     "observation": "none",
     "exhibits": [
+     "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
      "validStartAnnounces",
@@ -151,10 +169,12 @@
     },
     "observation": "none",
     "exhibits": [
+     "announcingEndsWithinLimit",
      "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
-     "trackerAnswerStartsScan"
+     "trackerAnswerStartsScan",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -190,7 +210,7 @@
     "observation": {
      "declared": {
       "address": "https://github.com/lambdasistemi/cip45-cli",
-      "name": "Veridian-bound wallet",
+      "callerName": "Veridian-bound wallet",
       "wallet": {
        "address": "peer:4f1c2a",
        "name": "Veridian"
@@ -200,7 +220,8 @@
     "exhibits": [
      "approvalScreenDeclaration",
      "everyRunEnds",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -269,7 +290,8 @@
      "offeredCallSendsRequest",
      "oneRequestPerRun",
      "refusedPairs",
-     "requestCallMatchesKind"
+     "requestCallMatchesKind",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -306,7 +328,8 @@
      "outcomeNameTable",
      "outcomeNamesDistinguishCases",
      "refusedPairs",
-     "signatureAccepted"
+     "signatureAccepted",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -347,7 +370,8 @@
      "outcomesMatchRequest",
      "refusedPairs",
      "signatureChecked",
-     "successOnlyWithResult"
+     "successOnlyWithResult",
+     "trackerWaitBounded"
     ]
    }
   }
@@ -396,8 +420,9 @@
     "argumentsValid": true,
     "scanLimit": 5,
     "answerLimit": 60,
+    "trackerLimit": 1,
     "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-    "declaredName": null,
+    "callerName": null,
     "trackers": [
      "wss://tracker-a.example",
      "wss://tracker-b.example"
@@ -410,9 +435,14 @@
      "event": "start",
      "expect": {
       "ok": true,
-      "state": "announcing",
+      "state": {
+       "announcing": {
+        "elapsed": 0
+       }
+      },
       "observation": "none",
       "exhibits": [
+       "elapsedBelowLimits",
        "everyRunEnds",
        "refusedPairs",
        "validStartAnnounces",
@@ -433,10 +463,12 @@
       },
       "observation": "none",
       "exhibits": [
+       "announcingEndsWithinLimit",
        "elapsedBelowLimits",
        "everyRunEnds",
        "refusedPairs",
-       "trackerAnswerStartsScan"
+       "trackerAnswerStartsScan",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -472,7 +504,7 @@
       "observation": {
        "declared": {
         "address": "https://github.com/lambdasistemi/cip45-cli",
-        "name": "cip45-cli",
+        "callerName": "cip45-cli",
         "wallet": {
          "address": "peer:4f1c2a",
          "name": "Veridian"
@@ -482,7 +514,8 @@
       "exhibits": [
        "approvalScreenDeclaration",
        "everyRunEnds",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -531,8 +564,9 @@
     "argumentsValid": true,
     "scanLimit": 5,
     "answerLimit": 60,
+    "trackerLimit": 1,
     "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-    "declaredName": "Veridian-bound wallet",
+    "callerName": "Veridian-bound wallet",
     "trackers": [
      "wss://tracker-a.example",
      "wss://tracker-b.example"
@@ -545,9 +579,14 @@
      "event": "start",
      "expect": {
       "ok": true,
-      "state": "announcing",
+      "state": {
+       "announcing": {
+        "elapsed": 0
+       }
+      },
       "observation": "none",
       "exhibits": [
+       "elapsedBelowLimits",
        "everyRunEnds",
        "refusedPairs",
        "validStartAnnounces",
@@ -568,10 +607,12 @@
       },
       "observation": "none",
       "exhibits": [
+       "announcingEndsWithinLimit",
        "elapsedBelowLimits",
        "everyRunEnds",
        "refusedPairs",
-       "trackerAnswerStartsScan"
+       "trackerAnswerStartsScan",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -607,7 +648,7 @@
       "observation": {
        "declared": {
         "address": "https://github.com/lambdasistemi/cip45-cli",
-        "name": "Veridian-bound wallet",
+        "callerName": "Veridian-bound wallet",
         "wallet": {
          "address": "peer:4f1c2a",
          "name": "Veridian"
@@ -617,7 +658,8 @@
       "exhibits": [
        "approvalScreenDeclaration",
        "everyRunEnds",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -686,7 +728,8 @@
        "offeredCallSendsRequest",
        "oneRequestPerRun",
        "refusedPairs",
-       "requestCallMatchesKind"
+       "requestCallMatchesKind",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -723,7 +766,8 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "refusedPairs",
-       "signatureDoesNotVerify"
+       "signatureDoesNotVerify",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -762,7 +806,302 @@
        "outcomeNameTable",
        "outcomeNamesDistinguishCases",
        "outcomesMatchRequest",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "no-key",
+   "at": -1,
+   "title": "The calling program passes no expected key: the shape is checked, the signature printed, the key check left to the chain",
+   "params": {
+    "request": {
+     "signature": {
+      "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+      "text": [
+       80,
+       97,
+       121,
+       32,
+       49,
+       50,
+       46,
+       53,
+       32,
+       65,
+       68,
+       65,
+       32,
+       116,
+       111,
+       32,
+       116,
+       104,
+       101,
+       32,
+       116,
+       114,
+       101,
+       97,
+       115,
+       117,
+       114,
+       121
+      ]
+     }
+    },
+    "argumentsValid": true,
+    "scanLimit": 5,
+    "answerLimit": 60,
+    "trackerLimit": 1,
+    "expectedKey": null,
+    "callerName": "Veridian-bound wallet",
+    "trackers": [
+     "wss://tracker-a.example",
+     "wss://tracker-b.example"
+    ]
+   },
+   "steps": [
+    {
+     "who": "caller",
+     "say": "The calling program passes no expected public key this time.",
+     "event": "start",
+     "expect": {
+      "ok": true,
+      "state": {
+       "announcing": {
+        "elapsed": 0
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "validStartAnnounces",
+       "validTextIff"
+      ]
+     }
+    },
+    {
+     "who": "trackers",
+     "say": "A tracker answers the announcement; the QR code appears on the terminal.",
+     "event": "trackerAnswered",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForScan": {
+        "elapsed": 0
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "announcingEndsWithinLimit",
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerAnswerStartsScan",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "phone",
+     "say": "You scan the QR code with Veridian.",
+     "event": {
+      "walletConnects": {
+       "wallet": {
+        "address": "peer:4f1c2a",
+        "name": "Veridian"
+       },
+       "offeredCalls": [
+        "identifier",
+        "signature"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "connected": {
+        "offeredCalls": [
+         "identifier",
+         "signature"
+        ],
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "declared": {
+        "address": "https://github.com/lambdasistemi/cip45-cli",
+        "callerName": "Veridian-bound wallet",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "approvalScreenDeclaration",
+       "everyRunEnds",
+       "refusedPairs",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "program",
+     "say": "cip45-cli sends the signing request: the identifier and the text.",
+     "event": "proceed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForAnswer": {
+        "elapsed": 0,
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "sent": {
+        "request": {
+         "signature": {
+          "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+          "text": [
+           80,
+           97,
+           121,
+           32,
+           49,
+           50,
+           46,
+           53,
+           32,
+           65,
+           68,
+           65,
+           32,
+           116,
+           111,
+           32,
+           116,
+           104,
+           101,
+           32,
+           116,
+           114,
+           101,
+           97,
+           115,
+           117,
+           114,
+           121
+          ]
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "heldWalletPreserved",
+       "offeredCallSendsRequest",
+       "oneRequestPerRun",
+       "refusedPairs",
+       "requestCallMatchesKind",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "phone",
+     "say": "You approve; the signature is well formed, and with no key passed cip45-cli does not verify it.",
+     "event": {
+      "answerSignature": {
+       "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "signatureAccepted",
+       "trackerWaitBounded"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "say": "The link closes; the program prints signature received. The check against your current key is left to the chain.",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs",
+       "signatureChecked",
+       "successOnlyWithResult",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -782,8 +1121,9 @@
     "argumentsValid": true,
     "scanLimit": 5,
     "answerLimit": 60,
+    "trackerLimit": 1,
     "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-    "declaredName": "Veridian-bound wallet",
+    "callerName": "Veridian-bound wallet",
     "trackers": [
      "wss://tracker-a.example",
      "wss://tracker-b.example"
@@ -875,8 +1215,9 @@
     "argumentsValid": true,
     "scanLimit": 5,
     "answerLimit": 60,
+    "trackerLimit": 1,
     "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-    "declaredName": "Veridian-bound wallet",
+    "callerName": "Veridian-bound wallet",
     "trackers": [
      "wss://tracker-a.example",
      "wss://tracker-b.example"
@@ -967,8 +1308,9 @@
     "argumentsValid": false,
     "scanLimit": 5,
     "answerLimit": 60,
+    "trackerLimit": 1,
     "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-    "declaredName": "Veridian-bound wallet",
+    "callerName": "Veridian-bound wallet",
     "trackers": [
      "wss://tracker-a.example",
      "wss://tracker-b.example"

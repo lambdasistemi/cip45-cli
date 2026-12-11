@@ -1,6 +1,6 @@
 # User stories
 
-**Status: plan.** This page describes what the program and the library will do for the people who use them; nothing ships yet: no program or library is released. Every story is played against the accepted model on [play the link](../simulator/index.md), and where a story says more than the model, or something else, the difference is recorded in [what the Lean left open](../simulator/LEAN-CLARITY.md#where-a-story-and-the-lean-disagree).
+**Status: plan.** This page describes what the program and the library will do for the people who use them; nothing ships yet: no program or library is released. Every story is played on [play the link](../simulator/index.md) against revision 2 of the model, which [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names for acceptance in place of the accepted revision 1, and where a story says more than the model, or something else, the difference is recorded in [what the Lean left open](../simulator/LEAN-CLARITY.md#where-a-story-and-the-lean-disagree).
 
 ## Who this page is for
 
@@ -28,7 +28,7 @@ Acceptance:
 - The calling program gives cip45-cli the identifier on the command line and the text on standard input, byte for byte. The QR code appears; I scan it with Veridian.
 - Veridian shows the approval screen with the name the calling program passed ("cip45-cli" when it passed none), the project's web address https://github.com/lambdasistemi/cip45-cli, the identifier and the text. I approve.
 - The calling program receives one JSON object naming the outcome "signature received", with the signature, and cip45-cli ends with exit status 0.
-- The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key; the same signature fails over a text with one changed character.
+- Veridian signs with the identifier's current key over the exact UTF-8 bytes of the text. cip45-cli always checks that the signature is well formed, and never fetches a key itself. When the calling program passes the expected public key, cip45-cli verifies the signature with it over those bytes and does not print a signature that fails. When it passes none, the chain checks the signature against the identifier's current key: for the Veridian-bound wallet the Cardano script refuses a signature that does not verify, and a transaction builder that evaluates the script before submitting catches it without losing collateral (see [what is checked before a signature is printed](../design/decisions.md#what-is-checked-before-a-signature-is-printed)).
 
 ## Decline on the phone
 
@@ -64,7 +64,7 @@ As the person at the terminal, I want to be told when the connection fails, so t
 
 Acceptance:
 
-- When none of the trackers can be reached, the program prints one JSON object naming the outcome "tracker unreachable"; when the link breaks before the answer, "link broken"; both end with a non-zero status in the group "link or network failure".
+- When none of the trackers answers within the tracker limit, the program prints one JSON object naming the outcome "tracker unreachable"; when the link breaks before the answer, "link broken"; each says what failed, and both end with a non-zero status in the group "link or network failure".
 - When the wallet that connected does not offer the requested call, the program prints "wrong wallet" and ends in the group "wrong wallet".
 - When the wallet returns an unknown error, a malformed identifier or OOBI address, or a reply of the wrong kind, the program prints "unexpected answer", with nothing presented as an identifier or a signature, and ends in the group "wrong wallet".
 

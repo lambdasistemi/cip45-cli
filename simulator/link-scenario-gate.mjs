@@ -4,18 +4,23 @@
  *
  *   node simulator/link-scenario-gate.mjs              run every section; exit 1 on any problem
  *   node simulator/link-scenario-gate.mjs --selftest   prove every section can fail, each for its own reason
- *   options: --core <file> --clauses <file> --guarantees <file> --page <file>   check another core, table, list or page
+ *   options: --core <file> --clauses <file> --guarantees <file> --theorems <file> --page <file>
+ *            check another core, clause table, pinned list, Lean theorem list or page
  *
  * Sections, each with a stated denominator that must be non-zero and fully
  * executed:
  *   stories     every scenario tree replayed; every pinned expectation; every
  *               step found its Lean cell and agrees with it
  *   theorems    one row per guarantee of lean/Link/Statements.lean, keyed by
- *               its name; each lamp is the first decision its docstring names;
+ *               its name, read off the theorem list the Lean prints from its
+ *               compiled environment (link-theorems.json, kept fresh by the
+ *               trace gate), so no modifier or attribute hides a theorem;
+ *               each lamp is the first decision its docstring names;
  *               the guarantees are exactly those pinned in link-guarantees.json;
  *               every guarantee exhibited by some story step, and every case
  *               that file pins exhibited by a step of that case
- *   properties  each theorem row reds on a fabricated record that violates it
+ *   properties  each theorem row reds on a fabricated record that violates it,
+ *               and on one record per conjunct where a checker tests several
  *   boundary    every entry point refuses a corrupted field by name, and a
  *               counter at 2^53 − 1 whose successor leaves the exact domain
  *   lean        the arms of `step` and every decision site on its path, both
@@ -47,6 +52,7 @@ const PATHS = {
   corpus: join(HERE, 'link-corpus.json'),
   machine: join(ROOT, 'lean', 'Link', 'Machine.lean'),
   statements: join(ROOT, 'lean', 'Link', 'Statements.lean'),
+  theoremList: arg('--theorems') || join(HERE, 'link-theorems.json'),
   stories: join(ROOT, 'docs', 'stories', 'index.md'),
   decisions: join(ROOT, 'docs', 'design', 'decisions.md'),
 };
@@ -68,6 +74,7 @@ function loadEnv() {
     corpus: JSON.parse(read(PATHS.corpus)),
     machine: read(PATHS.machine),
     statements: read(PATHS.statements),
+    theoremList: JSON.parse(read(PATHS.theoremList)),
     storiesMd: read(PATHS.stories),
     decisionsMd: read(PATHS.decisions),
     clauses: JSON.parse(read(PATHS.clauses)),
@@ -98,34 +105,35 @@ function sectionStories(C, env) {
 }
 
 /* ---- theorems: one row per declaration ------------------------------------ */
-// Every theorem of Statements.lean, in file order, with the docstring right above it.
-function leanTheoremsAll(statements) {
-  const out = [];
-  const re = /(?:\/--((?:(?!-\/)[\s\S])*)-\/\s*\n)?^theorem\s+([\w.]+)/gm;
-  let m;
-  while ((m = re.exec(statements))) out.push({ name: m[2], doc: m[1] === undefined ? '' : squash(m[1]), at: m.index });
-  return out;
+// Every theorem of Statements.lean, in file order, with its docstring: the list the Lean
+// prints from its compiled environment, whatever modifiers or attributes a theorem carries.
+function leanTheoremsAll(list, problems = []) {
+  const ts = list && Array.isArray(list.theorems) ? list.theorems : [];
+  if (!list || list.source !== 'lean/Link/Statements.lean') problems.push('theorems: the theorem list is not the one of lean/Link/Statements.lean');
+  if (!ts.length) problems.push('theorems: zero theorems in the Lean theorem list');
+  return ts.map(t => ({ name: t.name, doc: typeof t.doc === 'string' ? squash(t.doc) : '', at: t.line }));
 }
+const helpersLineOf = list => { const s = ((list && list.sections) || []).find(x => /^### Proof helpers\b/.test(x.doc)); return s ? s.line : -1; };
 const firstGuarantee = doc => doc.split(/[.;]/)[0].trim();
 const decisionHeadings = md => [...md.matchAll(/^## (.+)$/gm)].map(m => m[1].trim());
 // A guarantee is a theorem whose docstring names a decision of docs/design/decisions.md
 // first. Every other theorem must sit in the "Proof helpers" section, which ends where
 // the first guarantee starts: a guarantee that lost its docstring is a problem, not a
 // silently dropped row.
-function leanTheorems(statements, decisionsMd, problems = []) {
-  const all = leanTheoremsAll(statements);
+function leanTheorems(list, decisionsMd, problems = []) {
+  const all = leanTheoremsAll(list, problems);
   const headings = decisionHeadings(decisionsMd);
   if (!headings.length) problems.push('theorems: zero decisions read from docs/design/decisions.md');
-  const helpers = statements.search(/^\/-! ### Proof helpers/m);
+  const helpers = helpersLineOf(list);
   const guarantees = all.filter(t => headings.includes(firstGuarantee(t.doc)));
-  const firstAt = guarantees.length ? guarantees[0].at : statements.length;
+  const firstAt = guarantees.length ? guarantees[0].at : Infinity;
   for (const t of all) if (!guarantees.includes(t) && !(helpers >= 0 && t.at > helpers && t.at < firstAt))
     problems.push(`theorems: ${t.name} names no decision first and is not a proof helper`);
   return guarantees;
 }
 function sectionTheorems(C, env) {
   const problems = [];
-  const decls = leanTheorems(env.statements, env.decisionsMd, problems);
+  const decls = leanTheorems(env.theoremList, env.decisionsMd, problems);
   const rows = C.THEOREMS.map(t => t.id);
   if (!decls.length) problems.push('theorems: zero declarations read from Statements.lean');
   for (const d of decls) {
@@ -150,7 +158,7 @@ function sectionTheorems(C, env) {
   for (const d of decls) if (!shown.has(d.name)) problems.push(`theorems: no story step exhibits ${d.name}`);
   // the pinned list: a guarantee leaves the set, or joins it, only with this file in the same change
   const pinned = (env.guarantees && env.guarantees.guarantees) || [];
-  const all = leanTheoremsAll(env.statements);
+  const all = leanTheoremsAll(env.theoremList);
   if (!pinned.length) problems.push('theorems: zero guarantees pinned in link-guarantees.json');
   if (new Set(pinned).size !== pinned.length) problems.push('theorems: a pinned guarantee is listed twice');
   for (const n of pinned) if (!decls.some(d => d.name === n)) problems.push(`theorems: the pinned guarantee ${n} is not a guarantee of Statements.lean: ${all.some(t => t.name === n) ? 'its docstring no longer names a decision first' : 'there is no such theorem'}`);
@@ -173,7 +181,7 @@ function sectionTheorems(C, env) {
     if (hit) shownCases++; else problems.push(`theorems: no story step exhibits ${k.theorem} on ${k.event} in ${k.before} (${k.why})`);
   }
   if (!played.length) problems.push('theorems: zero story steps played for the pinned cases');
-  return { problems, counts: { declarations: decls.length, pinned: pinned.length, rows: rows.length, lamps: C.LAMPS.length, exhibitedByStories: [...shown].filter(x => rows.includes(x)).length, cases: cases.length, casesShown: shownCases } };
+  return { problems, counts: { theorems: all.length, declarations: decls.length, pinned: pinned.length, rows: rows.length, lamps: C.LAMPS.length, exhibitedByStories: [...shown].filter(x => rows.includes(x)).length, cases: cases.length, casesShown: shownCases } };
 }
 
 /* ---- properties: each row reds on a record that violates it -------------- */
@@ -189,7 +197,10 @@ function fabricated(C, env) {
   const closing = o => mk('closing', { outcome: o, wallet: W });
   const ended = o => mk('ended', { outcome: o });
   const printed = o => mk('printed', { outcome: o });
-  const out = mk('declined', { text: 't' });
+  const out = mk('declined', { code: 2, text: 't' });
+  const ann = n => mk('announcing', { elapsed: n });
+  const tu = f => mk('trackerUnreachable', { failure: f });
+  const lb = f => mk('linkBroken', { failure: f });
   const histTo = (p, evs) => { const r = C.replay(p, ch, 'starting', evs); return r.history; };
   const runId = ['start', 'trackerAnswered', mk('walletConnects', { offeredCalls: ['identifier'], wallet: W }), 'proceed'];
   const runSig = ['start', 'trackerAnswered', mk('walletConnects', { offeredCalls: ['signature'], wallet: W }), 'proceed'];
@@ -198,6 +209,15 @@ function fabricated(C, env) {
     everyRunEnds: null,
     scanLimitHonoured: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 4 }), event: 'tick', state: mk('waitingForScan', { elapsed: 5 }) }),
     answerLimitHonoured: R({ params: pI, checks: ch, before: wfa(59), event: 'tick', state: wfa(60) }),
+    trackerLimitHonoured: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1) }),
+    announcingEndsWithinLimit: [
+      { what: 'a tick that keeps announcing at the limit', rec: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1), reachable: true, history: histTo(pI, ['start']) }) },
+      { what: 'a tracker answer accepted with the clock at the limit', rec: R({ params: pI, checks: ch, before: ann(pI.trackerLimit), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 0 }), reachable: true, history: histTo(pI, ['start']) }) },
+    ],
+    trackerWaitBounded: [
+      { what: 'leaves Announcing into a scan wait already running', rec: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 2 }), reachable: true, history: histTo(pI, ['start']) }) },
+      { what: 'more ticks than the limit while announcing', rec: R({ params: pI, checks: ch, before: ann(pI.trackerLimit), event: 'tick', state: ann(pI.trackerLimit + 1), reachable: true, history: [...histTo(pI, ['start']), ...Array.from({ length: pI.trackerLimit }, (_, k) => ({ before: ann(k), event: 'tick', observation: 'none' }))] }) },
+    ],
     oneRequestPerRun: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: 'identifier', wallet: W }), reachable: true, history: histTo(pS, runSig.slice(0, 3)) }),
     firstWalletServed: R({ params: pS, checks: ch, before: closing(out), event: mk('walletConnects', { offeredCalls: [], wallet: W2 }), state: mk('closing', { outcome: out, wallet: W2 }), observation: mk('walletRefused', { wallet: W2 }) }),
     missingCall: R({ params: pI, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: 'identifier', wallet: W }) }),
@@ -206,37 +226,42 @@ function fabricated(C, env) {
     malformedSignature: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerSignature', { signature: 'hello' }), state: closing(mk('signatureReceived', { signature: 'hello' })) }),
     signatureDoesNotVerify: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerSignature', { signature: ch.wellFormedSignature[1] }), state: closing(mk('signatureReceived', { signature: ch.wellFormedSignature[1] })) }),
     outcomesMatchRequest: R({ params: pI, checks: ch, before: closing(mk('signatureReceived', { signature: sig })), event: 'closed', state: ended(mk('signatureReceived', { signature: sig })), observation: printed(mk('signatureReceived', { signature: sig })), reachable: true, history: histTo(pI, runId) }),
-    walletErrorsToldApart: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(mk('walletTimedOut', { text: 't' })) }),
-    badTextNeverReachesNetwork: R({ params: { ...pS, request: { signature: { identifier: aid, text: [] } } }, checks: ch, before: 'starting', event: 'start', state: 'announcing' }),
+    walletErrorsToldApart: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(mk('declined', { code: 3, text: 't' })) }),
+    walletErrorDataKept: R({ params: pS, checks: ch, before: closing(mk('declined', { code: 2, text: 'other' })), event: 'closed', state: ended(mk('declined', { code: 2, text: 'other' })), observation: printed(mk('declined', { code: 2, text: 'other' })), reachable: true, history: histTo(pS, [...runSig, mk('answerError', { code: 2, text: 't' })]) }),
+    badTextNeverReachesNetwork: R({ params: { ...pS, request: { signature: { identifier: aid, text: [] } } }, checks: ch, before: 'starting', event: 'start', state: ann(0) }),
     unreadableIdentifier: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerIdentifier', { identifier: 'bad', oobi: url }), state: closing(mk('identifierReceived', { identifier: 'bad', oobi: url })) }),
-    unreadableError: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 42, text: 't' }), state: closing(mk('declined', { text: 't' })) }),
+    unreadableError: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 42, text: 't' }), state: closing(mk('declined', { code: 2, text: 't' })) }),
     interruptEndsRun: R({ params: pS, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: 'interrupt', state: mk('waitingForScan', { elapsed: 0 }), reachable: true, history: histTo(pS, ['start', 'trackerAnswered']) }),
     decidedOutcomeKept: R({ params: pS, checks: ch, before: closing(out), event: 'interrupt', state: ended(mk('interrupted', { during: 'connected' })), observation: printed(mk('interrupted', { during: 'connected' })) }),
     openLinkClosedBeforeResult: R({ params: pI, checks: ch, before: wfa(0), event: 'tick', state: ended(out), observation: printed(out), reachable: true, history: histTo(pI, runId) }),
-    approvalScreenDeclaration: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: mk('connected', { offeredCalls: [], wallet: W }), observation: mk('declared', { address: 'https://example.org', name: 'cip45-cli', wallet: W }) }),
-    trackerUnreachableOnlyIfNoneAnswered: R({ params: pI, checks: ch, before: wfa(0), event: 'linkBroken', state: ended('trackerUnreachable'), observation: printed('trackerUnreachable'), reachable: true, history: histTo(pI, runId) }),
+    approvalScreenDeclaration: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: mk('connected', { offeredCalls: [], wallet: W }), observation: mk('declared', { address: 'https://example.org', callerName: 'cip45-cli', wallet: W }) }),
+    trackerUnreachableOnlyIfNoneAnswered: [
+      { what: 'a report ending on the limit', rec: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('limitReached', { limit: 1 }))), observation: printed(tu(mk('limitReached', { limit: 1 }))), reachable: true, history: histTo(pI, ['start']) }) },
+      { what: 'after a wallet was accepted', rec: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('failed', { description: 'f' }))), observation: printed(tu(mk('failed', { description: 'f' }))), reachable: true, history: histTo(pI, runId.slice(0, 3)) }) },
+    ],
     exitGroupsDistinctAndComplete: null,
     validStartAnnounces: R({ params: pI, checks: ch, before: 'starting', event: 'start', state: ended(mk('badUsage', { invalidArguments: false, invalidText: false })) }),
-    invalidArgumentsEndRun: R({ params: { ...pI, argumentsValid: false }, checks: ch, before: 'starting', event: 'start', state: 'announcing' }),
-    trackerAnswerStartsScan: R({ params: pI, checks: ch, before: 'announcing', event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 1 }) }),
-    noTrackerEndsRun: R({ params: pI, checks: ch, before: 'announcing', event: 'noTrackerAnswered', state: ended('linkBroken'), observation: printed('linkBroken') }),
+    invalidArgumentsEndRun: R({ params: { ...pI, argumentsValid: false }, checks: ch, before: 'starting', event: 'start', state: ann(0) }),
+    trackerAnswerStartsScan: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 1 }) }),
+    noTrackerEndsRun: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('failed', { description: 'g' }))), observation: printed(tu(mk('failed', { description: 'g' }))) }),
     scanTickBelowLimit: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 1 }), event: 'tick', state: mk('waitingForScan', { elapsed: 1 }) }),
     offeredCallSendsRequest: R({ params: pI, checks: ch, before: mk('connected', { offeredCalls: ['identifier'], wallet: W }), event: 'proceed', state: wfa(1), observation: mk('sent', { request: 'identifier', wallet: W }) }),
     answerTickBelowLimit: R({ params: pI, checks: ch, before: wfa(1), event: 'tick', state: wfa(3) }),
     identifierAccepted: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerIdentifier', { identifier: aid, oobi: url }), state: closing(mk('identifierReceived', { identifier: url, oobi: aid })) }),
     signatureAccepted: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerSignature', { signature: sig }), state: closing(mk('malformedSignature', { received: sig })) }),
-    brokenLinkEndsRun: R({ params: pI, checks: ch, before: wfa(0), event: 'linkBroken', state: closing('linkBroken') }),
+    brokenLinkEndsRun: R({ params: pI, checks: ch, before: wfa(0), event: mk('linkBroken', { failure: 'f' }), state: ended(lb('g')), observation: printed(lb('g')) }),
+    linkBrokenKeepsWhatFailed: R({ params: pI, checks: ch, before: wfa(0), event: mk('linkBroken', { failure: 'f' }), state: ended(lb('g')), observation: printed(lb('g')), reachable: true, history: histTo(pI, runId) }),
     closedPrintsOutcome: R({ params: pI, checks: ch, before: closing(out), event: 'closed', state: ended(out), observation: 'none' }),
-    refusedPairs: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: 'linkBroken', state: ended('linkBroken'), observation: printed('linkBroken') }),
+    refusedPairs: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('linkBroken', { failure: 'f' }), state: ended(lb('f')), observation: printed(lb('f')) }),
     outcomeGroupTable: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(out), outcome: { value: out, group: 'timedOut', name: 'declined' } }),
     outcomeNameTable: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(out), outcome: { value: out, group: 'refusedOrDeclined', name: 'refused' } }),
     outcomeNamesDistinguishCases: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(out), outcome: { value: out, group: 'refusedOrDeclined', name: 'wallet timed out' } }),
     repeatConnectionAcknowledged: R({ params: pS, checks: ch, before: closing(out), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: ended(out), observation: printed(out) }),
     wrongKindAnswerCloses: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerIdentifier', { identifier: aid, oobi: url }), state: wfa(0) }),
-    validTextIff: R({ params: pS, checks: ch, before: 'starting', event: 'start', state: 'announcing', textValid: false }),
+    validTextIff: R({ params: pS, checks: ch, before: 'starting', event: 'start', state: ann(0), textValid: false }),
     requestCallMatchesKind: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: pS.request, wallet: W }), requiredCall: { identifier: 'identifier', signature: 'identifier' } }),
     heldWalletPreserved: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: mk('walletConnects', { offeredCalls: [], wallet: W2 }), state: mk('connected', { offeredCalls: [], wallet: W2 }), observation: mk('walletRefused', { wallet: W2 }), reachable: true, history: histTo(pS, runSig.slice(0, 3)) }),
-    elapsedBelowLimits: R({ params: pI, checks: ch, before: 'announcing', event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 5 }), reachable: true, history: histTo(pI, ['start']) }),
+    elapsedBelowLimits: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 5 }), reachable: true, history: histTo(pI, ['start']) }),
   };
 }
 // exitGroupsDistinctAndComplete reads the core's Outcome.group over every constructor, and everyRunEnds
@@ -249,11 +274,15 @@ function sectionProperties(C, env) {
   for (const th of C.THEOREMS) {
     if (!(th.id in V)) { problems.push(`properties: no fabricated record for ${th.id}`); continue; }
     if (V[th.id] === null) { if (!STRUCTURAL[th.id]) problems.push(`properties: ${th.id} has neither a fabricated record nor a structural mutant`); continue; }
-    const rec = V[th.id];
-    const rows = C.theoremReport(rec);
-    fed++;
-    if (!rows[th.id] || !rows[th.id].exhibited) problems.push(`properties: the fabricated record for ${th.id} does not exhibit it`);
-    else if (rows[th.id].holds) problems.push(`properties: ${th.id} holds on a record that violates it`);
+    const cases = Array.isArray(V[th.id]) ? V[th.id] : [{ what: null, rec: V[th.id] }];
+    if (!cases.length) problems.push(`properties: zero fabricated records for ${th.id}`);
+    for (const { what, rec } of cases) {
+      const rows = C.theoremReport(rec);
+      fed++;
+      const which = what ? ` (${what})` : '';
+      if (!rows[th.id] || !rows[th.id].exhibited) problems.push(`properties: the fabricated record for ${th.id} does not exhibit it${which}`);
+      else if (rows[th.id].holds) problems.push(`properties: ${th.id} holds on a record that violates it${which}`);
+    }
   }
   if (!fed) problems.push('properties: zero fabricated records fed');
   return { problems, counts: { fed, structural: Object.keys(STRUCTURAL).length } };
@@ -272,6 +301,10 @@ function sectionBoundary(C, env) {
     ['params.scanLimit', { p: { ...p, scanLimit: 0 } }, 'invalid-params'],
     ['params.answerLimit', { p: { ...p, answerLimit: '3' } }, 'invalid-nat'],
     ['params.answerLimit', { p: { ...p, answerLimit: 0 } }, 'invalid-params'],
+    ['params.trackerLimit', { p: { ...p, trackerLimit: MAX + 1 } }, 'invalid-nat'],
+    ['params.trackerLimit', { p: { ...p, trackerLimit: 0 } }, 'invalid-params'],
+    ['params.callerName', { p: { ...p, callerName: 7 } }, 'invalid-params'],
+    ['params', { p: (({ trackerLimit, ...rest }) => rest)(p) }, 'invalid-params'],
     ['params', { p: { ...p, seed: 0 } }, 'invalid-params'],
     ['params.argumentsValid', { p: { ...p, argumentsValid: 1 } }, 'invalid-params'],
     ['params.request', { p: { ...p, request: 'everything' } }, 'invalid-params'],
@@ -281,6 +314,12 @@ function sectionBoundary(C, env) {
     ['checks', { c: { ...ch, extra: [] } }, 'invalid-checks'],
     ['checks.isHttpUrl', { c: { ...ch, isHttpUrl: [3] } }, 'invalid-checks'],
     ['state.waitingForScan.elapsed', { s: { waitingForScan: { elapsed: MAX + 2 } } }, 'invalid-nat'],
+    ['state.announcing.elapsed', { s: { announcing: { elapsed: -1 } } }, 'invalid-nat'],
+    ['state.announcing', { s: 'announcing' }, 'invalid-state'],
+    ['state.ended.outcome.failure.limit', { s: { ended: { outcome: { trackerUnreachable: { failure: { limitReached: { limit: 0.5 } } } } } } }, 'invalid-nat'],
+    ['state.ended.outcome.failure', { s: { ended: { outcome: { trackerUnreachable: { failure: 'none' } } } } }, 'invalid-state'],
+    ['state.ended.outcome.code', { s: { ended: { outcome: { declined: { code: null, text: 't' } } } } }, 'invalid-int'],
+    ['state.ended.outcome.linkBroken', { s: { ended: { outcome: 'linkBroken' } } }, 'invalid-state'],
     ['state.waitingForAnswer.elapsed', { s: { waitingForAnswer: { elapsed: -1, wallet: W0 } } }, 'invalid-nat'],
     ['state.waitingForScan', { s: { waitingForScan: { elapsed: 0, stranger: 1 } } }, 'invalid-state'],
     ['state', { s: { waitingForScan: { elapsed: 0 }, starting: null } }, 'invalid-state'],
@@ -291,6 +330,8 @@ function sectionBoundary(C, env) {
     ['state.ended.outcome.answer.code', { s: { ended: { outcome: { unexpectedAnswer: { answer: { error: { code: 0.5, text: 't' } } } } } } }, 'invalid-int'],
     ['event.code', { e: { answerError: { code: MAX + 2, text: 't' } } }, 'invalid-int'],
     ['event.answerError', { e: { answerError: { code: 1 } } }, 'invalid-event'],
+    ['event.noTrackerAnswered.failure', { e: { noTrackerAnswered: { failure: 3 } } }, 'invalid-event'],
+    ['event.linkBroken', { e: 'linkBroken' }, 'invalid-event'],
     ['event', { e: { steal: {} } }, 'invalid-event'],
   ];
   const entry = {
@@ -320,15 +361,15 @@ function sectionBoundary(C, env) {
   driven++;
   if (!cr.reasons.some(x => /corrupted cell invalid-nat\/result\.state\.waitingForScan\.elapsed/.test(x))) problems.push('boundary: checkCorpus does not validate a cell\'s result');
   // counters at the bound: valid inputs whose successor is not exact
-  const big = { ...p, scanLimit: MAX, answerLimit: MAX };
-  for (const [s, field] of [[{ waitingForScan: { elapsed: MAX } }, 'state.waitingForScan.elapsed'], [{ waitingForAnswer: { elapsed: MAX, wallet: W0 } }, 'state.waitingForAnswer.elapsed']]) {
+  const big = { ...p, scanLimit: MAX, answerLimit: MAX, trackerLimit: MAX };
+  for (const [s, field] of [[{ announcing: { elapsed: MAX } }, 'state.announcing.elapsed'], [{ waitingForScan: { elapsed: MAX } }, 'state.waitingForScan.elapsed'], [{ waitingForAnswer: { elapsed: MAX, wallet: W0 } }, 'state.waitingForAnswer.elapsed']]) {
     const r = C.step(big, ch, s, 'tick'); driven++;
     if (r.ok !== false || r.reason !== 'invalid-nat' || r.field !== field) problems.push(`boundary: a tick at 2^53 − 1 gives ${r.ok ? 'accepted' : r.reason + '/' + r.field}, expected invalid-nat/${field}`);
     const rec = C.stepRecord(big, ch, s, 'tick', [], false, null);
     if (Object.values(rec.lamps).some(l => l.exhibited)) problems.push('boundary: a step refused at the boundary exhibits a theorem');
   }
   // one below the bound is exact and accepted
-  { const r = C.step(big, ch, { waitingForScan: { elapsed: MAX - 1 } }, 'tick'); driven++; if (!r.ok) problems.push('boundary: a tick at 2^53 − 2 is refused'); }
+  for (const s of [{ announcing: { elapsed: MAX - 1 } }, { waitingForScan: { elapsed: MAX - 1 } }]) { const r = C.step(big, ch, s, 'tick'); driven++; if (!r.ok) problems.push('boundary: a tick at 2^53 − 2 is refused'); }
   if (!driven) problems.push('boundary: zero cases driven');
   return { problems, counts: { cases: cases.length, driven } };
 }
@@ -469,7 +510,7 @@ function sectionClauses(C, env) {
   const bullets = storyBullets(env.storiesMd);
   const decls = { ...leanDecls(env.machine) };
   const arms = decls.step ? armsOf(decls.step) : [];
-  const theorems = leanTheorems(env.statements, env.decisionsMd).map(t => t.name);
+  const theorems = leanTheorems(env.theoremList, env.decisionsMd).map(t => t.name);
   const ids = atoms.map(a => a.id);
   if (!atoms.length) problems.push('clauses: zero atoms');
   for (const id of ids) if (ids.filter(x => x === id).length !== 1) { problems.push(`clauses: the atom ${id} is listed twice`); break; }
@@ -544,9 +585,10 @@ function sectionClauses(C, env) {
         const own = C.DECISION_SITES.filter(s => s.decl === a.decl).flatMap(s => s.names);
         if (!(r.decisions || []).some(d => own.includes(d))) fail(`the step did not go through ${a.decl}`);
         else if (!out || !squash(a.text).includes('.' + C.ctorOf(out))) fail(`the step decided ${out && C.ctorOf(out)}, not “${a.text}”`);
-      } else if (a.decl === 'Outcome' || a.decl === 'UnexpectedAnswer') {
+      } else if (a.decl === 'Outcome' || a.decl === 'UnexpectedAnswer' || a.decl === 'TrackerFailure') {
         const o = printedOut;
-        const ctor = o && (a.decl === 'Outcome' ? C.ctorOf(o) : (C.ctorOf(o) === 'unexpectedAnswer' ? C.ctorOf(o.unexpectedAnswer.answer) : null));
+        const inner = { UnexpectedAnswer: ['unexpectedAnswer', 'answer'], TrackerFailure: ['trackerUnreachable', 'failure'] }[a.decl];
+        const ctor = o && (a.decl === 'Outcome' ? C.ctorOf(o) : (C.ctorOf(o) === inner[0] ? C.ctorOf(o[inner[0]][inner[1]]) : null));
         if (!ctor || !new RegExp(`^\\| ${ctor}\\b`).test(squash(a.text))) fail(`the step's outcome is ${o && C.ctorOf(o)}, not “${a.text}”`);
       } else if (a.decl === 'Outcome.group' || a.decl === 'Outcome.name') {
         const o = printedOut;
@@ -620,6 +662,19 @@ async function sectionPage(env, html) {
       const txt = $('narration').textContent;
       if (!/refused: event-outside-state/.test(txt) || !/has no transition for/.test(txt)) problems.push(`page: the refused step does not show its reason: ${txt.slice(0, 160)}`);
     }
+    // story 6: the tracker limit passes, and the printed outcome says which limit
+    picker.value = '6'; picker.dispatchEvent(win.makeEvent('change'));
+    const lim = L.app.nodes.find(n => n.record && n.record.ok && L.ctorOf(n.record.event) === 'tick' && L.ctorOf(n.record.state) === 'ended'
+      && L.ctorOf(n.record.state.ended.outcome) === 'trackerUnreachable' && L.ctorOf(n.record.state.ended.outcome.trackerUnreachable.failure) === 'limitReached');
+    if (!lim) problems.push('page: story 6 draws no tracker-limit branch');
+    else {
+      L.goTo(lim.id);
+      const want = 'tracker unreachable: the tracker limit of ' + lim.record.state.ended.outcome.trackerUnreachable.failure.limitReached.limit + ' tick';
+      if (!/Ended/.test($('state-name').textContent) || !$('narration').textContent.includes(want) || !$('where').textContent.includes(want)) problems.push(`page: the tracker-limit branch does not show “${want}” (${$('state-name').textContent}; ${$('narration').textContent.slice(0, 160)})`);
+    }
+    picker.value = '1'; picker.dispatchEvent(win.makeEvent('change'));
+    while (!$('hist-next').disabled) $('hist-next').click();
+    [...$('tree').querySelectorAll('.node.no')][0].dispatchEvent(win.makeEvent('click'));
     // the branches panel switches a branch
     const n0 = L.app.cursor;
     const fork = [...$('branches').querySelectorAll('.branch')];
@@ -674,7 +729,11 @@ function controls(env) {
   const sc0 = env.scenarios;
   const clauses = f => ({ clauses: { ...env.clauses, atoms: f(env.clauses.atoms.map(a => ({ ...a }))) } });
   const atom = id => env.clauses.atoms.findIndex(a => a.id === id);
-  const lean = (find, repl, what) => { try { return { statements: replaceOnce(env.statements, find, repl, what) }; } catch (e) { return { needle: e.message }; } };
+  // the Lean's theorem list, edited: a theorem changed, removed or added
+  const listed = (f) => ({ theoremList: { ...env.theoremList, theorems: f(env.theoremList.theorems.map(t => ({ ...t }))) } });
+  const theorem = (name, f) => listed(ts => { const i = ts.findIndex(t => t.name === name); if (i < 0) return ts; const r = f(ts[i]); return r ? ts.map((t, j) => j === i ? r : t) : ts.filter((t, j) => j !== i); });
+  const lastLine = Math.max(...env.theoremList.theorems.map(t => t.line));
+  const added = (mods) => listed(ts => [...ts, { doc: 'The wait for the trackers is bounded. Given a tick below the tracker limit while announcing, then the tracker clock advances by one and the run keeps announcing.', line: lastLine + 5, name: 'trackerTickBelowLimit', private: false, protected: false, ...mods }]);
   // a checker row of the core, deleted whole: the one line that starts with its name
   const dropRow = id => { const ls = env.coreSrc.split('\n'), at = ls.filter(l => l.startsWith(`  ['${id}', G.`)); return at.length === 1 ? { coreSrc: ls.filter(l => l !== at[0]).join('\n') } : { needle: `the row ${id} found ${at.length} times` }; };
   return [
@@ -683,41 +742,55 @@ function controls(env) {
     { name: 'a pinned exhibit removed', only: ['stories'], env: E({ scenarios: sc0.map((s, i) => i ? s : { ...s, steps: s.steps.map((t, j) => j === 0 ? { ...t, expect: { ...t.expect, exhibits: t.expect.exhibits.slice(1) } } : t) }) }), expect: /story 1 step 0: exhibits/ },
     { name: 'a story without a cell', only: ['stories'], env: E({ corpus: { ...env.corpus, stories: [] , grid: [], traces: [] } }), expect: /no Lean cell for this step/ },
     { name: 'a story heading missing', only: ['stories'], env: E({ scenarios: sc0.slice(1) }), expect: /the story "Hand over the identity with one scan" has no scenario/ },
-    { name: 'a guarantee loses its docstring', only: ['theorems'], env: E({ statements: env.statements.replace(/\/--(?:(?!-\/)[\s\S])*-\/\s*\n(?=theorem elapsedBelowLimits\b)/, '') }), expect: /elapsedBelowLimits names no decision first and is not a proof helper/ },
-    { name: 'the proof helpers heading removed', only: ['theorems'], env: E({ statements: env.statements.replace(/^\/-! ### Proof helpers/m, '/-! ### Helpers') }), expect: /step_ended names no decision first and is not a proof helper/ },
+    { name: 'a guarantee loses its docstring', only: ['theorems'], env: E(theorem('elapsedBelowLimits', t => ({ ...t, doc: null }))), expect: /elapsedBelowLimits names no decision first and is not a proof helper/ },
+    { name: 'the proof helpers heading removed', only: ['theorems'], env: E({ theoremList: { ...env.theoremList, sections: env.theoremList.sections.map(x => ({ ...x, doc: x.doc.replace(/^### Proof helpers/, '### Helpers') })) } }), expect: /step_ended names no decision first and is not a proof helper/ },
+    { name: 'the Lean theorem list emptied', only: ['theorems'], env: E(listed(() => [])), expect: /zero theorems in the Lean theorem list/ },
+    { name: 'a theorem list of another file', only: ['theorems'], env: E({ theoremList: { ...env.theoremList, source: 'lean/Link/Machine.lean' } }), expect: /the theorem list is not the one of lean\/Link\/Statements\.lean/ },
+    { name: 'a guarantee declared protected', only: ['theorems'], env: E(added({ protected: true })), expect: /declaration trackerTickBelowLimit has no checker row/ },
+    { name: 'a guarantee declared private', only: ['theorems'], env: E(added({ private: true })), expect: /the guarantee trackerTickBelowLimit is not pinned in link-guarantees\.json/ },
+    { name: 'a guarantee among the proof helpers', only: ['theorems'], env: E(added({ line: helpersLineOf(env.theoremList) + 2 })), expect: /no story step exhibits trackerTickBelowLimit/ },
     { name: 'a decision heading renamed', only: ['theorems'], env: E({ decisionsMd: env.decisionsMd.replace('## Both waits are bounded by command-line parameters', '## Both waits are bounded') }), expect: /everyRunEnds names no decision first and is not a proof helper/ },
-    { name: 'a theorem row deleted', only: ['theorems'], env: E(core("  ['elapsedBelowLimits', G.waits, 'In every reachable waiting state, the elapsed ticks are below the limit.'],\n", '', 'row deleted')), expect: /declaration elapsedBelowLimits has no checker row/ },
+    { name: 'a theorem row deleted', only: ['theorems'], env: E(core("  ['elapsedBelowLimits', G.waits, 'In every reachable announcing or waiting state, the elapsed ticks are below the limit.'],\n", '', 'row deleted')), expect: /declaration elapsedBelowLimits has no checker row/ },
     { name: 'a theorem row renamed', only: ['theorems'], env: E(core("['validTextIff', G.text,", "['validTextIsValid', G.text,", 'row renamed')), expect: /row validTextIsValid names no declaration/ },
     { name: 'a row in the wrong lamp', only: ['theorems'], env: E(core("['repeatConnectionAcknowledged', G.repeat,", "['repeatConnectionAcknowledged', G.first,", 'lamp moved')), expect: /repeatConnectionAcknowledged is in the lamp "The first wallet that connects is served"/ },
     { name: 'a lamp drops a name', only: ['theorems'], env: E(core("lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }", "lean: THEOREMS.filter(t => t.group === g && t.id !== 'validTextIff').map(t => t.id) }", 'lamp drops')), expect: /validTextIff is listed in 0 lamps/ },
     { name: 'a lamp lists a name twice', only: ['theorems'], env: E(core("lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }", "lean: THEOREMS.filter(t => t.group === g || t.id === 'validTextIff').map(t => t.id) }", 'lamp twice')), expect: /validTextIff is listed in \d+ lamps/ },
     { name: 'a theorem never exhibited by a story', only: ['theorems'], env: E({ scenarios: sc0.map(s => ({ ...s, steps: s.steps.map(t => ({ ...t, expect: { ...t.expect, exhibits: (t.expect.exhibits || []).filter(x => x !== 'missingCall') } })), forks: (s.forks || []).map(f => ({ ...f, steps: f.steps.map(t => ({ ...t, expect: { ...t.expect, exhibits: (t.expect.exhibits || []).filter(x => x !== 'missingCall') } })) })) })) }), expect: /no story step exhibits missingCall/ },
     { name: 'the only story step on a broken link while closing removed', only: ['theorems'], env: E({ scenarios: sc0.map(s => ({ ...s, forks: (s.forks || []).filter(f => f.id !== 'link-breaks-closing') })) }), expect: /no story step exhibits decidedOutcomeKept on linkBroken in closing/ },
-    { name: 'a guarantee rewords its docstring and loses its checker row', only: ['theorems'], env: E({ ...lean('/-- One JSON object for every outcome. Given a run, when it reaches Ended,', '/-- Given a run, when it reaches Ended,', 'docstring reworded'), ...dropRow('exactlyOneOutcome') }), expect: /the pinned guarantee exactlyOneOutcome is not a guarantee of Statements\.lean: its docstring no longer names a decision first/ },
-    { name: 'a guarantee deleted from the Lean with its row', only: ['theorems'], env: E({ statements: env.statements.replace(/\/--(?:(?!-\/)[\s\S])*-\/\s*\ntheorem validTextIff\b[\s\S]*?(?=\n\/--)/, ''), ...dropRow('validTextIff') }), expect: /the pinned guarantee validTextIff is not a guarantee of Statements\.lean: there is no such theorem/ },
+    { name: 'a guarantee rewords its docstring and loses its checker row', only: ['theorems'], env: E({ ...theorem('exactlyOneOutcome', t => ({ ...t, doc: t.doc.replace(/^One JSON object for every outcome\. /, '') })), ...dropRow('exactlyOneOutcome') }), expect: /the pinned guarantee exactlyOneOutcome is not a guarantee of Statements\.lean: its docstring no longer names a decision first/ },
+    { name: 'a guarantee deleted from the Lean with its row', only: ['theorems'], env: E({ ...theorem('validTextIff', () => null), ...dropRow('validTextIff') }), expect: /the pinned guarantee validTextIff is not a guarantee of Statements\.lean: there is no such theorem/ },
     { name: 'a guarantee missing from the pinned list', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, guarantees: env.guarantees.guarantees.filter(n => n !== 'refusedPairs') } }), expect: /the guarantee refusedPairs is not pinned/ },
     { name: 'a pinned case citing text the Lean does not have', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, cases: env.guarantees.cases.map((k, i) => i ? k : { ...k, source: k.source + ' ∨ e = .closed' }) } }), expect: /cites “[^”]*\.closed”, which is not in Statements\.lean/ },
     { name: 'a property that cannot fail', only: ['properties'], env: E(core("set('closedPrintsOutcome', final(F.outcome));", "set('closedPrintsOutcome', true);", 'lying lamp')), expect: /closedPrintsOutcome holds on a record that violates it/ },
+    { name: 'the tracker wait check drops the tick count', only: ['properties'], env: E(core("set('trackerWaitBounded', ticks <= T && leaves,", "set('trackerWaitBounded', leaves,", 'tick count dropped')), expect: /trackerWaitBounded holds on a record that violates it \(more ticks than the limit while announcing\)/ },
+    { name: 'the tracker wait check drops how the run leaves', only: ['properties'], env: E(core("set('trackerWaitBounded', ticks <= T && leaves,", "set('trackerWaitBounded', ticks <= T,", 'leaving dropped')), expect: /trackerWaitBounded holds on a record that violates it \(leaves Announcing into a scan wait already running\)/ },
+    { name: 'the announcing check drops the clock below the limit', only: ['properties'], env: E(core("set('announcingEndsWithinLimit', n < T && (", "set('announcingEndsWithinLimit', (", 'clock bound dropped')), expect: /announcingEndsWithinLimit holds on a record that violates it \(a tracker answer accepted with the clock at the limit\)/ },
+    { name: 'the tracker unreachable check drops the no-wallet condition', only: ['properties'], env: E(core("      && !h.some(r => S(r.observation) === 'declared'));", "      );", 'no-wallet dropped')), expect: /trackerUnreachableOnlyIfNoneAnswered holds on a record that violates it \(after a wallet was accepted\)/ },
     { name: 'a property that is never exhibited', only: ['properties'], env: E(core("  if (st === 'announcing' && ev === 'noTrackerAnswered') set(", "  if (false) set(", 'never exhibited')), expect: /fabricated record for noTrackerEndsRun does not exhibit it/ },
     { name: 'step without validation', only: ['boundary'], env: E(core("  const bad = boundary(() => { validateParams(params); validateChecks(checks); validateState(state); validateEvent(event); });\n  if (bad) return bad;\n  const arm", "  const bad = null;\n  const arm", 'step validation')), expect: /boundary: step on corrupted/ },
     { name: 'replay without validation of its origin', only: ['boundary'], env: E(core("  const bad = boundary(() => { validateParams(params); validateChecks(checks); validateState(origin, 'origin'); });", "  const bad = null;", 'replay validation')), expect: /boundary: replay on corrupted/ },
     { name: 'attempt that hides a boundary refusal', only: ['boundary'], env: E(core("  if (!record.ok && BOUNDARY.has(record.reason)) return { session: sess, record };", "  if (!record.ok && BOUNDARY.has(record.reason)) return { session: sess, record: { ...record, reason: 'event-outside-state' } };", 'attempt')), expect: /boundary: attempt on corrupted/ },
     { name: 'checkCorpus without validation', only: ['boundary'], env: E(core("    if (bad) { reasons.push(`${where}: corrupted cell ${bad.reason}/${bad.field}`); return null; }", "    if (false) return null;", 'corpus validation')), expect: /checkCorpus does not refuse a corrupted cell/ },
+    { name: 'step that does not validate the tracker limit', only: ['boundary'], env: E(core("  need(isNat(p.trackerLimit), 'invalid-nat', 'params.trackerLimit');\n  need(p.trackerLimit > 0, 'invalid-params', 'params.trackerLimit');\n", '', 'tracker limit validation')), expect: /boundary: step on corrupted params\.trackerLimit/ },
     { name: 'a successor that rounds', only: ['boundary'], env: E(core("const succ = (n, field) => { need(n + 1 <= NAT_MAX, 'invalid-nat', field); return n + 1; };", "const succ = (n, field) => n + 1;", 'succ')), expect: /a tick at 2\^53 − 1 gives/ },
-    { name: 'a renamed arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing, .trackerAnswered => move', '| .announcing, .trackerAnswered2 => move', 'arm') }), expect: /arm 4 is “\.announcing, \.trackerAnswered2”/ },
+    { name: 'a renamed arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing _, .trackerAnswered => move', '| .announcing _, .trackerAnswered2 => move', 'arm') }), expect: /arm 4 is “\.announcing _, \.trackerAnswered2”/ },
+    { name: 'an edited tracker conjunct in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'if n + 1 ≥ p.trackerLimit.val then', 'if n + 2 ≥ p.trackerLimit.val then', 'tracker conjunct') }), expect: /the site “n \+ 2 ≥ p\.trackerLimit\.val” \(step arm tracker-tick\) is claimed 0 times/ },
+    { name: 'the tracker tick arm removed from the core', only: ['lean'], env: E(core("  { id: 'tracker-tick', lean: ['.announcing n, .tick'],", "  { id: 'tracker-tick-gone', lean: ['.announcing n, .tick'],", 'tracker arm renamed')), expect: /the site “n \+ 1 ≥ p\.trackerLimit\.val” \(step arm tracker-tick-gone\) is claimed 0 times/ },
     { name: 'an edited conjunct in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'if n + 1 ≥ p.scanLimit.val then', 'if n + 2 ≥ p.scanLimit.val then', 'conjunct') }), expect: /the site “n \+ 2 ≥ p\.scanLimit\.val” \(step arm scan-tick\) is claimed 0 times/ },
     { name: 'a new conjunct in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'if held.address = w.address then', 'if held.address = w.address && held.name = w.name then', 'new conjunct') }), expect: /the site “held\.name = w\.name” \(step arm held-connect\) is claimed 0 times/ },
     { name: 'a claimed site removed from the core', only: ['lean'], env: E(core("  { decl: 'walletError', arm: null, text: 'some 3', names: ['error-code-3'] },\n", '', 'site removed')), expect: /the site “some 3” \(walletError\) is claimed 0 times/ },
-    { name: 'a second refusing arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing, .noTrackerAnswered => finish .trackerUnreachable', '| .announcing, .noTrackerAnswered => .error (.eventOutsideState state event)', 'refusing arm') }), expect: /2 arms of step refuse, 1 refusal names claim them/ },
+    { name: 'a second refusing arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing _, .noTrackerAnswered failure => finish (.trackerUnreachable (.failed failure))', '| .announcing _, .noTrackerAnswered failure => .error (.eventOutsideState state event)', 'refusing arm') }), expect: /2 arms of step refuse, 1 refusal names claim them/ },
     { name: 'a new helper with a decision', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'def walletError (code : Option Int) (text : String) : Outcome :=\n  match code with', 'def codeOf (code : Option Int) : Option Int := if code = some 0 then none else code\n\ndef walletError (code : Option Int) (text : String) : Outcome :=\n  match codeOf code with', 'helper') }), expect: /step calls codeOf/ },
     { name: 'an atom deleted', only: ['clauses'], env: E(clauses(as => as.filter(a => a.id !== 'decline.decline'))), expect: /story 3 declares \d+ atoms, the table has/ },
     { name: 'an atom listed twice', only: ['clauses'], env: E(clauses(as => [...as, { ...as[atom('decline.decline')] }])), expect: /the atom decline\.decline is listed twice/ },
     { name: 'a clause dropped from coverage', only: ['clauses'], env: E(clauses(as => as.map(a => a.clause === 'it sees an acknowledgement' ? { ...a, clause: 'it sees' } : a))), expect: /story 9: “[^”]*an acknowledgement[^”]*” is not covered by any clause/ },
-    { name: 'a row re-anchored to an unrelated declaration', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'failures.link-broken' ? { ...a, decl: 'walletError' } : a))), expect: /failures\.link-broken: “finish \.linkBroken” is not in walletError/ },
+    { name: 'a row re-anchored to an unrelated declaration', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'failures.link-broken' ? { ...a, decl: 'walletError' } : a))), expect: /failures\.link-broken: “finish \(\.linkBroken failure\)” is not in walletError/ },
     { name: 'the same text tied to a step on another arm', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'hand-over.scan-connects' ? { ...a, match: { branch: 'trunk', step: 3 } } : a))), expect: /hand-over\.scan-connects: “move \(\.connected w calls\)” is not in the arm the step went through \(proceed\)/ },
     { name: 'wrong but existing text in the right declaration', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'timeouts.scan-limit' ? { ...a, text: 'n + 1 ≥ p.answerLimit.val' } : a))), expect: /timeouts\.scan-limit: “n \+ 1 ≥ p\.answerLimit\.val” is not in the arm the step went through/ },
     { name: 'a verdict tied to a sibling theorem', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'second-phone.acknowledgement-theorem' ? { ...a, decl: 'firstWalletServed' } : a))), expect: /second-phone\.acknowledgement-theorem: the step does not show firstWalletServed/ },
     { name: 'a guard the step did not take', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'decline.decline-code' ? { ...a, text: 'some 3' } : a))), expect: /decline\.decline-code: the step did not take the site “some 3”/ },
+    { name: 'what failed tied to the other tracker failure', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'failures.says-tracker-limit' ? { ...a, text: '| failed (description : String)' } : a))), expect: /failures\.says-tracker-limit: the step's outcome is trackerUnreachable, not “\| failed/ },
+    { name: 'the signing story loses its no-key run', only: ['clauses'], env: E({ scenarios: sc0.map(s => s.story === 2 ? { ...s, forks: s.forks.filter(f => f.id !== 'no-key') } : s) }), expect: /sign\.none-passed: no step no-key 4 in story 2/ },
     { name: 'an omission without its source', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'hand-over.exit-zero' ? { ...a, note: '' } : a))), expect: /hand-over\.exit-zero: an omission needs a note and a source/ },
   ];
 }
@@ -777,6 +850,7 @@ async function selftest(env) {
     for (const [name, page, expect] of [
       ['an element of the contract removed', env.page.replace('id="history-drawer"', 'id="history-gone"'), /no #history-drawer/],
       ['a page script that throws', env.page.replace('function renderTree() {', 'function renderTree() { throw new Error("dead tree");'), /dead tree/],
+      ['the tracker limit no longer shown in the outcome', env.page.replace('the tracker limit of ${f.failure.limitReached.limit}', 'the limit'), /the tracker-limit branch does not show/],
       ['the page self-test emptied of stories', env.page.replace('/* @@SCENARIOS@@ */\nconst SCENARIOS = ', '/* @@SCENARIOS@@ */\nconst SCENARIOS = [] || '), /picker offers|zero stories|titled|errors on load/],
     ]) {
       run++;
