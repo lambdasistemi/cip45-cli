@@ -28,6 +28,38 @@
     "text" : "Meaning: both waits are bounded and both bounds are command-line parameters. The recommended defaults stand: five minutes for the scan, one hour for the answer, so that the terminal does not give up before Veridian does. Ctrl-C ends the run cleanly at any point. The formal model treats both limits as parameters, not constants.",
     "pause" : 400
   } ],
+  "a-repeat-connection-from-the-held-address-is-the-same-wallet" : [ {
+    "text" : "A repeat connection from the held address is the same wallet.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question put to the owner was \"F4, a repeat connection from the same address. ... The model, on my instruction, acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that. The auditor points out that a wallet presenting the held address with a different declared name would be acknowledged, and that this edge sits outside your rulings. Is a connection from the address already held the same wallet, to be acknowledged, or another wallet, to be refused?\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner answered “F4 ok” (typed “G4 ok”).",
+    "pause" : 400
+  }, {
+    "text" : "The program identifies the connected wallet by its address. If that address connects again, even with a different name or offered calls, the program acknowledges the peer and keeps the held wallet, calls or elapsed time exactly as they were. The acknowledgement sends no request and decides no outcome. A different address receives a refusal.",
+    "pause" : 400
+  } ],
+  "a-connection-during-closing-gets-a-visible-response" : [ {
+    "text" : "A connection during closing gets a visible response.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question put to the owner was \"a wallet connecting while the link is closing — refuse it visibly (so a phone that lost the race sees it), or ignore it?\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner answered “Visible”.",
+    "pause" : 400
+  }, {
+    "text" : "While closing, the program visibly refuses a peer with a different address and acknowledges a repeat from the held address. Both responses preserve the held wallet and the decided outcome. Closing then continues.",
+    "pause" : 400
+  } ],
   "exit-status-groups-for-the-failures-of-a-signature-request" : [ {
     "text" : "Exit status groups for the failures of a signature request.",
     "pause" : 500
@@ -74,6 +106,22 @@
     "pause" : 400
   }, {
     "text" : "Meaning: the run ends with \"unexpected answer\", in the group \"wrong wallet\", carrying what was received, when the wallet answers with an error whose code is not 1, 2 or 3 or has no code, or answers an identifier request with an identifier that is not a well-formed KERI identifier in text form or an OOBI address that is not an http or https URL. Nothing from such an answer is printed as an identifier or a signature.",
+    "pause" : 400
+  } ],
+  "an-answer-of-the-wrong-kind-ends-the-wait" : [ {
+    "text" : "An answer of the wrong kind ends the wait.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question put to the owner was \"a wrong-kind answer (a signature to an identifier request, or the reverse) — end now with 'unexpected answer', or keep waiting until the answer limit (one hour by default)?\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner answered “End now”.",
+    "pause" : 400
+  }, {
+    "text" : "A signature in reply to an identifier request, or an identifier and OOBI in reply to a signature request, immediately decides “unexpected answer” in the “wrong wallet” group. The program keeps the received data in that outcome and closes the link. Neither kind of reply is printed as a successful result.",
     "pause" : 400
   } ],
   "one-scan-carries-one-request" : [ {
@@ -198,7 +246,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "df04c7b92fce4162d020f44a624915cd4b0d6b8a9df3752ce9d23f0eb5d03b19"
+    "sha256" : "a4ae54e6de2833162bc9610db8a25090a3a5c50a440feb2b92088c813d948bd1"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",
@@ -263,71 +311,5 @@
   }, {
     "text" : "Meaning: by default the program announces on both trackers of Veridian's list, and a run ends with \"tracker unreachable\" only when none of them answers. A command-line parameter, and an argument of the library, replace the list, for a future Veridian release or a tracker run for testing. The default list changes only with a release of cip45-cli that follows a Veridian release.",
     "pause" : 400
-  } ],
-  "a-repeat-connection-from-the-held-address-is-the-same-wallet" : [
-  {
-    "text": "A repeat connection from the held address is the same wallet",
-    "pause": 400
-  },
-  {
-    "text": "Decided on 2026-12-11.",
-    "pause": 400
-  },
-  {
-    "text": "The question put to the owner was \"F4, a repeat connection from the same address. ... The model, on my instruction, acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that. The auditor points out that a wallet presenting the held address with a different declared name would be acknowledged, and that this edge sits outside your rulings. Is a connection from the address already held the same wallet, to be acknowledged, or another wallet, to be refused?\"",
-    "pause": 400
-  },
-  {
-    "text": "The owner answered “F4 ok” (typed “G4 ok”).",
-    "pause": 400
-  },
-  {
-    "text": "The program identifies the connected wallet by its address. If that address connects again, even with a different name or offered calls, the program acknowledges the peer and keeps the held wallet, calls or elapsed time exactly as they were. The acknowledgement sends no request and decides no outcome. A different address receives a refusal.",
-    "pause": 400
-  }
-],
-  "an-answer-of-the-wrong-kind-ends-the-wait" : [
-  {
-    "text": "An answer of the wrong kind ends the wait",
-    "pause": 400
-  },
-  {
-    "text": "Decided on 2026-12-11.",
-    "pause": 400
-  },
-  {
-    "text": "The question put to the owner was \"a wrong-kind answer (a signature to an identifier request, or the reverse) — end now with 'unexpected answer', or keep waiting until the answer limit (one hour by default)?\"",
-    "pause": 400
-  },
-  {
-    "text": "The owner answered “End now”.",
-    "pause": 400
-  },
-  {
-    "text": "A signature in reply to an identifier request, or an identifier and OOBI in reply to a signature request, immediately decides “unexpected answer” in the “wrong wallet” group. The program keeps the received data in that outcome and closes the link. Neither kind of reply is printed as a successful result.",
-    "pause": 400
-  }
-],
-  "a-connection-during-closing-gets-a-visible-response" : [
-  {
-    "text": "A connection during closing gets a visible response",
-    "pause": 400
-  },
-  {
-    "text": "Decided on 2026-12-11.",
-    "pause": 400
-  },
-  {
-    "text": "The question put to the owner was \"a wallet connecting while the link is closing — refuse it visibly (so a phone that lost the race sees it), or ignore it?\"",
-    "pause": 400
-  },
-  {
-    "text": "The owner answered “Visible”.",
-    "pause": 400
-  },
-  {
-    "text": "While closing, the program visibly refuses a peer with a different address and acknowledges a repeat from the held address. Both responses preserve the held wallet and the decided outcome. Closing then continues.",
-    "pause": 400
-  }
-]
+  } ]
 }

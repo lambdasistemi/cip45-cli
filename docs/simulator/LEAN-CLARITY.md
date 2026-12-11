@@ -1,5 +1,7 @@
 # What the Lean left open
 
+**Status: accepted design.** This page is about the accepted model, `lean/Link` at commit `f8a646b`: its two files there are those of commit 19e9b3e in the table below, unchanged since. Nothing ships yet: no program or library is released.
+
 The simulator was built from four inputs: the model `lean/Link/Machine.lean`, its theorems `lean/Link/Statements.lean`, the user stories, and a table of one-line edits of the model with the theorem each edit must falsify (the kind of table now published as `lean/LINK-MUTANTS.md`), from which the page's own seeded faults were written. This page records what those inputs did not decide, what the simulator chose instead and from which source, every place where a story and the model disagree, and every story clause that turned out to say more than the model does.
 
 ## Who this page is for

@@ -1,5 +1,7 @@
 # Decisions
 
+**Status: accepted design.** This page records the owner's decisions as they were made; the accepted model, [`lean/Link`](https://github.com/lambdasistemi/cip45-cli/tree/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link) at commit `f8a646b`, states them, and [the theorems of the link](../theorems.md) name the decision each guarantee comes from. Nothing ships yet: no program or library is released.
+
 ## Who this page is for
 
 You want to know why cip45-cli behaves the way it does. Every behaviour of the program traces to a decision the project owner made, recorded here with the owner's exact words, the date, the question that was put, and what the decision means for the program. A recommendation that was put to the owner but not adopted is not a decision, and it is marked as such where it matters.

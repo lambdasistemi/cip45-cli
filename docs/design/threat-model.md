@@ -1,5 +1,7 @@
 # Threat model
 
+**Status: accepted design.** This page describes what the owner's decisions defend and what they accept. Two of its claims rest on points the accepted model does not state yet: that every run has a new address ([issue 24](https://github.com/lambdasistemi/cip45-cli/issues/24)), and that a tracker which delays the run ends it with "tracker unreachable", which needs a limit on the wait for the trackers ([issue 23](https://github.com/lambdasistemi/cip45-cli/issues/23)). Nothing ships yet: no program or library is released.
+
 ## Who this page is for
 
 You want to know what cip45-cli protects, against whom, and what it deliberately leaves to others. The page first lists every party that can see or touch a run, from the protocol as it ships (see [the link, as the program sees it](protocol.md)); then it states what the design defends and what it accepts, each tied to a decision.

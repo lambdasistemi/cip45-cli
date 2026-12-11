@@ -1,5 +1,7 @@
 # One run, from start to result
 
+**Status: accepted design.** This page tells in prose the states and outcomes of one run that the accepted model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean) at commit `f8a646b`, states; where the two differ, the model governs. Known differences: the model keeps neither Veridian's error code nor what failed for "tracker unreachable" and "link broken" ([issue 12](https://github.com/lambdasistemi/cip45-cli/issues/12)), and the fields of each JSON object are not decided ([issue 22](https://github.com/lambdasistemi/cip45-cli/issues/22)). Nothing ships yet: no program or library is released.
+
 ## Who this page is for
 
 You are writing a program that calls cip45-cli, or you are building the formal model or the implementation, and you need every way one run can end. A run starts when the calling program starts cip45-cli and ends when cip45-cli prints one JSON object and exits. Everything on this page follows from the [decisions](decisions.md); where a decision is still open, the page says so.

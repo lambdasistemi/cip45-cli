@@ -1,5 +1,7 @@
 # cip45-cli
 
+**Status: accepted design.** This site describes the accepted design of cip45-cli and the plan for building it. Nothing ships yet: no program or library is released.
+
 ## Who this is for and the stories it serves
 
 You hold a KERI identity in the Veridian wallet on your phone, and you work with Cardano tools from a terminal. Today, to hand your identity to a terminal program you copy its OOBI address by hand, and nothing in a terminal can ask Veridian for a signature.
@@ -16,9 +18,18 @@ cip45-cli is a library, and a command-line program on top of it, that opens a CI
 
 The calling program runs cip45-cli and reads its result. You only scan and approve. The phone and the terminal find each other through a public tracker, then talk over a direct encrypted channel.
 
-## Status
+## Where the design stands
 
-This repository is in its design phase. Nothing ships yet. The design is settled one decision at a time, recorded with the owner's words, and then stated as a formal model before any implementation starts.
+- **The model is accepted and proved.** One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see [the theorems of the link](theorems.md).
+- **The simulator is published.** [Play the link](simulator/index.md) plays every user story step by step with the model's own steps, and checks the model's guarantees on each step.
+- **The implementation is in progress.** It must conform to the model; nothing is released yet.
+
+Two questions about the model are open:
+
+- [Does the wait for the trackers have a limit?](https://github.com/lambdasistemi/cip45-cli/issues/23)
+- [Is a new address for every run part of the model?](https://github.com/lambdasistemi/cip45-cli/issues/24)
+
+Not decided yet: [the exit status number of each group](https://github.com/lambdasistemi/cip45-cli/issues/16) and [the fields of each JSON object](https://github.com/lambdasistemi/cip45-cli/issues/22).
 
 Where to read next:
 
@@ -26,5 +37,3 @@ Where to read next:
 - [Decisions](design/decisions.md): every decision, with the question, the owner's words and what it means.
 - [One run, from start to result](design/lifecycle.md): the states of a run and every outcome it can end with.
 - [How the parts fit](design/architecture.md), [the link, as the program sees it](design/protocol.md) and [who can do what](design/threat-model.md).
-
-Still open: the implementation language, the exit status numbers and the JSON field names.

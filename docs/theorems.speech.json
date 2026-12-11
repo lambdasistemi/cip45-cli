@@ -1,207 +1,45 @@
 {
-  "reading-the-statements": [
-    {
-      "text": "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. Every statement is proved in Lean, and the build contains no placeholder proofs.",
-      "pause": 400
-    },
-    {
-      "text": "Exactly one outcome. One JSON object for every outcome. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Every run ends. Both waits are bounded by command-line parameters. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Scan limit honoured. Both waits are bounded by command-line parameters. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Answer limit honoured. Both waits are bounded by command-line parameters. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "One request per run. One scan carries one request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "First wallet served. The first wallet that connects is served. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Missing call. One JSON object for every outcome. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Success only with result. One JSON object for every outcome. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Signature checked. What is checked before a signature is printed. Exit status groups for the failures of a signature request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Malformed signature. What is checked before a signature is printed. Exit status groups for the failures of a signature request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Signature does not verify. What is checked before a signature is printed. Exit status groups for the failures of a signature request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Outcomes match request. One scan carries one request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Wallet errors told apart. One JSON object for every outcome. Exit status groups for the failures of a signature request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Bad text never reaches network. The text to sign comes on standard input. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Unreadable identifier. An answer the program cannot read. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Unreadable error. An answer the program cannot read. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Interrupt ends run. Both waits are bounded by command-line parameters. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Decided outcome kept. Once the result is in, it is kept. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Open link closed before result. One scan carries one request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Approval screen declaration. The name shown on the approval screen. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Tracker unreachable only if none answered. The trackers the program announces on. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.",
-      "pause": 400
-    }
-  ],
-  "steps-and-outcomes": [
-    {
-      "text": "Valid arguments start the announcement. A signature request also needs nonempty UTF-8 text. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Invalid arguments end either request with bad usage. The outcome records separately whether the signature text was invalid. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A tracker answer starts the scan wait at zero. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "If no tracker answers, the run ends and prints tracker unreachable. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A tick below the scan limit advances the scan clock by one. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Proceeding with the offered call sends the requested operation to the connected wallet and starts its answer clock at zero. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A tick below the answer limit keeps the same wallet and advances its clock by one. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "An identifier request closes with the returned identifier and OOBI when both checks pass. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A signature request closes with the well-formed signature if the supplied key verifies it over the request bytes, or if no key was supplied. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A broken link while connected or waiting for the answer ends the run and prints link broken. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Finishing shutdown prints the outcome already held in Closing. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Every out-of-state input returns a refusal carrying the state and event, with no new state. Wrong-kind replies during the answer wait and connections during closing are handled inputs. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Every outcome has the exit status group listed in the lifecycle table, for every value of its data. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Every outcome has the exact JSON name listed in the lifecycle table, for every value of its data. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Two outcomes have the same JSON name exactly when they are the same kind of outcome. Their data can differ. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A repeat connection from the held address gets an acknowledgement and preserves the entire state, even with different wallet details. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "A reply of the other kind immediately closes the link with unexpected answer, carrying the signature or the identifier and OOBI exactly as received. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Signature text is valid exactly when its bytes are nonempty and decode as UTF-8. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Each request requires its matching wallet call. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Once the run holds a wallet, every continuation keeps that wallet until the run ends. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "In every reachable scan or answer wait, elapsed time is strictly below that wait’s limit. Proved.",
-      "pause": 300
-    },
-    {
-      "text": "Lean already requires the group function to return one group for each outcome. The group table specifies which group it returns. The distinctness and completeness statement also requires every group to occur and reserves success for the two results.",
-      "pause": 400
-    }
-  ],
-  "decisions-outside-a-single-run": [
-    {
-      "text": "The transport of the first milestone. Tracker traffic, WebRTC and meerkat packets belong to the transport implementation. The model receives connection and answer events.",
-      "pause": 400
-    },
-    {
-      "text": "A library and a program on top of it. The library interface and its command-line wrapper belong to the implementation. Both use the same single-run behaviour.",
-      "pause": 400
-    },
-    {
-      "text": "A new address for every run. Each run starts in Starting with its own parameters. Generating a fresh seed, deriving an address and discarding the seed span the boundary of that run. The model takes the seed as input.",
-      "pause": 400
-    }
-  ],
-  "_source": {
-    "sha256": "24993faf4b3d47027f2da1e2051b1437e9a4f9d435ed74770cf799711800d46d"
+  "reading-the-statements" : [ {
+    "text" : "Reading the statements.",
+    "pause" : 500
+  }, {
+    "text" : "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. Every statement is proved in Lean, and the build contains no placeholder proofs.",
+    "pause" : 400
+  }, {
+    "text" : "A table with 22 rows is shown here.",
+    "pause" : 400
+  }, {
+    "text" : "When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.",
+    "pause" : 400
+  } ],
+  "steps-and-outcomes" : [ {
+    "text" : "Steps and outcomes.",
+    "pause" : 500
+  }, {
+    "text" : "The transition table gives the inputs for each state. The lifecycle table gives the public names and groups.",
+    "pause" : 400
+  }, {
+    "text" : "A table with 21 rows is shown here.",
+    "pause" : 400
+  }, {
+    "text" : "Lean already requires the group function to return one group for each outcome. The group table specifies which group it returns. The distinctness and completeness statement also requires every group to occur and reserves success for the two results.",
+    "pause" : 400
+  } ],
+  "decisions-outside-a-single-run" : [ {
+    "text" : "Decisions outside a single run.",
+    "pause" : 500
+  }, {
+    "text" : "The transport of the first milestone. Tracker traffic, WebRTC and meerkat packets belong to the transport implementation. The model receives connection and answer events..",
+    "pause" : 300
+  }, {
+    "text" : "A library and a program on top of it. The library interface and its command-line wrapper belong to the implementation. Both use the same single-run behaviour..",
+    "pause" : 300
+  }, {
+    "text" : "A new address for every run. Each run starts in Starting with its own parameters. Generating a fresh seed, deriving an address and discarding the seed span the boundary of that run. The model takes the seed as input. Whether a new address for every run is a property the model should state is an open question..",
+    "pause" : 300
+  } ],
+  "_source" : {
+    "file" : "theorems.md",
+    "sha256" : "2579937db05cb8fb0d632b9c961e903f4c1099f67e1227201bf41effc4c2c97d"
   }
 }

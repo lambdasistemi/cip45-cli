@@ -1,5 +1,7 @@
 # User stories
 
+**Status: plan.** This page describes what the program and the library will do for the people who use them; nothing ships yet: no program or library is released. Every story is played against the accepted model on [play the link](../simulator/index.md), and where a story says more than the model, or something else, the difference is recorded in [what the Lean left open](../simulator/LEAN-CLARITY.md#where-a-story-and-the-lean-disagree).
+
 ## Who this page is for
 
 You want to know what cip45-cli does for the people who use it, and how to tell that it works. Each story names who acts, what they do, and what they see when it works and when it does not. The acceptance lines are written in what a person at the terminal and the calling program observe; they become the acceptance checks of the implementation.
