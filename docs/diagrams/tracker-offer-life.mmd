@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction TB
+  [*] --> Gathering: pool below the bound at an announce
+  Gathering --> Announced: complete SDP sent in the announce
+  Announced --> Answered: an answer names this offer id
+  Announced --> Withdrawn: offer limit since creation, no answer
+  Answered --> Open: data channel opens within another offer limit
+  Answered --> Withdrawn: channel did not open in time
+  Open --> HandedOver: first channel of the run
+  Open --> Withdrawn: another channel won already
+  HandedOver --> [*]: the run owns the peer and the channel
+  Withdrawn --> [*]: peer connection closed, then the offer leaves the pool
+  HandedOver: Handed over

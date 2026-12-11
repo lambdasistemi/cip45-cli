@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction TB
+  [*] --> Connecting
+  Connecting --> Announced: WebSocket open, announce sent
+  Connecting --> Failed: name does not resolve, refused
+  Announced --> Following: response within the announce limit
+  Announced --> Failed: no response within the announce limit,<br/>counted from the start of the connection
+  Following --> Following: reannounce at the tracker's interval,<br/>with fresh offers
+  Following --> Failed: connection dropped, or a reannounce not answered
+  Failed --> Waiting: other trackers carry on
+  Waiting --> Connecting: after the backoff delay,<br/>doubled each time up to its maximum
+  Failed --> [*]: every tracker failed and none ever answered,<br/>"no tracker answered" reported once
+  Waiting: Waiting to reconnect

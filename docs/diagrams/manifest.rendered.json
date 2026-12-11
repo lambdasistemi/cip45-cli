@@ -40,5 +40,29 @@
     "image": "1a71700f3908ce3209c55829aced70104ef5e12107121d978aca239fb6041e5c",
     "width": 1568,
     "height": 1548
+  },
+  "tracker-trackers": {
+    "inputs": "37cbbf94f6860e659276813deb6419ca7dd3395f6edf83d31153fe0ebf03ba40",
+    "image": "ae001ed107b9696c53ebb74e0812c8bdb154c8024a33a16706d7fe8ac06af6e0",
+    "width": 1568,
+    "height": 484
+  },
+  "tracker-offers": {
+    "inputs": "224bca96daff9177f67b18b80ebab2c5282eececb3b702fb6c0f77ae80b7be68",
+    "image": "f7e6ae47ee9a59c28d4b0fcd109e111bfb772500b2ba8349687468df24f845db",
+    "width": 1568,
+    "height": 1180
+  },
+  "tracker-offer-life": {
+    "inputs": "a6413650e5ace08d264a161a7a3b97cf6bec7519bca22fab866ee540ce5bb995",
+    "image": "8d218db89f9993df7c3701f220b03e3e30f2f1b966b7a62a38865d726b265c88",
+    "width": 1380,
+    "height": 1728
+  },
+  "tracker-connection": {
+    "inputs": "7334ff4b3e99c304bef66285047b59495330734aa4c0e20873650a7f1d895638",
+    "image": "9ee81e0d2468b06589767159e39e2519297393f6512a7f2af1f99bd3ee9dc148",
+    "width": 1568,
+    "height": 1290
   }
 }

@@ -20,7 +20,7 @@ The library, from the top:
 - **Meerkat** owns the seed and the address shown in the QR code, signs and encrypts every packet, and sends the leave packet.
 - **BitTorrent wire** carries the handshake and the extension protocol meerkat rides on.
 - **WebRTC data channel** is the direct channel between the two peers.
-- **Tracker client** joins the swarm and exchanges WebRTC offers and answers through the public tracker.
+- **Tracker client** joins the swarm and exchanges WebRTC offers and answers through the public trackers (see [how the program finds the wallet](tracker.md)).
 
 The four lower parts reproduce what cardano-peer-connect 1.2.18 does, the version Veridian ships (see [the transport of the first milestone](decisions.md#the-transport-of-the-first-milestone)); they are described in [the link, as the program sees it](protocol.md).
 
