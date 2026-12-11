@@ -29,7 +29,7 @@
     "text" : "The next revision of the model.",
     "pause" : 500
   }, {
-    "text" : "The model in lean/Link on main is the candidate for the next revision; it is not accepted yet, and the accepted revision above still governs. It follows two decisions of 2026-12-11 and issue 12:",
+    "text" : "Revision 2 of the model, lean/Link at commit 194aeb4, is the revision pull request 40 names for acceptance; until that pull request merges, revision 1 above governs. Revision 2 follows two decisions of 2026-12-11 and issue 12:",
     "pause" : 400
   }, {
     "text" : "The run has a third limit, the tracker limit, beside the scan and answer limits. While announcing, each tick of the clock counts towards it; when it passes before any tracker answers, the run ends with \"tracker unreachable\" carrying the limit (the wait for the trackers is bounded)..",
@@ -65,6 +65,6 @@
   } ],
   "_source" : {
     "file" : "theorems.md",
-    "sha256" : "d4cbd729f3cbb99ad8075648f88defcad905997f72bda7fb02c95896fe03562d"
+    "sha256" : "6e62432a9414f057b666841af5f7edf2a4724b967a8e42953d4d1cd7f8e24fa6"
   }
 }

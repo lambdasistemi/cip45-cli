@@ -24,10 +24,10 @@
     "height": 1018
   },
   "lifecycle": {
-    "inputs": "4c228cdab2824dc6f3490e6883139802235619ac513859cce3c5af82e4a569cd",
-    "image": "22766e041ea43f297f5a83a7df517620754892fd292e9f97cb57ca492af33e69",
+    "inputs": "4bcf86eb9beda352c961155348e396856d6473af81e721cb900a2816ce9b651a",
+    "image": "4a76b7c66fbc77c2da0f13751376914ff636800c549c43aa8427359a8dd2ff76",
     "width": 1568,
-    "height": 1694
+    "height": 1768
   },
   "trust-boundaries": {
     "inputs": "38cf3387a583a35cda0e2c1e26528d552a27233630a2369245143cab3e76451e",

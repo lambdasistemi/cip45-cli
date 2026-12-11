@@ -1,10 +1,10 @@
 # How the parts fit
 
-**Status: plan.** This page describes the parts the implementation will have. Of them, only "one run" is governed by the accepted model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean) at commit `f8a646b`; the others carry the events it reacts to. Nothing ships yet: no program or library is released.
+**Status: plan.** This page describes the parts the implementation will have. Of them, only "one run" is governed by the model, revision 2 of the model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/194aeb40875230684813019e9539df6fa14c04b7/lean/Link/Machine.lean) at commit `194aeb4`; the others carry the events it reacts to. Revision 1 (`f8a646b`) is the accepted model; [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names revision 2 for acceptance, and its merge makes revision 2 the accepted model. Known difference: the implementation language is not decided ([issue 36](https://github.com/lambdasistemi/cip45-cli/issues/36)). Nothing ships yet: no program or library is released.
 
 ## Who this page is for
 
-You are going to build cip45-cli, write the formal model, or link the library from your own program, and you need to know which part does what. The page fixes only what the [decisions](decisions.md) fix; the implementation language is still open.
+You are going to build cip45-cli, write the formal model, or link the library from your own program, and you need to know which part does what. The page fixes only what the [decisions](decisions.md) fix; the implementation language is still open ([issue 36](https://github.com/lambdasistemi/cip45-cli/issues/36)).
 
 ## The parts
 
@@ -16,7 +16,7 @@ cip45-cli is a library and a program on top of it (see [a library and a program 
 
 The library, from the top:
 
-- **One run** holds the states of a run, both waiting limits (parameters, see [both waits are bounded](decisions.md#both-waits-are-bounded-by-command-line-parameters)), and decides the one outcome. It carries exactly one request (see [one scan carries one request](decisions.md#one-scan-carries-one-request)) and accepts the first wallet that connects (see [the first wallet that connects is served](decisions.md#the-first-wallet-that-connects-is-served)). This is the part the formal model describes.
+- **One run** holds the states of a run and its three waiting limits (the scan and answer limits are parameters, see [both waits are bounded](decisions.md#both-waits-are-bounded-by-command-line-parameters); the tracker limit belongs to the library, see [the wait for the trackers is bounded](decisions.md#the-wait-for-the-trackers-is-bounded)), and decides the one outcome. It carries exactly one request (see [one scan carries one request](decisions.md#one-scan-carries-one-request)) and accepts the first wallet that connects (see [the first wallet that connects is served](decisions.md#the-first-wallet-that-connects-is-served)). This is the part the formal model describes.
 - **Signature check** checks that a returned signature is a well-formed Ed25519 signature in KERI text form and, when a key is given, that it verifies over the exact UTF-8 bytes of the text. It fetches nothing.
 - **Wallet calls** are the request and answer messages of the 1.2.18 library: connecting, offering the interface, the identifier request and the signature request, their answers and errors, the shutdown message.
 - **Meerkat** owns the seed and the address shown in the QR code, signs and encrypts every packet, and sends the leave packet.

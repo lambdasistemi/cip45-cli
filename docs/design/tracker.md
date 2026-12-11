@@ -1,6 +1,6 @@
 # How the program finds the wallet
 
-**Status: implemented, not released.** This page describes the tracker client in the library. It lies below the accepted model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean) at commit `f8a646b`, which sees the trackers only as a list of addresses and two events: a tracker answered, or no tracker answered. No program or library is released.
+**Status: implemented, not released.** This page describes the tracker client in the library. It lies below revision 2 of the model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/194aeb40875230684813019e9539df6fa14c04b7/lean/Link/Machine.lean) at commit `194aeb4`, which sees the trackers only as a list of addresses, two events (a tracker answered, or no tracker answered) and a limit on the wait for them. Revision 1 (`f8a646b`) is the accepted model; [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names revision 2 for acceptance, and its merge makes revision 2 the accepted model. Known difference: whether the announce limit of fifteen seconds is the model's tracker limit, and so which of the two "tracker unreachable" endings it gives, is not decided. No program or library is released.
 
 ## Who this page is for
 
@@ -77,7 +77,7 @@ Once any tracker has answered, losing every connection is no longer a result. Th
 | reconnect delay | 0.25 to 5 seconds | the pause before reconnecting a failed tracker |
 | announce interval | chosen by the tracker | the time between announces on one connection |
 
-The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. None of them is visible in the formal model.
+The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. Revision 2 of the formal model has a limit on the wait for the trackers, whose value belongs to the library; whether the announce limit is that limit is not decided. None of the other values is visible in the formal model.
 
 ## How it is tested
 

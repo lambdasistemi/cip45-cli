@@ -1,6 +1,6 @@
 # Theorems of the link
 
-**Status: accepted design.** This page lists the guarantees of the accepted model, `lean/Link/Statements.lean` at commit `f8a646b`, every one proved; each link below opens the statement at that commit. Nothing ships yet: no program or library is released, so no guarantee is yet checked against an implementation. To see the guarantees at work, [play the link](simulator/index.md).
+**Status: accepted design, with revision 2 named for acceptance.** This page lists the guarantees of the accepted model, revision 1, `lean/Link/Statements.lean` at commit `f8a646b`, every one proved; each link in the first two tables opens the statement at that commit. [The next revision of the model](#the-next-revision-of-the-model) lists what revision 2, at commit `194aeb4`, changes; [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names it for acceptance, and its merge makes it the accepted model. Nothing ships yet: no program or library is released, so no guarantee is yet checked against an implementation. To see the guarantees at work, [play the link](simulator/index.md).
 
 ## Reading the statements
 
@@ -65,7 +65,7 @@ Lean already requires the group function to return one group for each outcome. T
 
 ## The next revision of the model
 
-The model in [`lean/Link`](https://github.com/lambdasistemi/cip45-cli/tree/main/lean/Link) on `main` is the candidate for the next revision; it is not accepted yet, and the accepted revision above still governs. It follows two decisions of 2026-12-11 and issue 12:
+Revision 2 of the model, [`lean/Link`](https://github.com/lambdasistemi/cip45-cli/tree/194aeb40875230684813019e9539df6fa14c04b7/lean/Link) at commit `194aeb4`, is the revision pull request 40 names for acceptance; until that pull request merges, revision 1 above governs. Revision 2 follows two decisions of 2026-12-11 and issue 12:
 
 - The run has a third limit, the tracker limit, beside the scan and answer limits. While announcing, each tick of the clock counts towards it; when it passes before any tracker answers, the run ends with "tracker unreachable" carrying the limit ([the wait for the trackers is bounded](design/decisions.md#the-wait-for-the-trackers-is-bounded)).
 - "Declined", "wallet could not sign" and "wallet timed out" carry the error code and the text the wallet sent. "Tracker unreachable" carries what failed: either the description the tracker client reports when no tracker answers, or the tracker limit. "Link broken" carries the description the transport reports. The model takes each description as a value the event supplies and leaves its content to the implementation ([one JSON object for every outcome](design/decisions.md#one-json-object-for-every-outcome)).
