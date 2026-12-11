@@ -66,7 +66,7 @@
     "text" : "Closing, the link breaks. When the link breaks while the program sends its shutdown message and leaves, the run ends with the outcome already decided (once the result is in, it is kept)..",
     "pause" : 300
   }, {
-    "text" : "So every wait the network can stretch is bounded by one of the three limits, and a delay never turns into a result the wallet did not send. What the descriptions of what failed say is left to the tracker client and the transport. The tracker client also counts a tracker that connects and never answers as failed after fifteen seconds; which of the two \"tracker unreachable\" endings above that wait gives, and so what the outcome carries when it passes, is not decided yet (issue 52).",
+    "text" : "So every wait the network can stretch is bounded by one of the three limits, except closing: no limit counts the time spent sending the shutdown message and leaving, and whether closing needs one is not decided yet (issue 58). A delay never turns into a result the wallet did not send. What the descriptions of what failed say is left to the tracker client and the transport. The tracker client also counts a tracker that connects and never answers as failed after fifteen seconds; which of the two \"tracker unreachable\" endings above that wait gives, and so what the outcome carries when it passes, is not decided yet (issue 52).",
     "pause" : 400
   } ],
   "what-the-design-accepts" : [ {
@@ -93,6 +93,6 @@
   } ],
   "_source" : {
     "file" : "threat-model.md",
-    "sha256" : "a0dbf135258ce00360e0a0454b572533c6903bd58c1794bed601056f0edbddb6"
+    "sha256" : "402caee1f1aa4398e8dea6fd9ee172cfe50daa5e187745d6152bc45da724e341"
   }
 }

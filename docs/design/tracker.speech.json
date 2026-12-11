@@ -16,7 +16,7 @@
     "text" : "When it does not work, the run ends with one of two outcomes, and they mean different things:",
     "pause" : 400
   }, {
-    "text" : "\"tracker unreachable\": no tracker could be reached, so the QR code could never have led anywhere. Check the network, or the tracker list..",
+    "text" : "\"tracker unreachable\": no tracker could be reached, so the QR code could never have led anywhere (when the QR code appears is not decided yet, issue 59). Check the network, or the tracker list..",
     "pause" : 300
   }, {
     "text" : "\"scan timed out\": at least one tracker answered, so the phone could have found the program, but no wallet connected before the scan limit. Scan sooner, or give a longer scan limit..",
@@ -73,7 +73,7 @@
   } ],
   "_source" : {
     "file" : "tracker.md",
-    "sha256" : "6180828c43abc94dbf1bea1cf00a73219fdb66e3e3822b1698ae99ba3751cf6c"
+    "sha256" : "2bbd2af3567594785fe6ec44215c55a61b9c14a388622cf69d52b3a79f0c5278"
   },
   "offers-and-answers" : [ {
     "text" : "Offers and answers.",

@@ -20,8 +20,8 @@ The calling program runs cip45-cli and reads its result. You only scan and appro
 
 ## Where the design stands
 
-- **Revision 1 of the model is accepted.** One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see [the theorems of the link](theorems.md).
-- **Revision 2 is proposed in [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40).** It bounds the wait for the trackers, carries the data of each outcome, and gives the caller's name and the wallet's name different names. Its 48 guarantees are proved; each of the 102 one-line edits of its machine in the mutant record is shown by Lean to make a guarantee false; and the simulator plays it. Merging the pull request makes revision 2 the accepted model.
+- **Revision 1 of the model is accepted.** One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see [its guarantees at `f8a646b`](https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Statements.lean).
+- **Revision 2 is proposed in [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40).** It bounds the wait for the trackers, carries the data of each outcome, and gives the caller's name and the wallet's name different names. Its 48 guarantees are proved (see [the theorems of the link](theorems.md)); each of the 102 small edits of its machine (98 of them of one line) in the mutant record is shown by Lean to make a guarantee false; and the simulator plays it. Merging the pull request makes revision 2 the accepted model.
 - **The simulator is published.** [Play the link](simulator/index.md) plays every user story step by step with the model's own steps, and checks the model's guarantees on each step.
 - **The implementation is in progress.** It must conform to the model; nothing is released yet.
 

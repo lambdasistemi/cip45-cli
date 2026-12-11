@@ -12,7 +12,7 @@ The program shows a QR code. The person scans it with Veridian. A moment later t
 
 When it does not work, the run ends with one of two outcomes, and they mean different things:
 
-- **"tracker unreachable"**: no tracker could be reached, so the QR code could never have led anywhere. Check the network, or the tracker list.
+- **"tracker unreachable"**: no tracker could be reached, so the QR code could never have led anywhere (when the QR code appears is not decided yet, [issue 59](https://github.com/lambdasistemi/cip45-cli/issues/59)). Check the network, or the tracker list.
 - **"scan timed out"**: at least one tracker answered, so the phone could have found the program, but no wallet connected before the scan limit. Scan sooner, or give a longer scan limit.
 
 ## The two trackers
