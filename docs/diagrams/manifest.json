@@ -37,7 +37,7 @@
       "name": "lifecycle",
       "source": "lifecycle.mmd",
       "image": "lifecycle.png",
-      "alt": "One run goes from starting, to announcing at the tracker, to waiting for the scan, to connected, to waiting for the answer, optionally to checking the signature, to closing the link; every failure leads to the end with its own outcome, and the run always ends by printing one JSON object."
+      "alt": "One run goes from starting, to announcing on the trackers, to waiting for the scan, to connected, to waiting for the answer, to closing the link; bad usage, an unreachable tracker, a scan timeout or a broken link end it directly; a wrong wallet, a decided answer or an answer timeout close the link first; the run always ends by printing one JSON object."
     },
     {
       "name": "trust-boundaries",
