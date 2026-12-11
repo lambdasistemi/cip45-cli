@@ -1,6 +1,6 @@
 # User stories
 
-**Status: plan.** This page describes what the program and the library will do for the people who use them; nothing ships yet: no program or library is released. Every story is played against the accepted model on [play the link](../simulator/index.md), and where a story says more than the model, or something else, the difference is recorded in [what the Lean left open](../simulator/LEAN-CLARITY.md#where-a-story-and-the-lean-disagree).
+**Status: plan.** This page describes what the program and the library will do for the people who use them; nothing ships yet: no program or library is released. Every story is played on [play the link](../simulator/index.md) against revision 2 of the model, which [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names for acceptance in place of the accepted revision 1, and where a story says more than the model, or something else, the difference is recorded in [what the Lean left open](../simulator/LEAN-CLARITY.md#where-a-story-and-the-lean-disagree).
 
 ## Who this page is for
 

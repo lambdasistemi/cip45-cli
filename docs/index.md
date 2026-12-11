@@ -1,6 +1,6 @@
 # cip45-cli
 
-**Status: accepted design.** This site describes the accepted design of cip45-cli and the plan for building it. Nothing ships yet: no program or library is released.
+**Status: accepted design, with its next revision proposed.** This site describes the design of cip45-cli and the plan for building it: revision 1 of the model is accepted, and revision 2 is proposed in pull request 40 (see [where the design stands](#where-the-design-stands)); the implementation is in progress. Nothing ships yet: no program or library is released.
 
 ## Who this is for and the stories it serves
 
@@ -9,7 +9,7 @@ You hold a KERI identity in the Veridian wallet on your phone, and you work with
 cip45-cli is a library, and a command-line program on top of it, that opens a CIP-45 link to your wallet. It shows a QR code in the terminal; you scan it with Veridian; the program then obtains what the calling program asked for and prints it as JSON:
 
 - **Hand over your identity.** The program receives your identifier and its OOBI address, so a tool such as `ckeri` can register or rotate the identity on Cardano without anything typed by hand.
-- **Sign a text.** The program sends a text to Veridian, Veridian shows it to you on its approval screen, and after you approve the program receives the signature made with your identifier's current key. The Veridian-bound wallet uses this to pay from an address that only your identity can unlock.
+- **Sign a text.** The program sends a text to Veridian, Veridian shows it to you on its approval screen, and after you approve the program receives the signature Veridian made with your identifier's current key. cip45-cli always checks that the signature is well formed and verifies it when the calling program passes the expected key; otherwise the chain checks it against the identifier's current key (see [what is checked before a signature is printed](design/decisions.md#what-is-checked-before-a-signature-is-printed)). The Veridian-bound wallet uses this to pay from an address that only your identity can unlock.
 - **Say no.** If you refuse on the phone, or nobody answers in time, the program reports that and prints no signature.
 
 <!-- diagram: context -->
@@ -20,16 +20,12 @@ The calling program runs cip45-cli and reads its result. You only scan and appro
 
 ## Where the design stands
 
-- **The model is accepted and proved.** One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see [the theorems of the link](theorems.md).
+- **Revision 1 of the model is accepted.** One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see [the theorems of the link](theorems.md).
+- **Revision 2 is proposed in [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40).** It bounds the wait for the trackers, carries the data of each outcome, and gives the caller's name and the wallet's name different names. Its 48 guarantees are proved; each of the 102 one-line edits of its machine in the mutant record is shown by Lean to make a guarantee false; and the simulator plays it. Merging the pull request makes revision 2 the accepted model.
 - **The simulator is published.** [Play the link](simulator/index.md) plays every user story step by step with the model's own steps, and checks the model's guarantees on each step.
 - **The implementation is in progress.** It must conform to the model; nothing is released yet.
 
-Two questions about the model are open:
-
-- [Does the wait for the trackers have a limit?](https://github.com/lambdasistemi/cip45-cli/issues/23)
-- [Is a new address for every run part of the model?](https://github.com/lambdasistemi/cip45-cli/issues/24)
-
-Not decided yet: [the exit status number of each group](https://github.com/lambdasistemi/cip45-cli/issues/16), [the fields of each JSON object](https://github.com/lambdasistemi/cip45-cli/issues/22) and [the implementation language](https://github.com/lambdasistemi/cip45-cli/issues/36).
+Not decided yet: [the exit status number of each group](https://github.com/lambdasistemi/cip45-cli/issues/16), [the fields of each JSON object](https://github.com/lambdasistemi/cip45-cli/issues/22), [how long one step of the model's clock lasts](https://github.com/lambdasistemi/cip45-cli/issues/33), [whether the command line sets the tracker limit](https://github.com/lambdasistemi/cip45-cli/issues/41) and [the implementation language](https://github.com/lambdasistemi/cip45-cli/issues/36).
 
 Where to read next:
 

@@ -12,7 +12,7 @@
     "text" : "Hand over your identity. The program receives your identifier and its OOBI address, so a tool such as ckeri can register or rotate the identity on Cardano without anything typed by hand..",
     "pause" : 300
   }, {
-    "text" : "Sign a text. The program sends a text to Veridian, Veridian shows it to you on its approval screen, and after you approve the program receives the signature made with your identifier's current key. The Veridian-bound wallet uses this to pay from an address that only your identity can unlock..",
+    "text" : "Sign a text. The program sends a text to Veridian, Veridian shows it to you on its approval screen, and after you approve the program receives the signature Veridian made with your identifier's current key. cip45-cli always checks that the signature is well formed and verifies it when the calling program passes the expected key; otherwise the chain checks it against the identifier's current key (see what is checked before a signature is printed). The Veridian-bound wallet uses this to pay from an address that only your identity can unlock..",
     "pause" : 300
   }, {
     "text" : "Say no. If you refuse on the phone, or nobody answers in time, the program reports that and prints no signature..",
@@ -28,7 +28,10 @@
     "text" : "Where the design stands.",
     "pause" : 500
   }, {
-    "text" : "The model is accepted and proved. One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see the theorems of the link..",
+    "text" : "Revision 1 of the model is accepted. One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see the theorems of the link..",
+    "pause" : 300
+  }, {
+    "text" : "Revision 2 is proposed in pull request 40. It bounds the wait for the trackers, carries the data of each outcome, and gives the caller's name and the wallet's name different names. Its 48 guarantees are proved; each of the 102 one-line edits of its machine in the mutant record is shown by Lean to make a guarantee false; and the simulator plays it. Merging the pull request makes revision 2 the accepted model..",
     "pause" : 300
   }, {
     "text" : "The simulator is published. Play the link plays every user story step by step with the model's own steps, and checks the model's guarantees on each step..",
@@ -37,16 +40,7 @@
     "text" : "The implementation is in progress. It must conform to the model; nothing is released yet..",
     "pause" : 300
   }, {
-    "text" : "Two questions about the model are open:",
-    "pause" : 400
-  }, {
-    "text" : "Does the wait for the trackers have a limit?.",
-    "pause" : 300
-  }, {
-    "text" : "Is a new address for every run part of the model?.",
-    "pause" : 300
-  }, {
-    "text" : "Not decided yet: the exit status number of each group, the fields of each JSON object and the implementation language.",
+    "text" : "Not decided yet: the exit status number of each group, the fields of each JSON object, how long one step of the model's clock lasts, whether the command line sets the tracker limit and the implementation language.",
     "pause" : 400
   }, {
     "text" : "Where to read next:",
@@ -66,6 +60,6 @@
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "e13b8be2b0bca2ec35647e19f00433e84499de354d5756f06ec593d40399b5aa"
+    "sha256" : "771880a362f066d18bc075a2d9827db9bec39ddda3b634fcb758a349f7e777f0"
   }
 }
