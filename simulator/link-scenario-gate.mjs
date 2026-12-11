@@ -19,7 +19,8 @@
  *               the guarantees are exactly those pinned in link-guarantees.json;
  *               every guarantee exhibited by some story step, and every case
  *               that file pins exhibited by a step of that case
- *   properties  each theorem row reds on a fabricated record that violates it
+ *   properties  each theorem row reds on a fabricated record that violates it,
+ *               and on one record per conjunct where a checker tests several
  *   boundary    every entry point refuses a corrupted field by name, and a
  *               counter at 2^53 − 1 whose successor leaves the exact domain
  *   lean        the arms of `step` and every decision site on its path, both
@@ -51,8 +52,8 @@ const PATHS = {
   corpus: join(HERE, 'link-corpus.json'),
   machine: join(ROOT, 'lean', 'Link', 'Machine.lean'),
   statements: join(ROOT, 'lean', 'Link', 'Statements.lean'),
-  stories: join(ROOT, 'docs', 'stories', 'index.md'),
   theoremList: arg('--theorems') || join(HERE, 'link-theorems.json'),
+  stories: join(ROOT, 'docs', 'stories', 'index.md'),
   decisions: join(ROOT, 'docs', 'design', 'decisions.md'),
 };
 const read = p => readFileSync(p, 'utf8');
@@ -73,8 +74,8 @@ function loadEnv() {
     corpus: JSON.parse(read(PATHS.corpus)),
     machine: read(PATHS.machine),
     statements: read(PATHS.statements),
-    storiesMd: read(PATHS.stories),
     theoremList: JSON.parse(read(PATHS.theoremList)),
+    storiesMd: read(PATHS.stories),
     decisionsMd: read(PATHS.decisions),
     clauses: JSON.parse(read(PATHS.clauses)),
     guarantees: JSON.parse(read(PATHS.guarantees)),
@@ -112,8 +113,8 @@ function leanTheoremsAll(list, problems = []) {
   if (!ts.length) problems.push('theorems: zero theorems in the Lean theorem list');
   return ts.map(t => ({ name: t.name, doc: typeof t.doc === 'string' ? squash(t.doc) : '', at: t.line }));
 }
-const firstGuarantee = doc => doc.split(/[.;]/)[0].trim();
 const helpersLineOf = list => { const s = ((list && list.sections) || []).find(x => /^### Proof helpers\b/.test(x.doc)); return s ? s.line : -1; };
+const firstGuarantee = doc => doc.split(/[.;]/)[0].trim();
 const decisionHeadings = md => [...md.matchAll(/^## (.+)$/gm)].map(m => m[1].trim());
 // A guarantee is a theorem whose docstring names a decision of docs/design/decisions.md
 // first. Every other theorem must sit in the "Proof helpers" section, which ends where
@@ -209,8 +210,14 @@ function fabricated(C, env) {
     scanLimitHonoured: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 4 }), event: 'tick', state: mk('waitingForScan', { elapsed: 5 }) }),
     answerLimitHonoured: R({ params: pI, checks: ch, before: wfa(59), event: 'tick', state: wfa(60) }),
     trackerLimitHonoured: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1) }),
-    announcingEndsWithinLimit: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1), reachable: true, history: histTo(pI, ['start']) }),
-    trackerWaitBounded: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 2 }), reachable: true, history: histTo(pI, ['start']) }),
+    announcingEndsWithinLimit: [
+      { what: 'a tick that keeps announcing at the limit', rec: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1), reachable: true, history: histTo(pI, ['start']) }) },
+      { what: 'a tracker answer accepted with the clock at the limit', rec: R({ params: pI, checks: ch, before: ann(pI.trackerLimit), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 0 }), reachable: true, history: histTo(pI, ['start']) }) },
+    ],
+    trackerWaitBounded: [
+      { what: 'leaves Announcing into a scan wait already running', rec: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 2 }), reachable: true, history: histTo(pI, ['start']) }) },
+      { what: 'more ticks than the limit while announcing', rec: R({ params: pI, checks: ch, before: ann(pI.trackerLimit), event: 'tick', state: ann(pI.trackerLimit + 1), reachable: true, history: [...histTo(pI, ['start']), ...Array.from({ length: pI.trackerLimit }, (_, k) => ({ before: ann(k), event: 'tick', observation: 'none' }))] }) },
+    ],
     oneRequestPerRun: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: 'identifier', wallet: W }), reachable: true, history: histTo(pS, runSig.slice(0, 3)) }),
     firstWalletServed: R({ params: pS, checks: ch, before: closing(out), event: mk('walletConnects', { offeredCalls: [], wallet: W2 }), state: mk('closing', { outcome: out, wallet: W2 }), observation: mk('walletRefused', { wallet: W2 }) }),
     missingCall: R({ params: pI, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: 'identifier', wallet: W }) }),
@@ -228,7 +235,10 @@ function fabricated(C, env) {
     decidedOutcomeKept: R({ params: pS, checks: ch, before: closing(out), event: 'interrupt', state: ended(mk('interrupted', { during: 'connected' })), observation: printed(mk('interrupted', { during: 'connected' })) }),
     openLinkClosedBeforeResult: R({ params: pI, checks: ch, before: wfa(0), event: 'tick', state: ended(out), observation: printed(out), reachable: true, history: histTo(pI, runId) }),
     approvalScreenDeclaration: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: mk('connected', { offeredCalls: [], wallet: W }), observation: mk('declared', { address: 'https://example.org', callerName: 'cip45-cli', wallet: W }) }),
-    trackerUnreachableOnlyIfNoneAnswered: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('limitReached', { limit: 1 }))), observation: printed(tu(mk('limitReached', { limit: 1 }))), reachable: true, history: histTo(pI, ['start']) }),
+    trackerUnreachableOnlyIfNoneAnswered: [
+      { what: 'a report ending on the limit', rec: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('limitReached', { limit: 1 }))), observation: printed(tu(mk('limitReached', { limit: 1 }))), reachable: true, history: histTo(pI, ['start']) }) },
+      { what: 'after a wallet was accepted', rec: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('failed', { description: 'f' }))), observation: printed(tu(mk('failed', { description: 'f' }))), reachable: true, history: histTo(pI, runId.slice(0, 3)) }) },
+    ],
     exitGroupsDistinctAndComplete: null,
     validStartAnnounces: R({ params: pI, checks: ch, before: 'starting', event: 'start', state: ended(mk('badUsage', { invalidArguments: false, invalidText: false })) }),
     invalidArgumentsEndRun: R({ params: { ...pI, argumentsValid: false }, checks: ch, before: 'starting', event: 'start', state: ann(0) }),
@@ -264,11 +274,15 @@ function sectionProperties(C, env) {
   for (const th of C.THEOREMS) {
     if (!(th.id in V)) { problems.push(`properties: no fabricated record for ${th.id}`); continue; }
     if (V[th.id] === null) { if (!STRUCTURAL[th.id]) problems.push(`properties: ${th.id} has neither a fabricated record nor a structural mutant`); continue; }
-    const rec = V[th.id];
-    const rows = C.theoremReport(rec);
-    fed++;
-    if (!rows[th.id] || !rows[th.id].exhibited) problems.push(`properties: the fabricated record for ${th.id} does not exhibit it`);
-    else if (rows[th.id].holds) problems.push(`properties: ${th.id} holds on a record that violates it`);
+    const cases = Array.isArray(V[th.id]) ? V[th.id] : [{ what: null, rec: V[th.id] }];
+    if (!cases.length) problems.push(`properties: zero fabricated records for ${th.id}`);
+    for (const { what, rec } of cases) {
+      const rows = C.theoremReport(rec);
+      fed++;
+      const which = what ? ` (${what})` : '';
+      if (!rows[th.id] || !rows[th.id].exhibited) problems.push(`properties: the fabricated record for ${th.id} does not exhibit it${which}`);
+      else if (rows[th.id].holds) problems.push(`properties: ${th.id} holds on a record that violates it${which}`);
+    }
   }
   if (!fed) problems.push('properties: zero fabricated records fed');
   return { problems, counts: { fed, structural: Object.keys(STRUCTURAL).length } };
@@ -748,6 +762,10 @@ function controls(env) {
     { name: 'a guarantee missing from the pinned list', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, guarantees: env.guarantees.guarantees.filter(n => n !== 'refusedPairs') } }), expect: /the guarantee refusedPairs is not pinned/ },
     { name: 'a pinned case citing text the Lean does not have', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, cases: env.guarantees.cases.map((k, i) => i ? k : { ...k, source: k.source + ' ∨ e = .closed' }) } }), expect: /cites “[^”]*\.closed”, which is not in Statements\.lean/ },
     { name: 'a property that cannot fail', only: ['properties'], env: E(core("set('closedPrintsOutcome', final(F.outcome));", "set('closedPrintsOutcome', true);", 'lying lamp')), expect: /closedPrintsOutcome holds on a record that violates it/ },
+    { name: 'the tracker wait check drops the tick count', only: ['properties'], env: E(core("set('trackerWaitBounded', ticks <= T && leaves,", "set('trackerWaitBounded', leaves,", 'tick count dropped')), expect: /trackerWaitBounded holds on a record that violates it \(more ticks than the limit while announcing\)/ },
+    { name: 'the tracker wait check drops how the run leaves', only: ['properties'], env: E(core("set('trackerWaitBounded', ticks <= T && leaves,", "set('trackerWaitBounded', ticks <= T,", 'leaving dropped')), expect: /trackerWaitBounded holds on a record that violates it \(leaves Announcing into a scan wait already running\)/ },
+    { name: 'the announcing check drops the clock below the limit', only: ['properties'], env: E(core("set('announcingEndsWithinLimit', n < T && (", "set('announcingEndsWithinLimit', (", 'clock bound dropped')), expect: /announcingEndsWithinLimit holds on a record that violates it \(a tracker answer accepted with the clock at the limit\)/ },
+    { name: 'the tracker unreachable check drops the no-wallet condition', only: ['properties'], env: E(core("      && !h.some(r => S(r.observation) === 'declared'));", "      );", 'no-wallet dropped')), expect: /trackerUnreachableOnlyIfNoneAnswered holds on a record that violates it \(after a wallet was accepted\)/ },
     { name: 'a property that is never exhibited', only: ['properties'], env: E(core("  if (st === 'announcing' && ev === 'noTrackerAnswered') set(", "  if (false) set(", 'never exhibited')), expect: /fabricated record for noTrackerEndsRun does not exhibit it/ },
     { name: 'step without validation', only: ['boundary'], env: E(core("  const bad = boundary(() => { validateParams(params); validateChecks(checks); validateState(state); validateEvent(event); });\n  if (bad) return bad;\n  const arm", "  const bad = null;\n  const arm", 'step validation')), expect: /boundary: step on corrupted/ },
     { name: 'replay without validation of its origin', only: ['boundary'], env: E(core("  const bad = boundary(() => { validateParams(params); validateChecks(checks); validateState(origin, 'origin'); });", "  const bad = null;", 'replay validation')), expect: /boundary: replay on corrupted/ },
