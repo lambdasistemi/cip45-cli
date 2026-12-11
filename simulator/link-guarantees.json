@@ -1,0 +1,99 @@
+{
+  "about": "The guarantees of lean/Link/Statements.lean, by name, and the cases of a guarantee the design names one by one. The scenario gate reads this file: a theorem that stops being a guarantee (its docstring no longer names a decision first, or it is deleted) is red until it leaves this list in the same change, and so is a new guarantee missing from it. Each case must be shown by at least one story step: a step accepted from a state with that constructor, on an event with that constructor, that exhibits the theorem; its source is text of Statements.lean that names the case.",
+  "guarantees": [
+    "exactlyOneOutcome",
+    "everyRunEnds",
+    "scanLimitHonoured",
+    "answerLimitHonoured",
+    "oneRequestPerRun",
+    "firstWalletServed",
+    "missingCall",
+    "successOnlyWithResult",
+    "signatureChecked",
+    "malformedSignature",
+    "signatureDoesNotVerify",
+    "outcomesMatchRequest",
+    "walletErrorsToldApart",
+    "badTextNeverReachesNetwork",
+    "unreadableIdentifier",
+    "unreadableError",
+    "interruptEndsRun",
+    "decidedOutcomeKept",
+    "openLinkClosedBeforeResult",
+    "approvalScreenDeclaration",
+    "trackerUnreachableOnlyIfNoneAnswered",
+    "exitGroupsDistinctAndComplete",
+    "validStartAnnounces",
+    "invalidArgumentsEndRun",
+    "trackerAnswerStartsScan",
+    "noTrackerEndsRun",
+    "scanTickBelowLimit",
+    "offeredCallSendsRequest",
+    "answerTickBelowLimit",
+    "identifierAccepted",
+    "signatureAccepted",
+    "brokenLinkEndsRun",
+    "closedPrintsOutcome",
+    "refusedPairs",
+    "outcomeGroupTable",
+    "outcomeNameTable",
+    "outcomeNamesDistinguishCases",
+    "repeatConnectionAcknowledged",
+    "wrongKindAnswerCloses",
+    "validTextIff",
+    "requestCallMatchesKind",
+    "heldWalletPreserved",
+    "elapsedBelowLimits"
+  ],
+  "cases": [
+    {
+      "theorem": "decidedOutcomeKept",
+      "before": "closing",
+      "event": "interrupt",
+      "source": "(early : e = Event.interrupt ∨ e = .linkBroken)",
+      "why": "Ctrl-C while the link is closing keeps the outcome already decided"
+    },
+    {
+      "theorem": "decidedOutcomeKept",
+      "before": "closing",
+      "event": "linkBroken",
+      "source": "(early : e = Event.interrupt ∨ e = .linkBroken)",
+      "why": "a broken link while the link is closing keeps the outcome already decided"
+    },
+    {
+      "theorem": "interruptEndsRun",
+      "before": "starting",
+      "event": "interrupt",
+      "source": "| .starting => some .starting",
+      "why": "Ctrl-C before the run starts"
+    },
+    {
+      "theorem": "interruptEndsRun",
+      "before": "announcing",
+      "event": "interrupt",
+      "source": "| .announcing => some .announcing",
+      "why": "Ctrl-C while the trackers are contacted"
+    },
+    {
+      "theorem": "interruptEndsRun",
+      "before": "waitingForScan",
+      "event": "interrupt",
+      "source": "| .waitingForScan _ => some .waitingForScan",
+      "why": "Ctrl-C while the QR code is shown"
+    },
+    {
+      "theorem": "interruptEndsRun",
+      "before": "connected",
+      "event": "interrupt",
+      "source": "| .connected .. => some .connected",
+      "why": "Ctrl-C right after the scan: the link closes first"
+    },
+    {
+      "theorem": "interruptEndsRun",
+      "before": "waitingForAnswer",
+      "event": "interrupt",
+      "source": "| .waitingForAnswer .. => some .waitingForAnswer",
+      "why": "Ctrl-C while the phone shows the approval screen: the link closes first"
+    }
+  ]
+}

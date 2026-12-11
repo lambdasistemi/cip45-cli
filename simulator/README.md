@@ -12,6 +12,7 @@ A playable transcription of `lean/Link/Machine.lean`, published as the docs page
 | `link.html` | the page; `link-build.mjs` fills it and writes the identical copy `docs/simulator/link.html` |
 | `link-scenario-gate.mjs`, `link-trace-gate.mjs` | the gates, each with `--selftest` |
 | `link-minidom.mjs` | the minimal browser the gates drive the page with |
+| `link-guarantees.json` | the guarantees of `lean/Link/Statements.lean` by name, and the cases the design names one by one, each of which some story step must show; the scenario gate reads it |
 | `link-phone-check.mjs` | the page in headless Chromium at 390 and 360 px wide, scrollbars hidden as on a phone so the page is laid out in the full width: every story and branch walked, with drawers closed and open, and free play as it opens; fails when the page is wider than the screen or moves when scrolled to the right, by as little as one pixel, and when it is laid out in less than the full width; a tree or scene that scrolls inside its own box is allowed; `--selftest` seeds layout faults it must catch, among them a page 1 px and a page 10 px too wide |
 
 Run every gate:

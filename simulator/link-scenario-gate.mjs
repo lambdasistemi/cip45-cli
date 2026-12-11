@@ -4,15 +4,17 @@
  *
  *   node simulator/link-scenario-gate.mjs              run every section; exit 1 on any problem
  *   node simulator/link-scenario-gate.mjs --selftest   prove every section can fail, each for its own reason
- *   options: --core <file> --clauses <file> --page <file>   check another core, table or page
+ *   options: --core <file> --clauses <file> --guarantees <file> --page <file>   check another core, table, list or page
  *
  * Sections, each with a stated denominator that must be non-zero and fully
  * executed:
  *   stories     every scenario tree replayed; every pinned expectation; every
  *               step found its Lean cell and agrees with it
- *   theorems    one row per declaration of lean/Link/Statements.lean, keyed by
- *               its name; each lamp is the first guarantee its docstring names;
- *               every declaration exhibited by some story step
+ *   theorems    one row per guarantee of lean/Link/Statements.lean, keyed by
+ *               its name; each lamp is the first decision its docstring names;
+ *               the guarantees are exactly those pinned in link-guarantees.json;
+ *               every guarantee exhibited by some story step, and every case
+ *               that file pins exhibited by a step of that case
  *   properties  each theorem row reds on a fabricated record that violates it
  *   boundary    every entry point refuses a corrupted field by name, and a
  *               counter at 2^53 − 1 whose successor leaves the exact domain
@@ -39,6 +41,7 @@ const QUIET = process.argv.includes('--quiet');
 const PATHS = {
   core: arg('--core') || join(HERE, 'link-core.mjs'),
   clauses: arg('--clauses') || join(HERE, 'link-clauses.json'),
+  guarantees: arg('--guarantees') || join(HERE, 'link-guarantees.json'),
   page: arg('--page') || join(ROOT, 'docs', 'simulator', 'link.html'),
   scenarios: join(HERE, 'link-scenarios'),
   corpus: join(HERE, 'link-corpus.json'),
@@ -68,6 +71,7 @@ function loadEnv() {
     storiesMd: read(PATHS.stories),
     decisionsMd: read(PATHS.decisions),
     clauses: JSON.parse(read(PATHS.clauses)),
+    guarantees: JSON.parse(read(PATHS.guarantees)),
     page: existsSync(PATHS.page) ? read(PATHS.page) : null,
   };
 }
@@ -144,7 +148,32 @@ function sectionTheorems(C, env) {
   const shown = new Set();
   for (const sc of env.scenarios) for (const st of [...sc.steps, ...(sc.forks || []).flatMap(f => f.steps)]) for (const x of (st.expect && st.expect.exhibits) || []) shown.add(x);
   for (const d of decls) if (!shown.has(d.name)) problems.push(`theorems: no story step exhibits ${d.name}`);
-  return { problems, counts: { declarations: decls.length, rows: rows.length, lamps: C.LAMPS.length, exhibitedByStories: [...shown].filter(x => rows.includes(x)).length } };
+  // the pinned list: a guarantee leaves the set, or joins it, only with this file in the same change
+  const pinned = (env.guarantees && env.guarantees.guarantees) || [];
+  const all = leanTheoremsAll(env.statements);
+  if (!pinned.length) problems.push('theorems: zero guarantees pinned in link-guarantees.json');
+  if (new Set(pinned).size !== pinned.length) problems.push('theorems: a pinned guarantee is listed twice');
+  for (const n of pinned) if (!decls.some(d => d.name === n)) problems.push(`theorems: the pinned guarantee ${n} is not a guarantee of Statements.lean: ${all.some(t => t.name === n) ? 'its docstring no longer names a decision first' : 'there is no such theorem'}`);
+  for (const d of decls) if (!pinned.includes(d.name)) problems.push(`theorems: the guarantee ${d.name} is not pinned in link-guarantees.json`);
+  for (const r of rows) if (!pinned.includes(r)) problems.push(`theorems: the checker row ${r} is not a pinned guarantee`);
+  // the pinned cases: each shown by a story step accepted from that state on that event
+  const cases = (env.guarantees && env.guarantees.cases) || [];
+  const played = [];
+  for (const sc of env.scenarios) {
+    const r = C.checkScenario(sc, 'story ' + sc.story, null);
+    for (const t of r.timeline) played.push(t.record);
+    for (const fk of r.forks) for (const t of fk.timeline) played.push(t.record);
+  }
+  let shownCases = 0;
+  for (const k of cases) {
+    const what = `the case ${k.theorem} on ${k.event} in ${k.before}`;
+    if (!pinned.includes(k.theorem)) problems.push(`theorems: ${what} is not of a pinned guarantee`);
+    if (!k.source || !env.statements.includes(k.source)) problems.push(`theorems: ${what} cites “${k.source}”, which is not in Statements.lean`);
+    const hit = played.some(r => r.ok && C.ctorOf(r.before) === k.before && C.ctorOf(r.event) === k.event && r.lamps && r.lamps[k.theorem] && r.lamps[k.theorem].exhibited);
+    if (hit) shownCases++; else problems.push(`theorems: no story step exhibits ${k.theorem} on ${k.event} in ${k.before} (${k.why})`);
+  }
+  if (!played.length) problems.push('theorems: zero story steps played for the pinned cases');
+  return { problems, counts: { declarations: decls.length, pinned: pinned.length, rows: rows.length, lamps: C.LAMPS.length, exhibitedByStories: [...shown].filter(x => rows.includes(x)).length, cases: cases.length, casesShown: shownCases } };
 }
 
 /* ---- properties: each row reds on a record that violates it -------------- */
@@ -645,6 +674,9 @@ function controls(env) {
   const sc0 = env.scenarios;
   const clauses = f => ({ clauses: { ...env.clauses, atoms: f(env.clauses.atoms.map(a => ({ ...a }))) } });
   const atom = id => env.clauses.atoms.findIndex(a => a.id === id);
+  const lean = (find, repl, what) => { try { return { statements: replaceOnce(env.statements, find, repl, what) }; } catch (e) { return { needle: e.message }; } };
+  // a checker row of the core, deleted whole: the one line that starts with its name
+  const dropRow = id => { const ls = env.coreSrc.split('\n'), at = ls.filter(l => l.startsWith(`  ['${id}', G.`)); return at.length === 1 ? { coreSrc: ls.filter(l => l !== at[0]).join('\n') } : { needle: `the row ${id} found ${at.length} times` }; };
   return [
     { name: 'stories emptied', only: ['stories'], env: E({ scenarios: [] }), expect: /zero scenarios discovered/ },
     { name: 'a pinned state changed', only: ['stories'], env: E({ scenarios: sc0.map((s, i) => i ? s : { ...s, steps: s.steps.map((t, j) => j === 1 ? { ...t, expect: { ...t.expect, state: { waitingForScan: { elapsed: 1 } } } } : t) }) }), expect: /story 1 step 1: expected state/ },
@@ -660,6 +692,11 @@ function controls(env) {
     { name: 'a lamp drops a name', only: ['theorems'], env: E(core("lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }", "lean: THEOREMS.filter(t => t.group === g && t.id !== 'validTextIff').map(t => t.id) }", 'lamp drops')), expect: /validTextIff is listed in 0 lamps/ },
     { name: 'a lamp lists a name twice', only: ['theorems'], env: E(core("lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }", "lean: THEOREMS.filter(t => t.group === g || t.id === 'validTextIff').map(t => t.id) }", 'lamp twice')), expect: /validTextIff is listed in \d+ lamps/ },
     { name: 'a theorem never exhibited by a story', only: ['theorems'], env: E({ scenarios: sc0.map(s => ({ ...s, steps: s.steps.map(t => ({ ...t, expect: { ...t.expect, exhibits: (t.expect.exhibits || []).filter(x => x !== 'missingCall') } })), forks: (s.forks || []).map(f => ({ ...f, steps: f.steps.map(t => ({ ...t, expect: { ...t.expect, exhibits: (t.expect.exhibits || []).filter(x => x !== 'missingCall') } })) })) })) }), expect: /no story step exhibits missingCall/ },
+    { name: 'the only story step on a broken link while closing removed', only: ['theorems'], env: E({ scenarios: sc0.map(s => ({ ...s, forks: (s.forks || []).filter(f => f.id !== 'link-breaks-closing') })) }), expect: /no story step exhibits decidedOutcomeKept on linkBroken in closing/ },
+    { name: 'a guarantee rewords its docstring and loses its checker row', only: ['theorems'], env: E({ ...lean('/-- One JSON object for every outcome. Given a run, when it reaches Ended,', '/-- Given a run, when it reaches Ended,', 'docstring reworded'), ...dropRow('exactlyOneOutcome') }), expect: /the pinned guarantee exactlyOneOutcome is not a guarantee of Statements\.lean: its docstring no longer names a decision first/ },
+    { name: 'a guarantee deleted from the Lean with its row', only: ['theorems'], env: E({ statements: env.statements.replace(/\/--(?:(?!-\/)[\s\S])*-\/\s*\ntheorem validTextIff\b[\s\S]*?(?=\n\/--)/, ''), ...dropRow('validTextIff') }), expect: /the pinned guarantee validTextIff is not a guarantee of Statements\.lean: there is no such theorem/ },
+    { name: 'a guarantee missing from the pinned list', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, guarantees: env.guarantees.guarantees.filter(n => n !== 'refusedPairs') } }), expect: /the guarantee refusedPairs is not pinned/ },
+    { name: 'a pinned case citing text the Lean does not have', only: ['theorems'], env: E({ guarantees: { ...env.guarantees, cases: env.guarantees.cases.map((k, i) => i ? k : { ...k, source: k.source + ' ∨ e = .closed' }) } }), expect: /cites “[^”]*\.closed”, which is not in Statements\.lean/ },
     { name: 'a property that cannot fail', only: ['properties'], env: E(core("set('closedPrintsOutcome', final(F.outcome));", "set('closedPrintsOutcome', true);", 'lying lamp')), expect: /closedPrintsOutcome holds on a record that violates it/ },
     { name: 'a property that is never exhibited', only: ['properties'], env: E(core("  if (st === 'announcing' && ev === 'noTrackerAnswered') set(", "  if (false) set(", 'never exhibited')), expect: /fabricated record for noTrackerEndsRun does not exhibit it/ },
     { name: 'step without validation', only: ['boundary'], env: E(core("  const bad = boundary(() => { validateParams(params); validateChecks(checks); validateState(state); validateEvent(event); });\n  if (bad) return bad;\n  const arm", "  const bad = null;\n  const arm", 'step validation')), expect: /boundary: step on corrupted/ },
