@@ -9,12 +9,20 @@
  * whole tree with the page's own controls: every branch button at every step,
  * forward into the branch and back with "one step back". At every step it opens
  * every drawer and lamp, then closes them, and measures both times. It also
- * measures free play. A step where `document.documentElement.scrollWidth` is
- * larger than `innerWidth` is a problem, named with the elements that cross the
- * right edge. Exit 1 on any problem, or when nothing was measured.
+ * measures free play.
+ *
+ * Scrollbars are hidden, as on a phone, where they are drawn over the content:
+ * the page is laid out in the full 390 or 360 pixels, and a layout width
+ * (`document.documentElement.clientWidth`) other than that fails. A step is a
+ * problem when the page is wider than that layout width (`scrollWidth >
+ * clientWidth`), or when an attempt to scroll the page to the right moves it
+ * (`scrollX > 0`): an overflow of a single pixel is caught. The problem names
+ * the elements that cross the right edge. Exit 1 on any problem, or when
+ * nothing was measured.
  *
  * --selftest appends one faulty stylesheet at a time to a copy of the page and
- * exits 1 unless each fault turns the check red, naming the element it widens.
+ * exits 1 unless each fault turns the check red, naming the element it widens;
+ * among the faults are a page 1 pixel and a page 10 pixels too wide.
  *
  * The browser is `chromium` on PATH unless --browser or $CHROMIUM names another;
  * the protocol is the DevTools protocol over Node's own WebSocket, so no package
@@ -81,16 +89,19 @@ function connect(url) {
 }
 
 // Runs in the page: walk every story's tree with the page's own buttons.
-function walkInPage() {
+function walkInPage(width) {
   const $ = id => document.getElementById(id);
   const problems = [];
   let measured = 0, branchings = 0;
+  // the width the content is laid out in: without a scrollbar beside it, the phone's own
+  const laidOut = () => document.documentElement.clientWidth;
+  if (laidOut() !== width) problems.push(`the page is laid out in ${laidOut()} px, not the ${width} px of the screen (innerWidth ${innerWidth})`);
   // the elements that cross the right edge while their parent does not; those inside
   // a scroller (any element but <details>, which Chromium does not clip) come last
   const offenders = () => {
-    const w = innerWidth, free = [], inside = [];
+    const w = laidOut(), free = [], inside = [];
     const name = el => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList.length ? '.' + [...el.classList].join('.') : ''}`;
-    for (const el of document.querySelectorAll('body *')) {
+    for (const el of document.querySelectorAll('body, body *')) {
       const r = el.getBoundingClientRect();
       if (!(r.width && r.right > w + 0.5) || el.parentElement.getBoundingClientRect().right > w + 0.5) continue;
       let p = el.parentElement, clipped = false;
@@ -111,8 +122,13 @@ function walkInPage() {
     for (const open of [false, true]) {
       for (const d of details()) d.open = open;
       measured++;
-      const sw = document.documentElement.scrollWidth;
-      if (sw > innerWidth) problems.push(`${where}${open ? ', every drawer and lamp open' : ''}: scrollWidth ${sw} > innerWidth ${innerWidth}; crossing the edge: ${offenders().join(', ')}`);
+      const sw = document.documentElement.scrollWidth, cw = laidOut();
+      // try to scroll the page to the right; any movement is a sideways scroll
+      const y = scrollY;
+      scrollTo({ left: 1e6, top: y, behavior: 'instant' });
+      const sx = scrollX;
+      scrollTo({ left: 0, top: y, behavior: 'instant' });
+      if (sw > cw || sx > 0) problems.push(`${where}${open ? ', every drawer and lamp open' : ''}: scrollWidth ${sw} > clientWidth ${cw}, scrolls sideways ${sx} px; crossing the edge: ${offenders().join(', ')}`);
     }
     for (const d of details()) d.open = false;
   };
@@ -147,6 +163,8 @@ const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatte
 const s = (m, p) => cdp.send(m, p, sessionId);
 await s('Page.enable');
 await s('Runtime.enable');
+// as on a phone: scrollbars drawn over the content, which is laid out in the full width
+await s('Emulation.setScrollbarsHidden', { hidden: true });
 
 // one page at the given widths: { problems, lines, total }
 async function check(page, widths) {
@@ -162,7 +180,7 @@ async function check(page, widths) {
       ok = r.result.value === true;
     }
     if (!ok) fail(`${page} did not load at ${width} px`);
-    const r = await s('Runtime.evaluate', { expression: `(${walkInPage.toString()})()`, returnByValue: true });
+    const r = await s('Runtime.evaluate', { expression: `(${walkInPage.toString()})(${width})`, returnByValue: true });
     if (r.exceptionDetails) fail(`the walk threw at ${width} px: ${r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text}`);
     const v = r.result.value;
     if (!v.stories || !v.measured || !v.branchings) problems.push(`${width} px: walked ${v.stories} stories, ${v.measured} measurements, ${v.branchings} branching points — nothing to check`);
@@ -180,6 +198,8 @@ if (process.argv.includes('--selftest')) {
     { name: 'branch rows that do not wrap', css: '.branch { flex-wrap: nowrap } .branch .txt, .branch .fork-t { white-space: nowrap }', expect: /crossing the edge: .*button\.branch/ },
     { name: 'the scene without its own scroller', css: '#scene-wrap { overflow-x: visible }', expect: /crossing the edge: .*svg#scene in div#scene-wrap \(right \d+\)(?! inside)/ },
     { name: 'a long printed value that does not wrap', css: '#verdict { overflow-wrap: normal }', expect: /every drawer and lamp open: .*text of div#verdict/ },
+    { name: 'a page 1 pixel too wide', css: 'body { margin-right: -1px }', expect: /scrollWidth 391 > clientWidth 390, scrolls sideways 1 px; crossing the edge: body in html/ },
+    { name: 'a page 10 pixels too wide', css: 'body { margin-right: -10px }', expect: /scrollWidth 400 > clientWidth 390, scrolls sideways 10 px; crossing the edge: body in html/ },
     { name: 'a large lamp name that does not wrap', css: '.thm .body { overflow-wrap: normal } .thm .body b { font-size: 1.6rem }', expect: /every drawer and lamp open: .*(\bb in div|text of div in div\.body)/ },
   ];
   const src = readFileSync(PAGE, 'utf8');
@@ -207,5 +227,5 @@ if (problems.length) {
   if (problems.length > 40) console.error(`  … and ${problems.length - 40} more`);
   fail(`${problems.length} measurements overflow the screen width`);
 }
-console.log(`GREEN: no horizontal scroll at ${WIDTHS.join(' or ')} px over ${total} measurements`);
+console.log(`GREEN: laid out in the full width and no sideways scroll, not even by one pixel, at ${WIDTHS.join(' or ')} px over ${total} measurements`);
 process.exit(0);
