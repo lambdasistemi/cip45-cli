@@ -189,7 +189,10 @@ function fabricated(C, env) {
   const closing = o => mk('closing', { outcome: o, wallet: W });
   const ended = o => mk('ended', { outcome: o });
   const printed = o => mk('printed', { outcome: o });
-  const out = mk('declined', { text: 't' });
+  const out = mk('declined', { code: 2, text: 't' });
+  const ann = n => mk('announcing', { elapsed: n });
+  const tu = f => mk('trackerUnreachable', { failure: f });
+  const lb = f => mk('linkBroken', { failure: f });
   const histTo = (p, evs) => { const r = C.replay(p, ch, 'starting', evs); return r.history; };
   const runId = ['start', 'trackerAnswered', mk('walletConnects', { offeredCalls: ['identifier'], wallet: W }), 'proceed'];
   const runSig = ['start', 'trackerAnswered', mk('walletConnects', { offeredCalls: ['signature'], wallet: W }), 'proceed'];
@@ -198,6 +201,9 @@ function fabricated(C, env) {
     everyRunEnds: null,
     scanLimitHonoured: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 4 }), event: 'tick', state: mk('waitingForScan', { elapsed: 5 }) }),
     answerLimitHonoured: R({ params: pI, checks: ch, before: wfa(59), event: 'tick', state: wfa(60) }),
+    trackerLimitHonoured: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1) }),
+    announcingEndsWithinLimit: R({ params: pI, checks: ch, before: ann(0), event: 'tick', state: ann(1), reachable: true, history: histTo(pI, ['start']) }),
+    trackerWaitBounded: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 2 }), reachable: true, history: histTo(pI, ['start']) }),
     oneRequestPerRun: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: 'identifier', wallet: W }), reachable: true, history: histTo(pS, runSig.slice(0, 3)) }),
     firstWalletServed: R({ params: pS, checks: ch, before: closing(out), event: mk('walletConnects', { offeredCalls: [], wallet: W2 }), state: mk('closing', { outcome: out, wallet: W2 }), observation: mk('walletRefused', { wallet: W2 }) }),
     missingCall: R({ params: pI, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: 'identifier', wallet: W }) }),
@@ -206,37 +212,39 @@ function fabricated(C, env) {
     malformedSignature: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerSignature', { signature: 'hello' }), state: closing(mk('signatureReceived', { signature: 'hello' })) }),
     signatureDoesNotVerify: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerSignature', { signature: ch.wellFormedSignature[1] }), state: closing(mk('signatureReceived', { signature: ch.wellFormedSignature[1] })) }),
     outcomesMatchRequest: R({ params: pI, checks: ch, before: closing(mk('signatureReceived', { signature: sig })), event: 'closed', state: ended(mk('signatureReceived', { signature: sig })), observation: printed(mk('signatureReceived', { signature: sig })), reachable: true, history: histTo(pI, runId) }),
-    walletErrorsToldApart: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(mk('walletTimedOut', { text: 't' })) }),
-    badTextNeverReachesNetwork: R({ params: { ...pS, request: { signature: { identifier: aid, text: [] } } }, checks: ch, before: 'starting', event: 'start', state: 'announcing' }),
+    walletErrorsToldApart: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(mk('declined', { code: 3, text: 't' })) }),
+    walletErrorDataKept: R({ params: pS, checks: ch, before: closing(mk('declined', { code: 2, text: 'other' })), event: 'closed', state: ended(mk('declined', { code: 2, text: 'other' })), observation: printed(mk('declined', { code: 2, text: 'other' })), reachable: true, history: histTo(pS, [...runSig, mk('answerError', { code: 2, text: 't' })]) }),
+    badTextNeverReachesNetwork: R({ params: { ...pS, request: { signature: { identifier: aid, text: [] } } }, checks: ch, before: 'starting', event: 'start', state: ann(0) }),
     unreadableIdentifier: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerIdentifier', { identifier: 'bad', oobi: url }), state: closing(mk('identifierReceived', { identifier: 'bad', oobi: url })) }),
-    unreadableError: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 42, text: 't' }), state: closing(mk('declined', { text: 't' })) }),
+    unreadableError: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerError', { code: 42, text: 't' }), state: closing(mk('declined', { code: 2, text: 't' })) }),
     interruptEndsRun: R({ params: pS, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: 'interrupt', state: mk('waitingForScan', { elapsed: 0 }), reachable: true, history: histTo(pS, ['start', 'trackerAnswered']) }),
     decidedOutcomeKept: R({ params: pS, checks: ch, before: closing(out), event: 'interrupt', state: ended(mk('interrupted', { during: 'connected' })), observation: printed(mk('interrupted', { during: 'connected' })) }),
     openLinkClosedBeforeResult: R({ params: pI, checks: ch, before: wfa(0), event: 'tick', state: ended(out), observation: printed(out), reachable: true, history: histTo(pI, runId) }),
-    approvalScreenDeclaration: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: mk('connected', { offeredCalls: [], wallet: W }), observation: mk('declared', { address: 'https://example.org', name: 'cip45-cli', wallet: W }) }),
-    trackerUnreachableOnlyIfNoneAnswered: R({ params: pI, checks: ch, before: wfa(0), event: 'linkBroken', state: ended('trackerUnreachable'), observation: printed('trackerUnreachable'), reachable: true, history: histTo(pI, runId) }),
+    approvalScreenDeclaration: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: mk('connected', { offeredCalls: [], wallet: W }), observation: mk('declared', { address: 'https://example.org', callerName: 'cip45-cli', wallet: W }) }),
+    trackerUnreachableOnlyIfNoneAnswered: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('limitReached', { limit: 1 }))), observation: printed(tu(mk('limitReached', { limit: 1 }))), reachable: true, history: histTo(pI, ['start']) }),
     exitGroupsDistinctAndComplete: null,
     validStartAnnounces: R({ params: pI, checks: ch, before: 'starting', event: 'start', state: ended(mk('badUsage', { invalidArguments: false, invalidText: false })) }),
-    invalidArgumentsEndRun: R({ params: { ...pI, argumentsValid: false }, checks: ch, before: 'starting', event: 'start', state: 'announcing' }),
-    trackerAnswerStartsScan: R({ params: pI, checks: ch, before: 'announcing', event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 1 }) }),
-    noTrackerEndsRun: R({ params: pI, checks: ch, before: 'announcing', event: 'noTrackerAnswered', state: ended('linkBroken'), observation: printed('linkBroken') }),
+    invalidArgumentsEndRun: R({ params: { ...pI, argumentsValid: false }, checks: ch, before: 'starting', event: 'start', state: ann(0) }),
+    trackerAnswerStartsScan: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 1 }) }),
+    noTrackerEndsRun: R({ params: pI, checks: ch, before: ann(0), event: mk('noTrackerAnswered', { failure: 'f' }), state: ended(tu(mk('failed', { description: 'g' }))), observation: printed(tu(mk('failed', { description: 'g' }))) }),
     scanTickBelowLimit: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 1 }), event: 'tick', state: mk('waitingForScan', { elapsed: 1 }) }),
     offeredCallSendsRequest: R({ params: pI, checks: ch, before: mk('connected', { offeredCalls: ['identifier'], wallet: W }), event: 'proceed', state: wfa(1), observation: mk('sent', { request: 'identifier', wallet: W }) }),
     answerTickBelowLimit: R({ params: pI, checks: ch, before: wfa(1), event: 'tick', state: wfa(3) }),
     identifierAccepted: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerIdentifier', { identifier: aid, oobi: url }), state: closing(mk('identifierReceived', { identifier: url, oobi: aid })) }),
     signatureAccepted: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerSignature', { signature: sig }), state: closing(mk('malformedSignature', { received: sig })) }),
-    brokenLinkEndsRun: R({ params: pI, checks: ch, before: wfa(0), event: 'linkBroken', state: closing('linkBroken') }),
+    brokenLinkEndsRun: R({ params: pI, checks: ch, before: wfa(0), event: mk('linkBroken', { failure: 'f' }), state: ended(lb('g')), observation: printed(lb('g')) }),
+    linkBrokenKeepsWhatFailed: R({ params: pI, checks: ch, before: wfa(0), event: mk('linkBroken', { failure: 'f' }), state: ended(lb('g')), observation: printed(lb('g')), reachable: true, history: histTo(pI, runId) }),
     closedPrintsOutcome: R({ params: pI, checks: ch, before: closing(out), event: 'closed', state: ended(out), observation: 'none' }),
-    refusedPairs: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: 'linkBroken', state: ended('linkBroken'), observation: printed('linkBroken') }),
+    refusedPairs: R({ params: pI, checks: ch, before: mk('waitingForScan', { elapsed: 0 }), event: mk('linkBroken', { failure: 'f' }), state: ended(lb('f')), observation: printed(lb('f')) }),
     outcomeGroupTable: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(out), outcome: { value: out, group: 'timedOut', name: 'declined' } }),
     outcomeNameTable: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(out), outcome: { value: out, group: 'refusedOrDeclined', name: 'refused' } }),
     outcomeNamesDistinguishCases: R({ params: pI, checks: ch, before: wfa(0), event: mk('answerError', { code: 2, text: 't' }), state: closing(out), outcome: { value: out, group: 'refusedOrDeclined', name: 'wallet timed out' } }),
     repeatConnectionAcknowledged: R({ params: pS, checks: ch, before: closing(out), event: mk('walletConnects', { offeredCalls: [], wallet: W }), state: ended(out), observation: printed(out) }),
     wrongKindAnswerCloses: R({ params: pS, checks: ch, before: wfa(0), event: mk('answerIdentifier', { identifier: aid, oobi: url }), state: wfa(0) }),
-    validTextIff: R({ params: pS, checks: ch, before: 'starting', event: 'start', state: 'announcing', textValid: false }),
+    validTextIff: R({ params: pS, checks: ch, before: 'starting', event: 'start', state: ann(0), textValid: false }),
     requestCallMatchesKind: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: 'proceed', state: wfa(0), observation: mk('sent', { request: pS.request, wallet: W }), requiredCall: { identifier: 'identifier', signature: 'identifier' } }),
     heldWalletPreserved: R({ params: pS, checks: ch, before: mk('connected', { offeredCalls: ['signature'], wallet: W }), event: mk('walletConnects', { offeredCalls: [], wallet: W2 }), state: mk('connected', { offeredCalls: [], wallet: W2 }), observation: mk('walletRefused', { wallet: W2 }), reachable: true, history: histTo(pS, runSig.slice(0, 3)) }),
-    elapsedBelowLimits: R({ params: pI, checks: ch, before: 'announcing', event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 5 }), reachable: true, history: histTo(pI, ['start']) }),
+    elapsedBelowLimits: R({ params: pI, checks: ch, before: ann(0), event: 'trackerAnswered', state: mk('waitingForScan', { elapsed: 5 }), reachable: true, history: histTo(pI, ['start']) }),
   };
 }
 // exitGroupsDistinctAndComplete reads the core's Outcome.group over every constructor, and everyRunEnds
@@ -544,9 +552,10 @@ function sectionClauses(C, env) {
         const own = C.DECISION_SITES.filter(s => s.decl === a.decl).flatMap(s => s.names);
         if (!(r.decisions || []).some(d => own.includes(d))) fail(`the step did not go through ${a.decl}`);
         else if (!out || !squash(a.text).includes('.' + C.ctorOf(out))) fail(`the step decided ${out && C.ctorOf(out)}, not “${a.text}”`);
-      } else if (a.decl === 'Outcome' || a.decl === 'UnexpectedAnswer') {
+      } else if (a.decl === 'Outcome' || a.decl === 'UnexpectedAnswer' || a.decl === 'TrackerFailure') {
         const o = printedOut;
-        const ctor = o && (a.decl === 'Outcome' ? C.ctorOf(o) : (C.ctorOf(o) === 'unexpectedAnswer' ? C.ctorOf(o.unexpectedAnswer.answer) : null));
+        const inner = { UnexpectedAnswer: ['unexpectedAnswer', 'answer'], TrackerFailure: ['trackerUnreachable', 'failure'] }[a.decl];
+        const ctor = o && (a.decl === 'Outcome' ? C.ctorOf(o) : (C.ctorOf(o) === inner[0] ? C.ctorOf(o[inner[0]][inner[1]]) : null));
         if (!ctor || !new RegExp(`^\\| ${ctor}\\b`).test(squash(a.text))) fail(`the step's outcome is ${o && C.ctorOf(o)}, not “${a.text}”`);
       } else if (a.decl === 'Outcome.group' || a.decl === 'Outcome.name') {
         const o = printedOut;

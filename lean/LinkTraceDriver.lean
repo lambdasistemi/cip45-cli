@@ -102,7 +102,7 @@ def storyChecks : ChecksJ :=
 def emptyChecks : ChecksJ := ⟨[], [], [], []⟩
 
 def baseId : ParamsJ :=
-  { request := .identifier, argumentsValid := true, scanLimit := 3, answerLimit := 3, trackerLimit := 3,
+  { request := .identifier, argumentsValid := true, scanLimit := 4, answerLimit := 5, trackerLimit := 3,
     expectedKey := none, callerName := none, trackers := ["wss://tracker-a.example"] }
 def baseSig : ParamsJ := { baseId with request := .signature aid textBytes, expectedKey := some key, callerName := some "caller" }
 
@@ -124,12 +124,13 @@ def outcomes : List Outcome :=
 
 def calls : List (List Call) := [[], [.identifier], [.signature], [.identifier, .signature]]
 
-def states (lim : Nat) : List State :=
+/-- Each clock at zero, two below, one below and at its own limit. -/
+def states (tracker scan answer : Nat) : List State :=
   [.starting] ++
-  [0, lim - 2, lim - 1, lim].map .announcing ++
-  [0, lim - 2, lim - 1, lim].map .waitingForScan ++
+  [0, tracker - 2, tracker - 1, tracker].map .announcing ++
+  [0, scan - 2, scan - 1, scan].map .waitingForScan ++
   calls.map (.connected phone) ++
-  [0, lim - 2, lim - 1, lim].map (.waitingForAnswer phone) ++
+  [0, answer - 2, answer - 1, answer].map (.waitingForAnswer phone) ++
   outcomes.map (.closing phone) ++
   [.ended (.declined 2 "no"), .ended (.linkBroken "connection closed")]
 
@@ -206,7 +207,7 @@ def main : IO Unit := do
   for (pj, pi) in gp.zipIdx do
     let p ← IO.ofExcept pj.toParams
     let crossed := pi < 2 || pi == 5 || pi == 6
-    let sts := if crossed then states (if pi == 6 then 9007199254740991 else if pi == 5 then 2 else 3) else [.starting]
+    let sts := if crossed then states pj.trackerLimit pj.scanLimit pj.answerLimit else [.starting]
     let evs := if crossed then events else [.start, .interrupt, .tick]
     for s in sts do
       for e in evs do

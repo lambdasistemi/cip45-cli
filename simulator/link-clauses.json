@@ -216,7 +216,7 @@
    "clause": "Veridian shows the approval screen with the name the calling program passed",
    "kind": "observation",
    "decl": "step",
-   "text": "(.declared w (p.declaredName.getD \"cip45-cli\")",
+   "text": "(.declared w (p.callerName.getD \"cip45-cli\")",
    "match": {
     "branch": "trunk",
     "step": 2
@@ -239,7 +239,7 @@
    "clause": "\"cip45-cli\" when it passed none",
    "kind": "observation",
    "decl": "step",
-   "text": "(.declared w (p.declaredName.getD \"cip45-cli\")",
+   "text": "(.declared w (p.callerName.getD \"cip45-cli\")",
    "match": {
     "branch": "no-name",
     "step": 2
@@ -349,9 +349,84 @@
    }
   },
   {
+   "id": "sign.exact-bytes-sent",
+   "story": 2,
+   "clause": "Veridian signs with the identifier's current key over the exact UTF-8 bytes of the text",
+   "kind": "observation",
+   "decl": "step",
+   "text": "(.sent w p.request)",
+   "match": {
+    "branch": "trunk",
+    "step": 3
+   }
+  },
+  {
+   "id": "sign.signs-on-phone",
+   "story": 2,
+   "clause": "Veridian signs with the identifier's current key over the exact UTF-8 bytes of the text",
+   "kind": "omission",
+   "source": "outside",
+   "note": "The signing happens on the phone. The Lean sends the request with the text as the exact bytes (Request.signature identifier text) and knows no key state, so which key Veridian signs with is outside it."
+  },
+  {
+   "id": "sign.shape-checked",
+   "story": 2,
+   "clause": "cip45-cli always checks that the signature is well formed",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "!checks.wellFormedSignature signature",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.shape-checked-without-key",
+   "story": 2,
+   "clause": "cip45-cli always checks that the signature is well formed",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "!checks.wellFormedSignature signature",
+   "match": {
+    "branch": "no-key",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.shape-checked-theorem",
+   "story": 2,
+   "clause": "cip45-cli always checks that the signature is well formed",
+   "kind": "verdict",
+   "decl": "signatureChecked",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
+  },
+  {
+   "id": "sign.no-key-fetched",
+   "story": 2,
+   "clause": "and never fetches a key itself",
+   "kind": "omission",
+   "source": "not modelled",
+   "note": "No event or observation of the Lean fetches anything: the only key step reads is Parameters.expectedKey. The clause holds without being stated."
+  },
+  {
+   "id": "sign.key-passed",
+   "story": 2,
+   "clause": "When the calling program passes the expected public key",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "some key",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
    "id": "sign.verifies",
    "story": 2,
-   "clause": "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key",
+   "clause": "cip45-cli verifies the signature with it over those bytes",
    "kind": "guard",
    "decl": "checkSignature",
    "text": "checks.verifies key text signature",
@@ -363,7 +438,7 @@
   {
    "id": "sign.verifies-theorem",
    "story": 2,
-   "clause": "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key",
+   "clause": "cip45-cli verifies the signature with it over those bytes",
    "kind": "verdict",
    "decl": "signatureChecked",
    "match": {
@@ -372,29 +447,29 @@
    }
   },
   {
-   "id": "sign.current-key",
+   "id": "sign.verification-abstract",
    "story": 2,
-   "clause": "The signature verifies over the exact UTF-8 bytes of the text with the identifier's current key",
+   "clause": "cip45-cli verifies the signature with it over those bytes",
    "kind": "omission",
-   "source": "disagreement",
-   "note": "The Lean verifies with the key the caller passes (Parameters.expectedKey), not with the identifier’s current key, and only when one is passed; it knows no key state."
+   "source": "outside",
+   "note": "Checks.verifies is an abstract decision; the page decides it by each branch’s own table. The Lean guarantees that verification runs with the passed key over the exact request bytes."
   },
   {
-   "id": "sign.changed-character",
+   "id": "sign.fails-not-printed",
    "story": 2,
-   "clause": "the same signature fails over a text with one changed character",
-   "kind": "guard",
+   "clause": "and does not print a signature that fails",
+   "kind": "post-state",
    "decl": "checkSignature",
-   "text": "checks.verifies key text signature",
+   "text": ".signatureDoesNotVerify key",
    "match": {
     "branch": "changed-text",
     "step": 4
    }
   },
   {
-   "id": "sign.changed-character-theorem",
+   "id": "sign.fails-not-printed-theorem",
    "story": 2,
-   "clause": "the same signature fails over a text with one changed character",
+   "clause": "and does not print a signature that fails",
    "kind": "verdict",
    "decl": "signatureDoesNotVerify",
    "match": {
@@ -403,12 +478,60 @@
    }
   },
   {
-   "id": "sign.changed-character-fails",
+   "id": "sign.none-passed",
    "story": 2,
-   "clause": "the same signature fails over a text with one changed character",
+   "clause": "When it passes none",
+   "kind": "guard",
+   "decl": "checkSignature",
+   "text": "none",
+   "match": {
+    "branch": "no-key",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.printed-unverified",
+   "story": 2,
+   "clause": "the chain checks the signature against the identifier's current key",
+   "kind": "post-state",
+   "decl": "checkSignature",
+   "text": "| none => .signatureReceived signature",
+   "match": {
+    "branch": "no-key",
+    "step": 4
+   }
+  },
+  {
+   "id": "sign.chain-checks",
+   "story": 2,
+   "clause": "the chain checks the signature against the identifier's current key",
    "kind": "omission",
    "source": "outside",
-   "note": "Checks.verifies is an abstract decision in the Lean. That a signature made over one text fails over a text with one changed character is a property of Ed25519 verification, outside the Lean; the page’s fork lists this signature as verifying for the original bytes only. The Lean guarantees that verification runs over the exact request bytes and that a failure is reported (signatureDoesNotVerify)."
+   "note": "The chain is outside the Lean. Without an expected key the Lean prints any signature its shape check accepts as signature received; the check against the identifier’s current key happens later, on chain (design decision “What is checked before a signature is printed”)."
+  },
+  {
+   "id": "sign.script-refuses",
+   "story": 2,
+   "clause": "for the Veridian-bound wallet the Cardano script refuses a signature that does not verify",
+   "kind": "omission",
+   "source": "outside",
+   "note": "The Cardano script of the Veridian-bound wallet is outside the Lean."
+  },
+  {
+   "id": "sign.builder-catches",
+   "story": 2,
+   "clause": "and a transaction builder that evaluates the script before submitting catches it without losing collateral",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Transaction building and collateral are outside the Lean."
+  },
+  {
+   "id": "sign.decision-link",
+   "story": 2,
+   "clause": "see [what is checked before a signature is printed](../design/decisions.md#what-is-checked-before-a-signature-is-printed)",
+   "kind": "omission",
+   "source": "outside",
+   "note": "A pointer to the design decision, not a claim of its own."
   },
   {
    "id": "decline.decline",
@@ -452,7 +575,7 @@
    "clause": "The calling program receives one JSON object naming the outcome \"declined\"",
    "kind": "post-state",
    "decl": "Outcome.name",
-   "text": ".declined _ => \"declined\"",
+   "text": ".declined .. => \"declined\"",
    "match": {
     "branch": "trunk",
     "step": 5
@@ -473,9 +596,12 @@
    "id": "decline.error-code-kept",
    "story": 3,
    "clause": "with Veridian's error code and text",
-   "kind": "omission",
-   "source": "disagreement",
-   "note": "Outcome.declined keeps only the text; the error code is not part of the outcome. Either the Lean drops it or the story over-promises."
+   "kind": "verdict",
+   "decl": "walletErrorDataKept",
+   "match": {
+    "branch": "trunk",
+    "step": 5
+   }
   },
   {
    "id": "decline.error-text-kept",
@@ -483,7 +609,7 @@
    "clause": "with Veridian's error code and text",
    "kind": "post-state",
    "decl": "walletError",
-   "text": ".declined text",
+   "text": ".declined 2 text",
    "match": {
     "branch": "trunk",
     "step": 4
@@ -495,7 +621,7 @@
    "clause": "no signature anywhere in it",
    "kind": "post-state",
    "decl": "Outcome",
-   "text": "| declined (text : String)",
+   "text": "| declined (code : Int) (text : String)",
    "match": {
     "branch": "trunk",
     "step": 5
@@ -520,7 +646,7 @@
    "clause": "and a non-zero exit status in the group \"refused or declined\"",
    "kind": "post-state",
    "decl": "Outcome.group",
-   "text": ".declined _ | .walletCouldNotSign _ => .refusedOrDeclined",
+   "text": ".declined .. | .walletCouldNotSign .. => .refusedOrDeclined",
    "match": {
     "branch": "trunk",
     "step": 5
@@ -603,7 +729,7 @@
    "clause": "and ends with a non-zero status in the group \"timed out\"",
    "kind": "post-state",
    "decl": "Outcome.group",
-   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut",
+   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut .. => .timedOut",
    "match": {
     "branch": "trunk",
     "step": 6
@@ -690,7 +816,7 @@
    "clause": "and ends in the same group",
    "kind": "post-state",
    "decl": "Outcome.group",
-   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut",
+   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut .. => .timedOut",
    "match": {
     "branch": "no-answer",
     "step": 4
@@ -726,7 +852,7 @@
    "clause": "the program prints the outcome \"wallet timed out\"",
    "kind": "post-state",
    "decl": "Outcome.name",
-   "text": ".walletTimedOut _ => \"wallet timed out\"",
+   "text": ".walletTimedOut .. => \"wallet timed out\"",
    "match": {
     "branch": "wallet-gave-up",
     "step": 3
@@ -736,9 +862,12 @@
    "id": "timeouts.wallet-code-kept",
    "story": 4,
    "clause": "with Veridian's error code and text",
-   "kind": "omission",
-   "source": "disagreement",
-   "note": "Outcome.walletTimedOut keeps only the text; the error code is not part of the outcome."
+   "kind": "verdict",
+   "decl": "walletErrorDataKept",
+   "match": {
+    "branch": "wallet-gave-up",
+    "step": 3
+   }
   },
   {
    "id": "timeouts.wallet-text-kept",
@@ -746,7 +875,7 @@
    "clause": "with Veridian's error code and text",
    "kind": "post-state",
    "decl": "walletError",
-   "text": ".walletTimedOut text",
+   "text": ".walletTimedOut 3 text",
    "match": {
     "branch": "wallet-gave-up",
     "step": 2
@@ -758,7 +887,7 @@
    "clause": "in the same group",
    "kind": "post-state",
    "decl": "Outcome.group",
-   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut",
+   "text": ".scanTimedOut _ | .answerTimedOut _ | .walletTimedOut .. => .timedOut",
    "match": {
     "branch": "wallet-gave-up",
     "step": 3
@@ -935,21 +1064,89 @@
    }
   },
   {
-   "id": "failures.tracker-unreachable",
+   "id": "failures.tracker-limit",
    "story": 6,
-   "clause": "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "guard",
+   "decl": "step",
+   "text": "n + 1 ≥ p.trackerLimit.val",
+   "match": {
+    "branch": "tracker-limit",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.tracker-limit-theorem",
+   "story": 6,
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "verdict",
+   "decl": "trackerLimitHonoured",
+   "match": {
+    "branch": "tracker-limit",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.tracker-clock-counts",
+   "story": 6,
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "guard",
+   "decl": "step",
+   "text": "n + 1 ≥ p.trackerLimit.val",
+   "match": {
+    "branch": "longer-tracker-limit",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.tracker-clock-counts-theorem",
+   "story": 6,
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "verdict",
+   "decl": "announcingEndsWithinLimit",
+   "match": {
+    "branch": "longer-tracker-limit",
+    "step": 1
+   }
+  },
+  {
+   "id": "failures.tracker-wait-bounded",
+   "story": 6,
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "verdict",
+   "decl": "trackerWaitBounded",
+   "match": {
+    "branch": "longer-tracker-limit",
+    "step": 3
+   }
+  },
+  {
+   "id": "failures.tracker-answers-late",
+   "story": 6,
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "verdict",
+   "decl": "trackerAnswerStartsScan",
+   "match": {
+    "branch": "late-tracker",
+    "step": 2
+   }
+  },
+  {
+   "id": "failures.none-answered",
+   "story": 6,
+   "clause": "When none of the trackers answers within the tracker limit",
    "kind": "observation",
    "decl": "step",
-   "text": "finish .trackerUnreachable",
+   "text": "finish (.trackerUnreachable (.failed failure))",
    "match": {
     "branch": "no-tracker",
     "step": 0
    }
   },
   {
-   "id": "failures.tracker-unreachable-theorem",
+   "id": "failures.none-answered-theorem",
    "story": 6,
-   "clause": "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "clause": "When none of the trackers answers within the tracker limit",
    "kind": "verdict",
    "decl": "noTrackerEndsRun",
    "match": {
@@ -958,9 +1155,40 @@
    }
   },
   {
-   "id": "failures.tracker-unreachable-only",
+   "id": "failures.tracker-limit-value",
    "story": 6,
-   "clause": "When none of the trackers can be reached, the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "clause": "When none of the trackers answers within the tracker limit",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Parameters.trackerLimit is a positive number of ticks with no default and no unit. The design leaves its value to the library, 15 seconds in the tracker client; the page plays one tick as one minute, so the stories pass a limit of one tick, and two branches pass three as a library caller may."
+  },
+  {
+   "id": "failures.tracker-unreachable-limit",
+   "story": 6,
+   "clause": "the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "kind": "observation",
+   "decl": "step",
+   "text": "finish (.trackerUnreachable (.limitReached p.trackerLimit.val))",
+   "match": {
+    "branch": "tracker-limit",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.tracker-unreachable-only-limit",
+   "story": 6,
+   "clause": "the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "kind": "verdict",
+   "decl": "trackerUnreachableOnlyIfNoneAnswered",
+   "match": {
+    "branch": "tracker-limit",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.tracker-unreachable-only-none",
+   "story": 6,
+   "clause": "the program prints one JSON object naming the outcome \"tracker unreachable\"",
    "kind": "verdict",
    "decl": "trackerUnreachableOnlyIfNoneAnswered",
    "match": {
@@ -969,12 +1197,91 @@
    }
   },
   {
+   "id": "failures.tracker-unreachable-name",
+   "story": 6,
+   "clause": "the program prints one JSON object naming the outcome \"tracker unreachable\"",
+   "kind": "post-state",
+   "decl": "Outcome.name",
+   "text": ".trackerUnreachable _ => \"tracker unreachable\"",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.says-tracker-limit",
+   "story": 6,
+   "clause": "each says what failed",
+   "kind": "post-state",
+   "decl": "TrackerFailure",
+   "text": "| limitReached (limit : Nat)",
+   "match": {
+    "branch": "tracker-limit",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.says-tracker-report",
+   "story": 6,
+   "clause": "each says what failed",
+   "kind": "post-state",
+   "decl": "TrackerFailure",
+   "text": "| failed (description : String)",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.says-tracker-outcome",
+   "story": 6,
+   "clause": "each says what failed",
+   "kind": "post-state",
+   "decl": "Outcome",
+   "text": "| trackerUnreachable (failure : TrackerFailure)",
+   "match": {
+    "branch": "no-tracker",
+    "step": 0
+   }
+  },
+  {
+   "id": "failures.says-link-outcome",
+   "story": 6,
+   "clause": "each says what failed",
+   "kind": "post-state",
+   "decl": "Outcome",
+   "text": "| linkBroken (failure : String)",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "failures.says-link-kept",
+   "story": 6,
+   "clause": "each says what failed",
+   "kind": "verdict",
+   "decl": "linkBrokenKeepsWhatFailed",
+   "match": {
+    "branch": "trunk",
+    "step": 4
+   }
+  },
+  {
+   "id": "failures.says-report-source",
+   "story": 6,
+   "clause": "each says what failed",
+   "kind": "omission",
+   "source": "outside",
+   "note": "What a report says is a string the event carries; the Lean leaves its wording to the tracker client and the transport (docstrings of noTrackerEndsRun and brokenLinkEndsRun). The page’s reports are made up."
+  },
+  {
    "id": "failures.link-broken",
    "story": 6,
    "clause": "when the link breaks before the answer, \"link broken\"",
    "kind": "observation",
    "decl": "step",
-   "text": "finish .linkBroken",
+   "text": "finish (.linkBroken failure)",
    "match": {
     "branch": "trunk",
     "step": 4
@@ -994,10 +1301,10 @@
   {
    "id": "failures.both-group-link",
    "story": 6,
-   "clause": "both end with a non-zero status in the group \"link or network failure\"",
+   "clause": "and both end with a non-zero status in the group \"link or network failure\"",
    "kind": "post-state",
    "decl": "Outcome.group",
-   "text": ".trackerUnreachable | .linkBroken => .linkOrNetworkFailure",
+   "text": ".trackerUnreachable _ | .linkBroken _ => .linkOrNetworkFailure",
    "match": {
     "branch": "trunk",
     "step": 4
@@ -1006,10 +1313,10 @@
   {
    "id": "failures.both-group-tracker",
    "story": 6,
-   "clause": "both end with a non-zero status in the group \"link or network failure\"",
+   "clause": "and both end with a non-zero status in the group \"link or network failure\"",
    "kind": "post-state",
    "decl": "Outcome.group",
-   "text": ".trackerUnreachable | .linkBroken => .linkOrNetworkFailure",
+   "text": ".trackerUnreachable _ | .linkBroken _ => .linkOrNetworkFailure",
    "match": {
     "branch": "no-tracker",
     "step": 0
@@ -1018,7 +1325,7 @@
   {
    "id": "failures.both-non-zero",
    "story": 6,
-   "clause": "both end with a non-zero status in the group \"link or network failure\"",
+   "clause": "and both end with a non-zero status in the group \"link or network failure\"",
    "kind": "omission",
    "source": "outside",
    "note": "Exit statuses are numbers chosen outside the Lean; the Lean has only the group (Outcome.group). Zero for the success group and non-zero for the others is the stories’ mapping."
