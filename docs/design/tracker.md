@@ -77,7 +77,7 @@ Once any tracker has answered, losing every connection is no longer a result. Th
 | reconnect delay | 0.25 to 5 seconds | the pause before reconnecting a failed tracker |
 | announce interval | chosen by the tracker | the time between announces on one connection |
 
-The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. Revision 2 of the formal model has a limit on the wait for the trackers, whose value belongs to the library; whether the announce limit is that limit is not decided. None of the other values is visible in the formal model.
+The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. Revision 2 of the formal model has a limit on the wait for the trackers, whose value belongs to the library; whether the announce limit is that limit is not decided ([issue 52](https://github.com/lambdasistemi/cip45-cli/issues/52)). None of the other values is visible in the formal model.
 
 ## How it is tested
 

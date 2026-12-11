@@ -68,12 +68,12 @@
     "text" : "A table with 5 rows is shown here.",
     "pause" : 400
   }, {
-    "text" : "The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. Revision 2 of the formal model has a limit on the wait for the trackers, whose value belongs to the library; whether the announce limit is that limit is not decided. None of the other values is visible in the formal model.",
+    "text" : "The values are arguments of the library, so tests can shorten them; the program uses the defaults and they are not command-line parameters. Revision 2 of the formal model has a limit on the wait for the trackers, whose value belongs to the library; whether the announce limit is that limit is not decided (issue 52). None of the other values is visible in the formal model.",
     "pause" : 400
   } ],
   "_source" : {
     "file" : "tracker.md",
-    "sha256" : "762c1194669e39fabfe97463630f1250fa90a7555355f59e4c5cde1f12536156"
+    "sha256" : "6180828c43abc94dbf1bea1cf00a73219fdb66e3e3822b1698ae99ba3751cf6c"
   },
   "offers-and-answers" : [ {
     "text" : "Offers and answers.",

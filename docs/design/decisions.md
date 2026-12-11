@@ -212,6 +212,8 @@ The owner: "ok"
 
 Meaning: the wait for the trackers is bounded, like the wait for the scan and the wait for the answer. While announcing, the run counts the steps of its clock; when the limit passes before any tracker answers, the run ends with "tracker unreachable", which then carries the limit as what failed. The value of the limit belongs to the library, 15 seconds in the tracker client; the design states only that a positive limit exists and is honoured. Ctrl-C still ends the run at any point.
 
+Still open: whether the 15 seconds of the tracker client is this limit or only the limit for one tracker to answer one announce, and so which "tracker unreachable" ending it gives ([issue 52](https://github.com/lambdasistemi/cip45-cli/issues/52)).
+
 ## A new address for every run is tested on the program
 
 Decided on 2026-12-11.
