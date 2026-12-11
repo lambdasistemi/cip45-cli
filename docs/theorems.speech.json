@@ -1,95 +1,95 @@
 {
   "reading-the-statements": [
     {
-      "text": "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. The statements build with placeholders for their proofs.",
+      "text": "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. Every statement is proved in Lean, and the build contains no placeholder proofs.",
       "pause": 400
     },
     {
-      "text": "Exactly one outcome. One JSON object for every outcome.",
+      "text": "Exactly one outcome. One JSON object for every outcome. Proved.",
       "pause": 300
     },
     {
-      "text": "Every run ends. Both waits are bounded by command-line parameters.",
+      "text": "Every run ends. Both waits are bounded by command-line parameters. Proved.",
       "pause": 300
     },
     {
-      "text": "Scan limit honoured. Both waits are bounded by command-line parameters.",
+      "text": "Scan limit honoured. Both waits are bounded by command-line parameters. Proved.",
       "pause": 300
     },
     {
-      "text": "Answer limit honoured. Both waits are bounded by command-line parameters.",
+      "text": "Answer limit honoured. Both waits are bounded by command-line parameters. Proved.",
       "pause": 300
     },
     {
-      "text": "One request per run. One scan carries one request.",
+      "text": "One request per run. One scan carries one request. Proved.",
       "pause": 300
     },
     {
-      "text": "First wallet served. The first wallet that connects is served.",
+      "text": "First wallet served. The first wallet that connects is served. Proved.",
       "pause": 300
     },
     {
-      "text": "Missing call. One JSON object for every outcome.",
+      "text": "Missing call. One JSON object for every outcome. Proved.",
       "pause": 300
     },
     {
-      "text": "Success only with result. One JSON object for every outcome.",
+      "text": "Success only with result. One JSON object for every outcome. Proved.",
       "pause": 300
     },
     {
-      "text": "Signature checked. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
+      "text": "Signature checked. What is checked before a signature is printed. Exit status groups for the failures of a signature request. Proved.",
       "pause": 300
     },
     {
-      "text": "Malformed signature. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
+      "text": "Malformed signature. What is checked before a signature is printed. Exit status groups for the failures of a signature request. Proved.",
       "pause": 300
     },
     {
-      "text": "Signature does not verify. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
+      "text": "Signature does not verify. What is checked before a signature is printed. Exit status groups for the failures of a signature request. Proved.",
       "pause": 300
     },
     {
-      "text": "Outcomes match request. One scan carries one request.",
+      "text": "Outcomes match request. One scan carries one request. Proved.",
       "pause": 300
     },
     {
-      "text": "Wallet errors told apart. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
+      "text": "Wallet errors told apart. One JSON object for every outcome. Exit status groups for the failures of a signature request. Proved.",
       "pause": 300
     },
     {
-      "text": "Bad text never reaches network. The text to sign comes on standard input.",
+      "text": "Bad text never reaches network. The text to sign comes on standard input. Proved.",
       "pause": 300
     },
     {
-      "text": "Unreadable identifier. An answer the program cannot read.",
+      "text": "Unreadable identifier. An answer the program cannot read. Proved.",
       "pause": 300
     },
     {
-      "text": "Unreadable error. An answer the program cannot read.",
+      "text": "Unreadable error. An answer the program cannot read. Proved.",
       "pause": 300
     },
     {
-      "text": "Interrupt ends run. Both waits are bounded by command-line parameters.",
+      "text": "Interrupt ends run. Both waits are bounded by command-line parameters. Proved.",
       "pause": 300
     },
     {
-      "text": "Decided outcome kept. Once the result is in, it is kept.",
+      "text": "Decided outcome kept. Once the result is in, it is kept. Proved.",
       "pause": 300
     },
     {
-      "text": "Open link closed before result. One scan carries one request.",
+      "text": "Open link closed before result. One scan carries one request. Proved.",
       "pause": 300
     },
     {
-      "text": "Approval screen declaration. The name shown on the approval screen.",
+      "text": "Approval screen declaration. The name shown on the approval screen. Proved.",
       "pause": 300
     },
     {
-      "text": "Tracker unreachable only if none answered. The trackers the program announces on.",
+      "text": "Tracker unreachable only if none answered. The trackers the program announces on. Proved.",
       "pause": 300
     },
     {
-      "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
+      "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request. Proved.",
       "pause": 300
     },
     {
@@ -99,87 +99,87 @@
   ],
   "steps-and-outcomes": [
     {
-      "text": "Valid arguments start the announcement. A signature request also needs nonempty UTF-8 text.",
+      "text": "Valid arguments start the announcement. A signature request also needs nonempty UTF-8 text. Proved.",
       "pause": 300
     },
     {
-      "text": "Invalid arguments end either request with bad usage. The outcome records separately whether the signature text was invalid.",
+      "text": "Invalid arguments end either request with bad usage. The outcome records separately whether the signature text was invalid. Proved.",
       "pause": 300
     },
     {
-      "text": "A tracker answer starts the scan wait at zero.",
+      "text": "A tracker answer starts the scan wait at zero. Proved.",
       "pause": 300
     },
     {
-      "text": "If no tracker answers, the run ends and prints tracker unreachable.",
+      "text": "If no tracker answers, the run ends and prints tracker unreachable. Proved.",
       "pause": 300
     },
     {
-      "text": "A tick below the scan limit advances the scan clock by one.",
+      "text": "A tick below the scan limit advances the scan clock by one. Proved.",
       "pause": 300
     },
     {
-      "text": "Proceeding with the offered call sends the requested operation to the connected wallet and starts its answer clock at zero.",
+      "text": "Proceeding with the offered call sends the requested operation to the connected wallet and starts its answer clock at zero. Proved.",
       "pause": 300
     },
     {
-      "text": "A tick below the answer limit keeps the same wallet and advances its clock by one.",
+      "text": "A tick below the answer limit keeps the same wallet and advances its clock by one. Proved.",
       "pause": 300
     },
     {
-      "text": "An identifier request closes with the returned identifier and OOBI when both checks pass.",
+      "text": "An identifier request closes with the returned identifier and OOBI when both checks pass. Proved.",
       "pause": 300
     },
     {
-      "text": "A signature request closes with the well-formed signature if the supplied key verifies it over the request bytes, or if no key was supplied.",
+      "text": "A signature request closes with the well-formed signature if the supplied key verifies it over the request bytes, or if no key was supplied. Proved.",
       "pause": 300
     },
     {
-      "text": "A broken link while connected or waiting for the answer ends the run and prints link broken.",
+      "text": "A broken link while connected or waiting for the answer ends the run and prints link broken. Proved.",
       "pause": 300
     },
     {
-      "text": "Finishing shutdown prints the outcome already held in Closing.",
+      "text": "Finishing shutdown prints the outcome already held in Closing. Proved.",
       "pause": 300
     },
     {
-      "text": "Every out-of-state input returns a refusal carrying the state and event, with no new state. Wrong-kind replies during the answer wait and connections during closing are handled inputs.",
+      "text": "Every out-of-state input returns a refusal carrying the state and event, with no new state. Wrong-kind replies during the answer wait and connections during closing are handled inputs. Proved.",
       "pause": 300
     },
     {
-      "text": "Every outcome has the exit status group listed in the lifecycle table, for every value of its data.",
+      "text": "Every outcome has the exit status group listed in the lifecycle table, for every value of its data. Proved.",
       "pause": 300
     },
     {
-      "text": "Every outcome has the exact JSON name listed in the lifecycle table, for every value of its data.",
+      "text": "Every outcome has the exact JSON name listed in the lifecycle table, for every value of its data. Proved.",
       "pause": 300
     },
     {
-      "text": "Two outcomes have the same JSON name exactly when they are the same kind of outcome. Their data can differ.",
+      "text": "Two outcomes have the same JSON name exactly when they are the same kind of outcome. Their data can differ. Proved.",
       "pause": 300
     },
     {
-      "text": "A repeat connection from the held address gets an acknowledgement and preserves the entire state, even with different wallet details.",
+      "text": "A repeat connection from the held address gets an acknowledgement and preserves the entire state, even with different wallet details. Proved.",
       "pause": 300
     },
     {
-      "text": "A reply of the other kind immediately closes the link with unexpected answer, carrying the signature or the identifier and OOBI exactly as received.",
+      "text": "A reply of the other kind immediately closes the link with unexpected answer, carrying the signature or the identifier and OOBI exactly as received. Proved.",
       "pause": 300
     },
     {
-      "text": "Signature text is valid exactly when its bytes are nonempty and decode as UTF-8.",
+      "text": "Signature text is valid exactly when its bytes are nonempty and decode as UTF-8. Proved.",
       "pause": 300
     },
     {
-      "text": "Each request requires its matching wallet call.",
+      "text": "Each request requires its matching wallet call. Proved.",
       "pause": 300
     },
     {
-      "text": "Once the run holds a wallet, every continuation keeps that wallet until the run ends.",
+      "text": "Once the run holds a wallet, every continuation keeps that wallet until the run ends. Proved.",
       "pause": 300
     },
     {
-      "text": "In every reachable scan or answer wait, elapsed time is strictly below that wait’s limit.",
+      "text": "In every reachable scan or answer wait, elapsed time is strictly below that wait’s limit. Proved.",
       "pause": 300
     },
     {
@@ -202,6 +202,6 @@
     }
   ],
   "_source": {
-    "sha256": "0c0e92a0b440d2b1bd754c1307ef6a4e42847a2941112911d39bcf50e5d2be67"
+    "sha256": "24993faf4b3d47027f2da1e2051b1437e9a4f9d435ed74770cf799711800d46d"
   }
 }
