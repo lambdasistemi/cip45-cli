@@ -1,6 +1,16 @@
 # Decisions
 
-**Status: accepted design.** This page records the owner's decisions as they were made; the accepted model, [`lean/Link`](https://github.com/lambdasistemi/cip45-cli/tree/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link) at commit `f8a646b`, states them, and [the theorems of the link](../theorems.md) name the decision each guarantee comes from. Nothing ships yet: no program or library is released.
+**Status: accepted design.** This page records the owner's decisions as they were made. The accepted model, [`lean/Link`](https://github.com/lambdasistemi/cip45-cli/tree/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link) at commit `f8a646b`, states what each decision means for one run, except where this list says otherwise, and [the theorems of the link](../theorems.md) name the decision each guarantee comes from. Nothing ships yet: no program or library is released.
+
+Where the model differs from a decision's recorded words, or does not state all of it:
+
+- [A new address for every run](#a-new-address-for-every-run) says the formal model treats the address as new for every run. It does not: the model never reads the run's seed, and whether it should is [issue 24](https://github.com/lambdasistemi/cip45-cli/issues/24).
+- [One JSON object for every outcome](#one-json-object-for-every-outcome) says the object carries Veridian's error code and text. The model's outcomes "declined", "wallet could not sign" and "wallet timed out" carry the text and no code ([issue 12](https://github.com/lambdasistemi/cip45-cli/issues/12)). The model names each outcome and its group; the fields of the object ([issue 22](https://github.com/lambdasistemi/cip45-cli/issues/22)), the number of each group's exit status ([issue 16](https://github.com/lambdasistemi/cip45-cli/issues/16)) and what goes to standard error are outside it.
+- [Both waits are bounded by command-line parameters](#both-waits-are-bounded-by-command-line-parameters): the model counts each limit in steps of its clock, and the defaults are in minutes; how long a step lasts is [issue 33](https://github.com/lambdasistemi/cip45-cli/issues/33).
+- [The text to sign comes on standard input](#the-text-to-sign-comes-on-standard-input): the model refuses an empty text, or one that is not valid UTF-8, before anything touches the network, but takes the text as given; standard input is outside it.
+- [The trackers the program announces on](#the-trackers-the-program-announces-on): the model states that the run ends with "tracker unreachable" only when no tracker answers. It never reads the tracker list; the default list, and the parameter that replaces it, are built by the tracker client ([issue 7](https://github.com/lambdasistemi/cip45-cli/issues/7)), and whether the wait for the trackers has a limit is [issue 23](https://github.com/lambdasistemi/cip45-cli/issues/23).
+- [What is checked before a signature is printed](#what-is-checked-before-a-signature-is-printed) and [An answer the program cannot read](#an-answer-the-program-cannot-read): the model states when each check is made and what follows from it, and takes the checks themselves (a well-formed identifier, an http or https address, a well-formed signature, a signature that verifies) as given.
+- [The transport of the first milestone](#the-transport-of-the-first-milestone) and [A library and a program on top of it](#a-library-and-a-program-on-top-of-it) lie outside a single run, as [the theorems of the link](../theorems.md#decisions-outside-a-single-run) say.
 
 ## Who this page is for
 
