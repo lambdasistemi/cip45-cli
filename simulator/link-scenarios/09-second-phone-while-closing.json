@@ -1,0 +1,529 @@
+{
+ "story": 9,
+ "title": "A second phone connects while the link is closing",
+ "heading": "A second phone connects while the link is closing",
+ "goal": "A second phone sees whether its scan was accepted, and the outcome decided with the first phone stands.",
+ "atoms": [
+  "second-phone.different-address",
+  "second-phone.refusal-seen",
+  "second-phone.refusal-theorem",
+  "second-phone.outcome-already-decided",
+  "second-phone.outcome-already-decided-theorem",
+  "second-phone.first-phone-held",
+  "second-phone.held-address",
+  "second-phone.acknowledgement",
+  "second-phone.acknowledgement-theorem",
+  "second-phone.same-outcome-kept",
+  "second-phone.same-outcome-printed"
+ ],
+ "params": {
+  "request": {
+   "signature": {
+    "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+    "text": [
+     80,
+     97,
+     121,
+     32,
+     49,
+     50,
+     46,
+     53,
+     32,
+     65,
+     68,
+     65,
+     32,
+     116,
+     111,
+     32,
+     116,
+     104,
+     101,
+     32,
+     116,
+     114,
+     101,
+     97,
+     115,
+     117,
+     114,
+     121
+    ]
+   }
+  },
+  "argumentsValid": true,
+  "scanLimit": 5,
+  "answerLimit": 60,
+  "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
+  "declaredName": "Veridian-bound wallet",
+  "trackers": [
+   "wss://tracker-a.example",
+   "wss://tracker-b.example"
+  ]
+ },
+ "checks": {
+  "wellFormedIdentifier": [
+   "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+  ],
+  "isHttpUrl": [
+   "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1"
+  ],
+  "wellFormedSignature": [
+   "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA",
+   "0BDx9eW3aLr8oY5qX2fS0uZ7vJ4pQ1bT6eG9hI3kL5mA8yD2wC0oN4rX7fS3uZ9vJ1pQ5bT8eG2hI6kL0mA4yD7wB"
+  ],
+  "verifies": [
+   {
+    "key": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
+    "text": [
+     80,
+     97,
+     121,
+     32,
+     49,
+     50,
+     46,
+     53,
+     32,
+     65,
+     68,
+     65,
+     32,
+     116,
+     111,
+     32,
+     116,
+     104,
+     101,
+     32,
+     116,
+     114,
+     101,
+     97,
+     115,
+     117,
+     114,
+     121
+    ],
+    "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "who": "caller",
+   "say": "A program asks for a signature.",
+   "event": "start",
+   "expect": {
+    "ok": true,
+    "state": "announcing",
+    "observation": "none",
+    "exhibits": [
+     "everyRunEnds",
+     "refusedPairs",
+     "validStartAnnounces",
+     "validTextIff"
+    ]
+   }
+  },
+  {
+   "who": "trackers",
+   "say": "A tracker answers the announcement; the QR code appears on the terminal.",
+   "event": "trackerAnswered",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 0
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "trackerAnswerStartsScan"
+    ]
+   }
+  },
+  {
+   "who": "phone",
+   "say": "You scan the QR code with your phone.",
+   "event": {
+    "walletConnects": {
+     "wallet": {
+      "address": "peer:4f1c2a",
+      "name": "Veridian"
+     },
+     "offeredCalls": [
+      "identifier",
+      "signature"
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "connected": {
+      "offeredCalls": [
+       "identifier",
+       "signature"
+      ],
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "declared": {
+      "address": "https://github.com/lambdasistemi/cip45-cli",
+      "name": "Veridian-bound wallet",
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "approvalScreenDeclaration",
+     "everyRunEnds",
+     "refusedPairs"
+    ]
+   }
+  },
+  {
+   "who": "program",
+   "say": "cip45-cli sends its one request over the link.",
+   "event": "proceed",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForAnswer": {
+      "elapsed": 0,
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "sent": {
+      "request": {
+       "signature": {
+        "identifier": "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4",
+        "text": [
+         80,
+         97,
+         121,
+         32,
+         49,
+         50,
+         46,
+         53,
+         32,
+         65,
+         68,
+         65,
+         32,
+         116,
+         111,
+         32,
+         116,
+         104,
+         101,
+         32,
+         116,
+         114,
+         101,
+         97,
+         115,
+         117,
+         114,
+         121
+        ]
+       }
+      },
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "heldWalletPreserved",
+     "offeredCallSendsRequest",
+     "oneRequestPerRun",
+     "refusedPairs",
+     "requestCallMatchesKind"
+    ]
+   }
+  },
+  {
+   "who": "phone",
+   "say": "You approve; the signature arrives and the link starts closing.",
+   "event": {
+    "answerSignature": {
+     "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "closing": {
+      "outcome": {
+       "signatureReceived": {
+        "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+       }
+      },
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "everyRunEnds",
+     "exitGroupsDistinctAndComplete",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "outcomeGroupTable",
+     "outcomeNameTable",
+     "outcomeNamesDistinguishCases",
+     "refusedPairs",
+     "signatureAccepted"
+    ]
+   }
+  },
+  {
+   "who": "phone2",
+   "say": "Someone scans the same QR code with a second phone.",
+   "event": {
+    "walletConnects": {
+     "wallet": {
+      "address": "peer:9b0277",
+      "name": "Veridian"
+     },
+     "offeredCalls": [
+      "identifier",
+      "signature"
+     ]
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "closing": {
+      "outcome": {
+       "signatureReceived": {
+        "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+       }
+      },
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "walletRefused": {
+      "wallet": {
+       "address": "peer:9b0277",
+       "name": "Veridian"
+      }
+     }
+    },
+    "exhibits": [
+     "everyRunEnds",
+     "firstWalletServed",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "refusedPairs"
+    ]
+   }
+  },
+  {
+   "who": "phone",
+   "say": "Your phone reconnects from its held address, under a new name.",
+   "event": {
+    "walletConnects": {
+     "wallet": {
+      "address": "peer:4f1c2a",
+      "name": "Veridian (renamed)"
+     },
+     "offeredCalls": []
+    }
+   },
+   "expect": {
+    "ok": true,
+    "state": {
+     "closing": {
+      "outcome": {
+       "signatureReceived": {
+        "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+       }
+      },
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian"
+      }
+     }
+    },
+    "observation": {
+     "alreadyConnected": {
+      "wallet": {
+       "address": "peer:4f1c2a",
+       "name": "Veridian (renamed)"
+      }
+     }
+    },
+    "exhibits": [
+     "everyRunEnds",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "refusedPairs",
+     "repeatConnectionAcknowledged"
+    ]
+   }
+  },
+  {
+   "who": "link",
+   "say": "The link closes; the program prints the signature received from the first phone.",
+   "event": "closed",
+   "expect": {
+    "ok": true,
+    "state": {
+     "ended": {
+      "outcome": {
+       "signatureReceived": {
+        "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+       }
+      }
+     }
+    },
+    "observation": {
+     "printed": {
+      "outcome": {
+       "signatureReceived": {
+        "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+       }
+      }
+     }
+    },
+    "exhibits": [
+     "closedPrintsOutcome",
+     "exactlyOneOutcome",
+     "exitGroupsDistinctAndComplete",
+     "heldWalletPreserved",
+     "oneRequestPerRun",
+     "openLinkClosedBeforeResult",
+     "outcomeGroupTable",
+     "outcomeNameTable",
+     "outcomeNamesDistinguishCases",
+     "outcomesMatchRequest",
+     "refusedPairs",
+     "signatureChecked",
+     "successOnlyWithResult"
+    ]
+   }
+  }
+ ],
+ "forks": [
+  {
+   "id": "answer-again",
+   "at": 4,
+   "title": "A second answer while closing is refused",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "A second signature arrives while the link is closing.",
+     "event": {
+      "answerSignature": {
+       "signature": "0BDx9eW3aLr8oY5qX2fS0uZ7vJ4pQ1bT6eG9hI3kL5mA8yD2wC0oN4rX7fS3uZ9vJ1pQ5bT8eG2hI6kL0mA4yD7wB"
+      }
+     },
+     "expect": {
+      "ok": false,
+      "reason": "event-outside-state",
+      "state": {
+       "closing": {
+        "outcome": {
+         "signatureReceived": {
+          "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "second-phone-early",
+   "at": 2,
+   "title": "The second phone scans while the first is connected",
+   "steps": [
+    {
+     "who": "phone2",
+     "say": "A second phone scans right after yours.",
+     "event": {
+      "walletConnects": {
+       "wallet": {
+        "address": "peer:9b0277",
+        "name": "Veridian"
+       },
+       "offeredCalls": [
+        "identifier",
+        "signature"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "connected": {
+        "offeredCalls": [
+         "identifier",
+         "signature"
+        ],
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "walletRefused": {
+        "wallet": {
+         "address": "peer:9b0277",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "everyRunEnds",
+       "firstWalletServed",
+       "heldWalletPreserved",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

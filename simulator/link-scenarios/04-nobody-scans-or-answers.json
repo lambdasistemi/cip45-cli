@@ -1,0 +1,595 @@
+{
+ "story": 4,
+ "title": "Nobody scans, or nobody answers",
+ "heading": "Nobody scans, or nobody answers",
+ "goal": "A forgotten QR code does not keep a session open: the run gives up at its limits.",
+ "atoms": [
+  "timeouts.scan-limit",
+  "timeouts.scan-limit-theorem",
+  "timeouts.five-minutes",
+  "timeouts.qr-removed",
+  "timeouts.scan-timed-out",
+  "timeouts.scan-timed-out-name",
+  "timeouts.scan-group",
+  "timeouts.scan-non-zero",
+  "timeouts.answer-limit",
+  "timeouts.answer-limit-theorem",
+  "timeouts.one-hour",
+  "timeouts.answer-timed-out",
+  "timeouts.answer-timed-out-decided",
+  "timeouts.answer-timed-out-name",
+  "timeouts.answer-group",
+  "timeouts.wallet-gives-up",
+  "timeouts.wallet-timed-out",
+  "timeouts.wallet-timed-out-name",
+  "timeouts.wallet-code-kept",
+  "timeouts.wallet-text-kept",
+  "timeouts.wallet-group"
+ ],
+ "params": {
+  "request": "identifier",
+  "argumentsValid": true,
+  "scanLimit": 5,
+  "answerLimit": 2,
+  "expectedKey": null,
+  "declaredName": null,
+  "trackers": [
+   "wss://tracker-a.example",
+   "wss://tracker-b.example"
+  ]
+ },
+ "checks": {
+  "wellFormedIdentifier": [
+   "EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4"
+  ],
+  "isHttpUrl": [
+   "http://keria.example:3902/oobi/EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4/agent/EBo1"
+  ],
+  "wellFormedSignature": [
+   "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA",
+   "0BDx9eW3aLr8oY5qX2fS0uZ7vJ4pQ1bT6eG9hI3kL5mA8yD2wC0oN4rX7fS3uZ9vJ1pQ5bT8eG2hI6kL0mA4yD7wB"
+  ],
+  "verifies": [
+   {
+    "key": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
+    "text": [
+     80,
+     97,
+     121,
+     32,
+     49,
+     50,
+     46,
+     53,
+     32,
+     65,
+     68,
+     65,
+     32,
+     116,
+     111,
+     32,
+     116,
+     104,
+     101,
+     32,
+     116,
+     114,
+     101,
+     97,
+     115,
+     117,
+     114,
+     121
+    ],
+    "signature": "0BCh8dV2zKq7nX4pW1eR9tY6uI3oP0aS5dF8gH2jK4lZ7xC1vB9nM3qW6eR2tY8uI0oP4aS7dF1gH5jK9lZ3xC6vA"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "who": "caller",
+   "say": "ckeri runs cip45-cli with the default scan limit of five minutes and an answer limit of two minutes on the command line.",
+   "event": "start",
+   "expect": {
+    "ok": true,
+    "state": "announcing",
+    "observation": "none",
+    "exhibits": [
+     "everyRunEnds",
+     "refusedPairs",
+     "validStartAnnounces"
+    ]
+   }
+  },
+  {
+   "who": "trackers",
+   "say": "A tracker answers the announcement; the QR code appears on the terminal.",
+   "event": "trackerAnswered",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 0
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "trackerAnswerStartsScan"
+    ]
+   }
+  },
+  {
+   "who": "clock",
+   "say": "A minute passes.",
+   "event": "tick",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 1
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "scanTickBelowLimit"
+    ]
+   }
+  },
+  {
+   "who": "clock",
+   "say": "A minute passes.",
+   "event": "tick",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 2
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "scanTickBelowLimit"
+    ]
+   }
+  },
+  {
+   "who": "clock",
+   "say": "A minute passes.",
+   "event": "tick",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 3
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "scanTickBelowLimit"
+    ]
+   }
+  },
+  {
+   "who": "clock",
+   "say": "A minute passes.",
+   "event": "tick",
+   "expect": {
+    "ok": true,
+    "state": {
+     "waitingForScan": {
+      "elapsed": 4
+     }
+    },
+    "observation": "none",
+    "exhibits": [
+     "elapsedBelowLimits",
+     "everyRunEnds",
+     "refusedPairs",
+     "scanTickBelowLimit"
+    ]
+   }
+  },
+  {
+   "who": "clock",
+   "say": "The fifth minute passes and nobody has scanned.",
+   "event": "tick",
+   "expect": {
+    "ok": true,
+    "state": {
+     "ended": {
+      "outcome": {
+       "scanTimedOut": {
+        "limit": 5
+       }
+      }
+     }
+    },
+    "observation": {
+     "printed": {
+      "outcome": {
+       "scanTimedOut": {
+        "limit": 5
+       }
+      }
+     }
+    },
+    "exhibits": [
+     "exactlyOneOutcome",
+     "exitGroupsDistinctAndComplete",
+     "outcomeGroupTable",
+     "outcomeNameTable",
+     "outcomeNamesDistinguishCases",
+     "outcomesMatchRequest",
+     "refusedPairs",
+     "scanLimitHonoured"
+    ]
+   }
+  }
+ ],
+ "forks": [
+  {
+   "id": "no-answer",
+   "at": 3,
+   "title": "Scanned, but the phone never answers: answer timed out",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "You scan late, in the third minute.",
+     "event": {
+      "walletConnects": {
+       "wallet": {
+        "address": "peer:4f1c2a",
+        "name": "Veridian"
+       },
+       "offeredCalls": [
+        "identifier",
+        "signature"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "connected": {
+        "offeredCalls": [
+         "identifier",
+         "signature"
+        ],
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "declared": {
+        "address": "https://github.com/lambdasistemi/cip45-cli",
+        "name": "cip45-cli",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "approvalScreenDeclaration",
+       "everyRunEnds",
+       "refusedPairs"
+      ]
+     }
+    },
+    {
+     "who": "program",
+     "say": "cip45-cli sends its one request over the link.",
+     "event": "proceed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForAnswer": {
+        "elapsed": 0,
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "sent": {
+        "request": "identifier",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "heldWalletPreserved",
+       "offeredCallSendsRequest",
+       "oneRequestPerRun",
+       "refusedPairs",
+       "requestCallMatchesKind"
+      ]
+     }
+    },
+    {
+     "who": "clock",
+     "say": "A minute passes.",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForAnswer": {
+        "elapsed": 1,
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "answerTickBelowLimit",
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "refusedPairs"
+      ]
+     }
+    },
+    {
+     "who": "clock",
+     "say": "The second minute without an answer passes.",
+     "event": "tick",
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "answerTimedOut": {
+          "limit": 2
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "answerLimitHonoured",
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "say": "The link closes; the program prints answer timed out.",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "answerTimedOut": {
+          "limit": 2
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "answerTimedOut": {
+          "limit": 2
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wallet-gave-up",
+   "at": 3,
+   "title": "Veridian itself gives up waiting for your approval",
+   "steps": [
+    {
+     "who": "phone",
+     "say": "You scan in the third minute.",
+     "event": {
+      "walletConnects": {
+       "wallet": {
+        "address": "peer:4f1c2a",
+        "name": "Veridian"
+       },
+       "offeredCalls": [
+        "identifier",
+        "signature"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "connected": {
+        "offeredCalls": [
+         "identifier",
+         "signature"
+        ],
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "declared": {
+        "address": "https://github.com/lambdasistemi/cip45-cli",
+        "name": "cip45-cli",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "approvalScreenDeclaration",
+       "everyRunEnds",
+       "refusedPairs"
+      ]
+     }
+    },
+    {
+     "who": "program",
+     "say": "cip45-cli sends its one request over the link.",
+     "event": "proceed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "waitingForAnswer": {
+        "elapsed": 0,
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": {
+       "sent": {
+        "request": "identifier",
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "exhibits": [
+       "elapsedBelowLimits",
+       "everyRunEnds",
+       "heldWalletPreserved",
+       "offeredCallSendsRequest",
+       "oneRequestPerRun",
+       "refusedPairs",
+       "requestCallMatchesKind"
+      ]
+     }
+    },
+    {
+     "who": "phone",
+     "say": "Veridian gives up waiting for you: error code 3.",
+     "event": {
+      "answerError": {
+       "code": 3,
+       "text": "Approval timed out"
+      }
+     },
+     "expect": {
+      "ok": true,
+      "state": {
+       "closing": {
+        "outcome": {
+         "walletTimedOut": {
+          "text": "Approval timed out"
+         }
+        },
+        "wallet": {
+         "address": "peer:4f1c2a",
+         "name": "Veridian"
+        }
+       }
+      },
+      "observation": "none",
+      "exhibits": [
+       "everyRunEnds",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "refusedPairs",
+       "walletErrorsToldApart"
+      ]
+     }
+    },
+    {
+     "who": "link",
+     "say": "The link closes; the program prints wallet timed out.",
+     "event": "closed",
+     "expect": {
+      "ok": true,
+      "state": {
+       "ended": {
+        "outcome": {
+         "walletTimedOut": {
+          "text": "Approval timed out"
+         }
+        }
+       }
+      },
+      "observation": {
+       "printed": {
+        "outcome": {
+         "walletTimedOut": {
+          "text": "Approval timed out"
+         }
+        }
+       }
+      },
+      "exhibits": [
+       "closedPrintsOutcome",
+       "exactlyOneOutcome",
+       "exitGroupsDistinctAndComplete",
+       "heldWalletPreserved",
+       "oneRequestPerRun",
+       "openLinkClosedBeforeResult",
+       "outcomeGroupTable",
+       "outcomeNameTable",
+       "outcomeNamesDistinguishCases",
+       "outcomesMatchRequest",
+       "refusedPairs"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

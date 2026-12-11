@@ -1,99 +1,45 @@
 {
-  "reading-the-statements": [
-    {
-      "text": "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. The statements build with placeholders for their proofs.",
-      "pause": 400
-    },
-    {
-      "text": "Exactly one outcome. One JSON object for every outcome.",
-      "pause": 300
-    },
-    {
-      "text": "Every run ends. Both waits are bounded by command-line parameters.",
-      "pause": 300
-    },
-    {
-      "text": "Scan limit honoured. Both waits are bounded by command-line parameters.",
-      "pause": 300
-    },
-    {
-      "text": "Answer limit honoured. Both waits are bounded by command-line parameters.",
-      "pause": 300
-    },
-    {
-      "text": "One request per run. One scan carries one request.",
-      "pause": 300
-    },
-    {
-      "text": "First wallet served. The first wallet that connects is served.",
-      "pause": 300
-    },
-    {
-      "text": "Missing call. One JSON object for every outcome.",
-      "pause": 300
-    },
-    {
-      "text": "Success only with result. One JSON object for every outcome.",
-      "pause": 300
-    },
-    {
-      "text": "Signature checked. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
-      "pause": 300
-    },
-    {
-      "text": "Malformed signature. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
-      "pause": 300
-    },
-    {
-      "text": "Signature does not verify. What is checked before a signature is printed. Exit status groups for the failures of a signature request.",
-      "pause": 300
-    },
-    {
-      "text": "Outcomes match request. One scan carries one request.",
-      "pause": 300
-    },
-    {
-      "text": "Wallet errors told apart. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
-      "pause": 300
-    },
-    {
-      "text": "Bad text never reaches network. The text to sign comes on standard input.",
-      "pause": 300
-    },
-    {
-      "text": "Unreadable identifier. An answer the program cannot read.",
-      "pause": 300
-    },
-    {
-      "text": "Unreadable error. An answer the program cannot read.",
-      "pause": 300
-    },
-    {
-      "text": "Interrupt ends run. Both waits are bounded by command-line parameters.",
-      "pause": 300
-    },
-    {
-      "text": "Decided outcome kept. Once the result is in, it is kept.",
-      "pause": 300
-    },
-    {
-      "text": "Open link closed before result. One scan carries one request.",
-      "pause": 300
-    },
-    {
-      "text": "Approval screen declaration. The name shown on the approval screen.",
-      "pause": 300
-    },
-    {
-      "text": "Tracker unreachable only if none answered. The trackers the program announces on.",
-      "pause": 300
-    },
-    {
-      "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
-      "pause": 300
-    }
-  ],
-  "_source": {
-    "sha256": "da9fa50975ba5821f8537d82dabcfdc3c38ea4e30739e69d469284f414203706"
+  "reading-the-statements" : [ {
+    "text" : "Reading the statements.",
+    "pause" : 500
+  }, {
+    "text" : "The Lean model follows one run from its arguments to its printed outcome. Each statement below names the decision it expresses. Every statement is proved in Lean, and the build contains no placeholder proofs.",
+    "pause" : 400
+  }, {
+    "text" : "A table with 22 rows is shown here.",
+    "pause" : 400
+  }, {
+    "text" : "When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.",
+    "pause" : 400
+  } ],
+  "steps-and-outcomes" : [ {
+    "text" : "Steps and outcomes.",
+    "pause" : 500
+  }, {
+    "text" : "The model's transition function, step, gives the inputs each state accepts. The lifecycle table gives the public names and groups.",
+    "pause" : 400
+  }, {
+    "text" : "A table with 21 rows is shown here.",
+    "pause" : 400
+  }, {
+    "text" : "Lean already requires the group function to return one group for each outcome. The group table specifies which group it returns. The distinctness and completeness statement also requires every group to occur and reserves success for the two results.",
+    "pause" : 400
+  } ],
+  "decisions-outside-a-single-run" : [ {
+    "text" : "Decisions outside a single run.",
+    "pause" : 500
+  }, {
+    "text" : "The transport of the first milestone. Tracker traffic, WebRTC and meerkat packets belong to the transport implementation. The model receives connection and answer events..",
+    "pause" : 300
+  }, {
+    "text" : "A library and a program on top of it. The library interface and its command-line wrapper belong to the implementation. Both use the same single-run behaviour..",
+    "pause" : 300
+  }, {
+    "text" : "A new address for every run. Each run starts in Starting with its own parameters. Generating a fresh seed, deriving an address and discarding the seed span the boundary of that run. The model takes the seed as input. Whether a new address for every run is a property the model should state is an open question..",
+    "pause" : 300
+  } ],
+  "_source" : {
+    "file" : "theorems.md",
+    "sha256" : "6d59e7c9e7c0191ce0efb15ab923598f378600562f57260ae01e979648e4e1a1"
   }
 }

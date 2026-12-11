@@ -25,7 +25,17 @@
     "text" : "When the wallet that connected does not offer the requested call, the program prints \"wrong wallet\" and ends in the group \"wrong wallet\"..",
     "pause" : 300
   }, {
-    "text" : "When the wallet answers with something the program cannot read (an error it does not know, or an identifier or OOBI address that is not well formed), the program prints \"unexpected answer\", with nothing presented as an identifier or a signature, and ends in the group \"wrong wallet\"..",
+    "text" : "When the wallet returns an unknown error, a malformed identifier or OOBI address, or a reply of the wrong kind, the program prints \"unexpected answer\", with nothing presented as an identifier or a signature, and ends in the group \"wrong wallet\"..",
+    "pause" : 300
+  } ],
+  "the-wallet-answers-a-different-question" : [ {
+    "text" : "The wallet answers a different question.",
+    "pause" : 500
+  }, {
+    "text" : "As the person at the terminal, if I ask for an identifier and the wallet sends a signature, or I ask for a signature and it sends an identifier and OOBI, I want to know as soon as the reply arrives.",
+    "pause" : 400
+  }, {
+    "text" : "The program immediately stops waiting and closes the link. The calling program receives one \"unexpected answer\" outcome containing the received data and an exit status in the \"wrong wallet\" group..",
     "pause" : 300
   } ],
   "a-wrong-signature-is-never-printed-as-a-signature" : [ {
@@ -52,7 +62,7 @@
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "41079b32a5043ae9bf489a964df5932af71581c144e036e3fbaf4eee72032ac1"
+    "sha256" : "cbbe598c287f5c6ed261ee6a49610f3b498c60dc3ab86d6dabd260a9bba99eff"
   },
   "nobody-scans-or-nobody-answers" : [ {
     "text" : "Nobody scans, or nobody answers.",
@@ -109,6 +119,19 @@
     "pause" : 300
   }, {
     "text" : "The calling program receives one JSON object naming the outcome \"declined\", with Veridian's error code and text, no signature anywhere in it, and a non-zero exit status in the group \"refused or declined\"..",
+    "pause" : 300
+  } ],
+  "a-second-phone-connects-while-the-link-is-closing" : [ {
+    "text" : "A second phone connects while the link is closing.",
+    "pause" : 500
+  }, {
+    "text" : "As the person holding a second phone, I want to see whether my scan was accepted when another phone has already answered.",
+    "pause" : 400
+  }, {
+    "text" : "If my phone connects from a different address during closing, I see the refusal on my phone. The calling program receives the outcome already decided with the first phone..",
+    "pause" : 300
+  }, {
+    "text" : "If the first phone connects again from its held address during closing, it sees an acknowledgement and the same outcome is kept..",
     "pause" : 300
   } ],
   "hand-over-the-identity-with-one-scan" : [ {

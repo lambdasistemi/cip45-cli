@@ -1,5 +1,7 @@
 # Threat model
 
+**Status: accepted design.** This page describes what the owner's decisions defend and what they accept. Two of its claims rest on points the accepted model does not state yet: that every run has a new address ([issue 24](https://github.com/lambdasistemi/cip45-cli/issues/24)), and that a tracker which delays the run ends it with "tracker unreachable", which needs a limit on the wait for the trackers ([issue 23](https://github.com/lambdasistemi/cip45-cli/issues/23)). Nothing ships yet: no program or library is released.
+
 ## Who this page is for
 
 You want to know what cip45-cli protects, against whom, and what it deliberately leaves to others. The page first lists every party that can see or touch a run, from the protocol as it ships (see [the link, as the program sees it](protocol.md)); then it states what the design defends and what it accepts, each tied to a decision.
@@ -38,7 +40,7 @@ Every meerkat packet after the handshake is signed by its sender and encrypted t
 - A signature request: the stranger reads the whole text and can return a signature made with their own keys. It fails the caller's key check when the caller passes the key (see [what is checked before a signature is printed](decisions.md#what-is-checked-before-a-signature-is-printed)) and fails on chain. The text is disclosed.
 - An identifier request: the stranger answers with an identifier and OOBI address of their choosing, and the calling program receives it as if it were the person's. A tool such as `ckeri` could then register that identifier, paying the deposit from the person's funds. This consequence is accepted by the decision.
 
-The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone.
+The person's own phone, scanning second, is refused by the program, so a lost race is visible on the phone even while the first link is closing. A repeat from the held address is acknowledged and keeps the decided outcome.
 
 **Every run adds an entry to Veridian's connection history.** Every run has a new address (see [a new address for every run](decisions.md#a-new-address-for-every-run)), so Veridian remembers each run as a separate connection. In exchange, a photo, screenshot or recording of an old QR code is useless, and no secret is ever written to disk.
 
