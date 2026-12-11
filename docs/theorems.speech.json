@@ -91,6 +91,10 @@
     {
       "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
       "pause": 300
+    },
+    {
+      "text": "When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.",
+      "pause": 400
     }
   ],
   "steps-and-outcomes": [
@@ -163,6 +167,22 @@
       "pause": 300
     },
     {
+      "text": "Signature text is valid exactly when its bytes are nonempty and decode as UTF-8.",
+      "pause": 300
+    },
+    {
+      "text": "Each request requires its matching wallet call.",
+      "pause": 300
+    },
+    {
+      "text": "Once the run holds a wallet, every continuation keeps that wallet until the run ends.",
+      "pause": 300
+    },
+    {
+      "text": "In every reachable scan or answer wait, elapsed time is strictly below that wait’s limit.",
+      "pause": 300
+    },
+    {
       "text": "Lean already requires the group function to return one group for each outcome. The group table specifies which group it returns. The distinctness and completeness statement also requires every group to occur and reserves success for the two results.",
       "pause": 400
     }
@@ -182,6 +202,6 @@
     }
   ],
   "_source": {
-    "sha256": "2a87c6fa29ffb59c143e36216ed8d81081e350c2fc244acbd8187eea387e6c13"
+    "sha256": "0c0e92a0b440d2b1bd754c1307ef6a4e42847a2941112911d39bcf50e5d2be67"
   }
 }

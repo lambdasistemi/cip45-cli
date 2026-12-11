@@ -87,5 +87,5 @@ As the person at the terminal, if I ask for an identifier and the wallet sends a
 
 As the person holding a second phone, I want to see whether my scan was accepted when another phone has already answered.
 
-- My phone connects from a different address during closing and sees a refusal. The calling program receives the outcome already decided with the first phone.
+- If my phone connects from a different address during closing, I see the refusal on my phone. The calling program receives the outcome already decided with the first phone.
 - If the first phone connects again from its held address during closing, it sees an acknowledgement and the same outcome is kept.

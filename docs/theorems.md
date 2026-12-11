@@ -29,6 +29,8 @@ The Lean model follows one run from its arguments to its printed outcome. Each s
 | [`trackerUnreachableOnlyIfNoneAnswered`](https://github.com/lambdasistemi/cip45-cli/blob/main/lean/Link/Statements.lean#L216) | [The trackers the program announces on](design/decisions.md#the-trackers-the-program-announces-on) |
 | [`exitGroupsDistinctAndComplete`](https://github.com/lambdasistemi/cip45-cli/blob/main/lean/Link/Statements.lean#L224) | [One JSON object for every outcome](design/decisions.md#one-json-object-for-every-outcome) · [Exit status groups for the failures of a signature request](design/decisions.md#exit-status-groups-for-the-failures-of-a-signature-request) |
 
+When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.
+
 ## Steps and outcomes
 
 The [transition table](https://github.com/lambdasistemi/cip45-cli/issues/3) gives the inputs for each state. The [lifecycle table](design/lifecycle.md#every-outcome) gives the public names and groups.
