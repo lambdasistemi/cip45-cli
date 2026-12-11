@@ -280,6 +280,10 @@ function sectionBoundary(C, env) {
     ['params.scanLimit', { p: { ...p, scanLimit: 0 } }, 'invalid-params'],
     ['params.answerLimit', { p: { ...p, answerLimit: '3' } }, 'invalid-nat'],
     ['params.answerLimit', { p: { ...p, answerLimit: 0 } }, 'invalid-params'],
+    ['params.trackerLimit', { p: { ...p, trackerLimit: MAX + 1 } }, 'invalid-nat'],
+    ['params.trackerLimit', { p: { ...p, trackerLimit: 0 } }, 'invalid-params'],
+    ['params.callerName', { p: { ...p, callerName: 7 } }, 'invalid-params'],
+    ['params', { p: (({ trackerLimit, ...rest }) => rest)(p) }, 'invalid-params'],
     ['params', { p: { ...p, seed: 0 } }, 'invalid-params'],
     ['params.argumentsValid', { p: { ...p, argumentsValid: 1 } }, 'invalid-params'],
     ['params.request', { p: { ...p, request: 'everything' } }, 'invalid-params'],
@@ -289,6 +293,12 @@ function sectionBoundary(C, env) {
     ['checks', { c: { ...ch, extra: [] } }, 'invalid-checks'],
     ['checks.isHttpUrl', { c: { ...ch, isHttpUrl: [3] } }, 'invalid-checks'],
     ['state.waitingForScan.elapsed', { s: { waitingForScan: { elapsed: MAX + 2 } } }, 'invalid-nat'],
+    ['state.announcing.elapsed', { s: { announcing: { elapsed: -1 } } }, 'invalid-nat'],
+    ['state.announcing', { s: 'announcing' }, 'invalid-state'],
+    ['state.ended.outcome.failure.limit', { s: { ended: { outcome: { trackerUnreachable: { failure: { limitReached: { limit: 0.5 } } } } } } }, 'invalid-nat'],
+    ['state.ended.outcome.failure', { s: { ended: { outcome: { trackerUnreachable: { failure: 'none' } } } } }, 'invalid-state'],
+    ['state.ended.outcome.code', { s: { ended: { outcome: { declined: { code: null, text: 't' } } } } }, 'invalid-int'],
+    ['state.ended.outcome.linkBroken', { s: { ended: { outcome: 'linkBroken' } } }, 'invalid-state'],
     ['state.waitingForAnswer.elapsed', { s: { waitingForAnswer: { elapsed: -1, wallet: W0 } } }, 'invalid-nat'],
     ['state.waitingForScan', { s: { waitingForScan: { elapsed: 0, stranger: 1 } } }, 'invalid-state'],
     ['state', { s: { waitingForScan: { elapsed: 0 }, starting: null } }, 'invalid-state'],
@@ -299,6 +309,8 @@ function sectionBoundary(C, env) {
     ['state.ended.outcome.answer.code', { s: { ended: { outcome: { unexpectedAnswer: { answer: { error: { code: 0.5, text: 't' } } } } } } }, 'invalid-int'],
     ['event.code', { e: { answerError: { code: MAX + 2, text: 't' } } }, 'invalid-int'],
     ['event.answerError', { e: { answerError: { code: 1 } } }, 'invalid-event'],
+    ['event.noTrackerAnswered.failure', { e: { noTrackerAnswered: { failure: 3 } } }, 'invalid-event'],
+    ['event.linkBroken', { e: 'linkBroken' }, 'invalid-event'],
     ['event', { e: { steal: {} } }, 'invalid-event'],
   ];
   const entry = {
@@ -328,15 +340,15 @@ function sectionBoundary(C, env) {
   driven++;
   if (!cr.reasons.some(x => /corrupted cell invalid-nat\/result\.state\.waitingForScan\.elapsed/.test(x))) problems.push('boundary: checkCorpus does not validate a cell\'s result');
   // counters at the bound: valid inputs whose successor is not exact
-  const big = { ...p, scanLimit: MAX, answerLimit: MAX };
-  for (const [s, field] of [[{ waitingForScan: { elapsed: MAX } }, 'state.waitingForScan.elapsed'], [{ waitingForAnswer: { elapsed: MAX, wallet: W0 } }, 'state.waitingForAnswer.elapsed']]) {
+  const big = { ...p, scanLimit: MAX, answerLimit: MAX, trackerLimit: MAX };
+  for (const [s, field] of [[{ announcing: { elapsed: MAX } }, 'state.announcing.elapsed'], [{ waitingForScan: { elapsed: MAX } }, 'state.waitingForScan.elapsed'], [{ waitingForAnswer: { elapsed: MAX, wallet: W0 } }, 'state.waitingForAnswer.elapsed']]) {
     const r = C.step(big, ch, s, 'tick'); driven++;
     if (r.ok !== false || r.reason !== 'invalid-nat' || r.field !== field) problems.push(`boundary: a tick at 2^53 − 1 gives ${r.ok ? 'accepted' : r.reason + '/' + r.field}, expected invalid-nat/${field}`);
     const rec = C.stepRecord(big, ch, s, 'tick', [], false, null);
     if (Object.values(rec.lamps).some(l => l.exhibited)) problems.push('boundary: a step refused at the boundary exhibits a theorem');
   }
   // one below the bound is exact and accepted
-  { const r = C.step(big, ch, { waitingForScan: { elapsed: MAX - 1 } }, 'tick'); driven++; if (!r.ok) problems.push('boundary: a tick at 2^53 − 2 is refused'); }
+  for (const s of [{ announcing: { elapsed: MAX - 1 } }, { waitingForScan: { elapsed: MAX - 1 } }]) { const r = C.step(big, ch, s, 'tick'); driven++; if (!r.ok) problems.push('boundary: a tick at 2^53 − 2 is refused'); }
   if (!driven) problems.push('boundary: zero cases driven');
   return { problems, counts: { cases: cases.length, driven } };
 }
@@ -695,7 +707,7 @@ function controls(env) {
     { name: 'a guarantee loses its docstring', only: ['theorems'], env: E({ statements: env.statements.replace(/\/--(?:(?!-\/)[\s\S])*-\/\s*\n(?=theorem elapsedBelowLimits\b)/, '') }), expect: /elapsedBelowLimits names no decision first and is not a proof helper/ },
     { name: 'the proof helpers heading removed', only: ['theorems'], env: E({ statements: env.statements.replace(/^\/-! ### Proof helpers/m, '/-! ### Helpers') }), expect: /step_ended names no decision first and is not a proof helper/ },
     { name: 'a decision heading renamed', only: ['theorems'], env: E({ decisionsMd: env.decisionsMd.replace('## Both waits are bounded by command-line parameters', '## Both waits are bounded') }), expect: /everyRunEnds names no decision first and is not a proof helper/ },
-    { name: 'a theorem row deleted', only: ['theorems'], env: E(core("  ['elapsedBelowLimits', G.waits, 'In every reachable waiting state, the elapsed ticks are below the limit.'],\n", '', 'row deleted')), expect: /declaration elapsedBelowLimits has no checker row/ },
+    { name: 'a theorem row deleted', only: ['theorems'], env: E(core("  ['elapsedBelowLimits', G.waits, 'In every reachable announcing or waiting state, the elapsed ticks are below the limit.'],\n", '', 'row deleted')), expect: /declaration elapsedBelowLimits has no checker row/ },
     { name: 'a theorem row renamed', only: ['theorems'], env: E(core("['validTextIff', G.text,", "['validTextIsValid', G.text,", 'row renamed')), expect: /row validTextIsValid names no declaration/ },
     { name: 'a row in the wrong lamp', only: ['theorems'], env: E(core("['repeatConnectionAcknowledged', G.repeat,", "['repeatConnectionAcknowledged', G.first,", 'lamp moved')), expect: /repeatConnectionAcknowledged is in the lamp "The first wallet that connects is served"/ },
     { name: 'a lamp drops a name', only: ['theorems'], env: E(core("lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }", "lean: THEOREMS.filter(t => t.group === g && t.id !== 'validTextIff').map(t => t.id) }", 'lamp drops')), expect: /validTextIff is listed in 0 lamps/ },
@@ -712,21 +724,26 @@ function controls(env) {
     { name: 'replay without validation of its origin', only: ['boundary'], env: E(core("  const bad = boundary(() => { validateParams(params); validateChecks(checks); validateState(origin, 'origin'); });", "  const bad = null;", 'replay validation')), expect: /boundary: replay on corrupted/ },
     { name: 'attempt that hides a boundary refusal', only: ['boundary'], env: E(core("  if (!record.ok && BOUNDARY.has(record.reason)) return { session: sess, record };", "  if (!record.ok && BOUNDARY.has(record.reason)) return { session: sess, record: { ...record, reason: 'event-outside-state' } };", 'attempt')), expect: /boundary: attempt on corrupted/ },
     { name: 'checkCorpus without validation', only: ['boundary'], env: E(core("    if (bad) { reasons.push(`${where}: corrupted cell ${bad.reason}/${bad.field}`); return null; }", "    if (false) return null;", 'corpus validation')), expect: /checkCorpus does not refuse a corrupted cell/ },
+    { name: 'step that does not validate the tracker limit', only: ['boundary'], env: E(core("  need(isNat(p.trackerLimit), 'invalid-nat', 'params.trackerLimit');\n  need(p.trackerLimit > 0, 'invalid-params', 'params.trackerLimit');\n", '', 'tracker limit validation')), expect: /boundary: step on corrupted params\.trackerLimit/ },
     { name: 'a successor that rounds', only: ['boundary'], env: E(core("const succ = (n, field) => { need(n + 1 <= NAT_MAX, 'invalid-nat', field); return n + 1; };", "const succ = (n, field) => n + 1;", 'succ')), expect: /a tick at 2\^53 − 1 gives/ },
-    { name: 'a renamed arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing, .trackerAnswered => move', '| .announcing, .trackerAnswered2 => move', 'arm') }), expect: /arm 4 is “\.announcing, \.trackerAnswered2”/ },
+    { name: 'a renamed arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing _, .trackerAnswered => move', '| .announcing _, .trackerAnswered2 => move', 'arm') }), expect: /arm 4 is “\.announcing _, \.trackerAnswered2”/ },
+    { name: 'an edited tracker conjunct in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'if n + 1 ≥ p.trackerLimit.val then', 'if n + 2 ≥ p.trackerLimit.val then', 'tracker conjunct') }), expect: /the site “n \+ 2 ≥ p\.trackerLimit\.val” \(step arm tracker-tick\) is claimed 0 times/ },
+    { name: 'the tracker tick arm removed from the core', only: ['lean'], env: E(core("  { id: 'tracker-tick', lean: ['.announcing n, .tick'],", "  { id: 'tracker-tick-gone', lean: ['.announcing n, .tick'],", 'tracker arm renamed')), expect: /the site “n \+ 1 ≥ p\.trackerLimit\.val” \(step arm tracker-tick-gone\) is claimed 0 times/ },
     { name: 'an edited conjunct in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'if n + 1 ≥ p.scanLimit.val then', 'if n + 2 ≥ p.scanLimit.val then', 'conjunct') }), expect: /the site “n \+ 2 ≥ p\.scanLimit\.val” \(step arm scan-tick\) is claimed 0 times/ },
     { name: 'a new conjunct in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'if held.address = w.address then', 'if held.address = w.address && held.name = w.name then', 'new conjunct') }), expect: /the site “held\.name = w\.name” \(step arm held-connect\) is claimed 0 times/ },
     { name: 'a claimed site removed from the core', only: ['lean'], env: E(core("  { decl: 'walletError', arm: null, text: 'some 3', names: ['error-code-3'] },\n", '', 'site removed')), expect: /the site “some 3” \(walletError\) is claimed 0 times/ },
-    { name: 'a second refusing arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing, .noTrackerAnswered => finish .trackerUnreachable', '| .announcing, .noTrackerAnswered => .error (.eventOutsideState state event)', 'refusing arm') }), expect: /2 arms of step refuse, 1 refusal names claim them/ },
+    { name: 'a second refusing arm in the Lean', only: ['lean'], env: E({ machine: replaceOnce(env.machine, '| .announcing _, .noTrackerAnswered failure => finish (.trackerUnreachable (.failed failure))', '| .announcing _, .noTrackerAnswered failure => .error (.eventOutsideState state event)', 'refusing arm') }), expect: /2 arms of step refuse, 1 refusal names claim them/ },
     { name: 'a new helper with a decision', only: ['lean'], env: E({ machine: replaceOnce(env.machine, 'def walletError (code : Option Int) (text : String) : Outcome :=\n  match code with', 'def codeOf (code : Option Int) : Option Int := if code = some 0 then none else code\n\ndef walletError (code : Option Int) (text : String) : Outcome :=\n  match codeOf code with', 'helper') }), expect: /step calls codeOf/ },
     { name: 'an atom deleted', only: ['clauses'], env: E(clauses(as => as.filter(a => a.id !== 'decline.decline'))), expect: /story 3 declares \d+ atoms, the table has/ },
     { name: 'an atom listed twice', only: ['clauses'], env: E(clauses(as => [...as, { ...as[atom('decline.decline')] }])), expect: /the atom decline\.decline is listed twice/ },
     { name: 'a clause dropped from coverage', only: ['clauses'], env: E(clauses(as => as.map(a => a.clause === 'it sees an acknowledgement' ? { ...a, clause: 'it sees' } : a))), expect: /story 9: “[^”]*an acknowledgement[^”]*” is not covered by any clause/ },
-    { name: 'a row re-anchored to an unrelated declaration', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'failures.link-broken' ? { ...a, decl: 'walletError' } : a))), expect: /failures\.link-broken: “finish \.linkBroken” is not in walletError/ },
+    { name: 'a row re-anchored to an unrelated declaration', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'failures.link-broken' ? { ...a, decl: 'walletError' } : a))), expect: /failures\.link-broken: “finish \(\.linkBroken failure\)” is not in walletError/ },
     { name: 'the same text tied to a step on another arm', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'hand-over.scan-connects' ? { ...a, match: { branch: 'trunk', step: 3 } } : a))), expect: /hand-over\.scan-connects: “move \(\.connected w calls\)” is not in the arm the step went through \(proceed\)/ },
     { name: 'wrong but existing text in the right declaration', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'timeouts.scan-limit' ? { ...a, text: 'n + 1 ≥ p.answerLimit.val' } : a))), expect: /timeouts\.scan-limit: “n \+ 1 ≥ p\.answerLimit\.val” is not in the arm the step went through/ },
     { name: 'a verdict tied to a sibling theorem', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'second-phone.acknowledgement-theorem' ? { ...a, decl: 'firstWalletServed' } : a))), expect: /second-phone\.acknowledgement-theorem: the step does not show firstWalletServed/ },
     { name: 'a guard the step did not take', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'decline.decline-code' ? { ...a, text: 'some 3' } : a))), expect: /decline\.decline-code: the step did not take the site “some 3”/ },
+    { name: 'what failed tied to the other tracker failure', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'failures.says-tracker-limit' ? { ...a, text: '| failed (description : String)' } : a))), expect: /failures\.says-tracker-limit: the step's outcome is trackerUnreachable, not “\| failed/ },
+    { name: 'the signing story loses its no-key run', only: ['clauses'], env: E({ scenarios: sc0.map(s => s.story === 2 ? { ...s, forks: s.forks.filter(f => f.id !== 'no-key') } : s) }), expect: /sign\.none-passed: no step no-key 4 in story 2/ },
     { name: 'an omission without its source', only: ['clauses'], env: E(clauses(as => as.map(a => a.id === 'hand-over.exit-zero' ? { ...a, note: '' } : a))), expect: /hand-over\.exit-zero: an omission needs a note and a source/ },
   ];
 }

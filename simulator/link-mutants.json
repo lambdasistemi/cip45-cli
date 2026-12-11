@@ -42,6 +42,36 @@
    ]
   },
   {
+   "theorem": "trackerLimitHonoured",
+   "name": "the tracker limit reports the scan limit",
+   "edits": [
+    [
+     "finish(mk('trackerUnreachable', { failure: mk('limitReached', { limit: p.trackerLimit }) }))",
+     "finish(mk('trackerUnreachable', { failure: mk('limitReached', { limit: p.scanLimit }) }))"
+    ]
+   ]
+  },
+  {
+   "theorem": "announcingEndsWithinLimit",
+   "name": "the tracker guard compares with >",
+   "edits": [
+    [
+     "if (n1 >= p.trackerLimit) { seen.push('tracker-limit-reached');",
+     "if (n1 > p.trackerLimit) { seen.push('tracker-limit-reached');"
+    ]
+   ]
+  },
+  {
+   "theorem": "trackerWaitBounded",
+   "name": "a late tracker answer starts the scan wait at the tracker clock",
+   "edits": [
+    [
+     "run: () => move(mk('waitingForScan', { elapsed: 0 })) },\n  { id: 'tracker-tick'",
+     "run: (p, c, s) => move(mk('waitingForScan', { elapsed: s.announcing.elapsed })) },\n  { id: 'tracker-tick'"
+    ]
+   ]
+  },
+  {
    "theorem": "oneRequestPerRun",
    "name": "proceed sends an identifier request whatever was asked",
    "edits": [
@@ -66,8 +96,8 @@
    "name": "wrong wallet names the address",
    "edits": [
     [
-     "mk('wrongWallet', { declaredName: w.name })",
-     "mk('wrongWallet', { declaredName: w.address })"
+     "mk('wrongWallet', { walletName: w.name })",
+     "mk('wrongWallet', { walletName: w.address })"
     ]
    ]
   },
@@ -126,8 +156,18 @@
    "name": "code 2 closes as wallet timed out",
    "edits": [
     [
-     "return mk('declined', { text }); }",
-     "return mk('walletTimedOut', { text }); }"
+     "return mk('declined', { code: 2, text }); }",
+     "return mk('walletTimedOut', { code: 2, text }); }"
+    ]
+   ]
+  },
+  {
+   "theorem": "walletErrorDataKept",
+   "name": "declined replaces the wallet’s text",
+   "edits": [
+    [
+     "return mk('declined', { code: 2, text }); }",
+     "return mk('declined', { code: 2, text: 'declined' }); }"
     ]
    ]
   },
@@ -186,8 +226,8 @@
    "name": "a missing call ends without Closing",
    "edits": [
     [
-     "return move(mk('closing', { outcome: mk('wrongWallet', { declaredName: w.name }), wallet: w }));",
-     "return finish(mk('wrongWallet', { declaredName: w.name }));"
+     "return move(mk('closing', { outcome: mk('wrongWallet', { walletName: w.name }), wallet: w }));",
+     "return finish(mk('wrongWallet', { walletName: w.name }));"
     ]
    ]
   },
@@ -196,8 +236,8 @@
    "name": "the default name is cip45",
    "edits": [
     [
-     "mk('declared', { address: DECLARED_ADDRESS, name: p.declaredName === null ? 'cip45-cli' : p.declaredName, wallet: w })",
-     "mk('declared', { address: DECLARED_ADDRESS, name: p.declaredName === null ? 'cip45' : p.declaredName, wallet: w })"
+     "callerName: p.callerName === null ? 'cip45-cli' : p.callerName, wallet: w })",
+     "callerName: p.callerName === null ? 'cip45' : p.callerName, wallet: w })"
     ]
    ]
   },
@@ -206,8 +246,8 @@
    "name": "a broken link prints tracker unreachable",
    "edits": [
     [
-     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken', run: () => finish('linkBroken') }",
-     "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken', run: () => finish('trackerUnreachable') }"
+     "run: (p, c, s, e) => finish(mk('linkBroken', { failure: e.linkBroken.failure })) },",
+     "run: (p, c, s, e) => finish(mk('trackerUnreachable', { failure: mk('failed', { description: e.linkBroken.failure }) })) },"
     ]
    ]
   },
@@ -226,8 +266,18 @@
    "name": "a valid start is bad usage",
    "edits": [
     [
-     "      seen.push('arguments-and-text-valid');\n      return move('announcing');",
+     "      seen.push('arguments-and-text-valid');\n      return move(mk('announcing', { elapsed: 0 }));",
      "      seen.push('arguments-and-text-valid');\n      return finish(mk('badUsage', { invalidArguments: false, invalidText: false }));"
+    ]
+   ]
+  },
+  {
+   "theorem": "validStartAnnounces",
+   "name": "a valid start announces with the tracker clock at one",
+   "edits": [
+    [
+     "      return move(mk('announcing', { elapsed: 0 }));",
+     "      return move(mk('announcing', { elapsed: 1 }));"
     ]
    ]
   },
@@ -256,8 +306,18 @@
    "name": "no tracker prints link broken",
    "edits": [
     [
-     "run: () => finish('trackerUnreachable') }",
-     "run: () => finish('linkBroken') }"
+     "finish(mk('trackerUnreachable', { failure: mk('failed', { description: e.noTrackerAnswered.failure }) })) },",
+     "finish(mk('linkBroken', { failure: e.noTrackerAnswered.failure })) },"
+    ]
+   ]
+  },
+  {
+   "theorem": "noTrackerEndsRun",
+   "name": "no tracker drops what failed",
+   "edits": [
+    [
+     "mk('failed', { description: e.noTrackerAnswered.failure })",
+     "mk('failed', { description: '' })"
     ]
    ]
   },
@@ -318,6 +378,16 @@
     [
      "when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken'",
      "when: (s, e) => S(s) === 'connected' && S(e) === 'linkBroken'"
+    ]
+   ]
+  },
+  {
+   "theorem": "linkBrokenKeepsWhatFailed",
+   "name": "a broken link reports a fixed failure",
+   "edits": [
+    [
+     "finish(mk('linkBroken', { failure: e.linkBroken.failure })) },",
+     "finish(mk('linkBroken', { failure: 'link broken' })) },"
     ]
    ]
   },
@@ -428,6 +498,16 @@
     [
      "run: () => move(mk('waitingForScan', { elapsed: 0 })) }",
      "run: () => move(mk('waitingForScan', { elapsed: 3 })) }"
+    ]
+   ]
+  },
+  {
+   "theorem": "elapsedBelowLimits",
+   "name": "a tracker tick past the limit keeps announcing",
+   "edits": [
+    [
+     "if (n1 >= p.trackerLimit) { seen.push('tracker-limit-reached');",
+     "if (n1 > p.trackerLimit + 1) { seen.push('tracker-limit-reached');"
     ]
    ]
   }
