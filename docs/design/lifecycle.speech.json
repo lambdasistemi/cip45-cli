@@ -10,16 +10,16 @@
     "text" : "The states of one run.",
     "pause" : 500
   }, {
-    "text" : "The diagram shows the states of a run and every way it leaves each of them. Bad usage, an unreachable tracker, a scan that times out, and a link that breaks before an answer end the run directly. A wallet without the requested call, an answer that decides the outcome, and an answer that does not come in time move the run to closing, which ends it with the outcome already decided.",
+    "text" : "The diagram shows the states of a run and every way it leaves each of them. Bad usage, an unreachable tracker, a scan that times out, a link that breaks before an answer, and Ctrl-C before a wallet is connected end the run directly. A wallet without the requested call, an answer that decides the outcome, an answer that does not come in time, and Ctrl-C while a wallet is connected move the run to closing, which ends it with the outcome already decided.",
     "pause" : 400
   }, {
-    "text" : "<!-- diagram: lifecycle --> <div class=\"diagram\"><a href=\"../diagrams/lifecycle.png?v=4a76b7c66fbc77c2\"><img src=\"../diagrams/lifecycle.png?v=4a76b7c66fbc77c2\" alt=\"One run goes from starting, to announcing on the trackers, to waiting for the scan, to connected, to waiting for the answer, to closing the link; bad usage, an unreachable tracker, a scan timeout or a broken link end it directly; a wrong wallet, a decided answer or an answer timeout close the link first; the run always ends by printing one JSON object.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"../diagrams/lifecycle.png?v=4a76b7c66fbc77c2\">Open full size</a> · <a href=\"../diagrams/lifecycle.mmd?v=ded565d8ceb87792\">Mermaid source</a></p>",
+    "text" : "<!-- diagram: lifecycle --> <div class=\"diagram\"><a href=\"../diagrams/lifecycle.png?v=e3934d4210fe18b4\"><img src=\"../diagrams/lifecycle.png?v=e3934d4210fe18b4\" alt=\"One run goes from starting, to announcing on the trackers, to waiting for the scan, to connected, to waiting for the answer, to closing the link; bad usage, an unreachable tracker, a scan timeout, a broken link or Ctrl-C before a wallet is connected end it directly; a wrong wallet, a decided answer, an answer timeout or Ctrl-C while a wallet is connected close the link first; the run always ends by printing one JSON object.\" width=\"784\" loading=\"lazy\"></a></div> <p class=\"diagram-links\"><a href=\"../diagrams/lifecycle.png?v=e3934d4210fe18b4\">Open full size</a> · <a href=\"../diagrams/lifecycle.mmd?v=8ded104585bde44b\">Mermaid source</a></p>",
     "pause" : 400
   }, {
     "text" : "Starting: the program reads its arguments: which request (identifier or signature), and for a signature the identifier, with the text read from standard input byte for byte; the limits of the scan and of the answer; optionally the expected public key, the caller's name and the list of trackers (what makes the arguments valid lists them). Invalid arguments, or a text that is empty or not valid UTF-8, end the run with the outcome \"bad usage\" before anything touches the network..",
     "pause" : 300
   }, {
-    "text" : "Announcing: the program creates a new address (see a new address for every run), joins its swarm on every tracker of its list (see the trackers the program announces on) and shows the QR code on the terminal. The wait for the trackers is bounded (see the wait for the trackers is bounded): each step of the clock counts towards the tracker limit. When a tracker answers, the run starts waiting for the scan. When the tracker client reports that none of the trackers answered, the run ends with \"tracker unreachable\", carrying the client's description of what failed; when the tracker limit passes first, it ends with \"tracker unreachable\", carrying the limit..",
+    "text" : "Announcing: the program creates a new address (see a new address for every run), joins its swarm on every tracker of its list (see the trackers the program announces on) and shows the QR code on the terminal (the pages do not agree yet on when the QR code appears, issue 59). The wait for the trackers is bounded (see the wait for the trackers is bounded): each step of the clock counts towards the tracker limit. When a tracker answers, the run starts waiting for the scan. When the tracker client reports that none of the trackers answered, the run ends with \"tracker unreachable\", carrying the client's description of what failed; when the tracker limit passes first, it ends with \"tracker unreachable\", carrying the limit..",
     "pause" : 300
   }, {
     "text" : "Waiting for the scan: the QR code is on the terminal until a wallet connects or the scan limit passes (\"scan timed out\"). When a wallet connects, the program declares to it the caller's name, \"cip45-cli\" when none was passed, and the project's web address (see the name shown on the approval screen)..",
@@ -88,6 +88,6 @@
   } ],
   "_source" : {
     "file" : "lifecycle.md",
-    "sha256" : "aa6a371764cca04ba35657ae6d8513e08edaeee0ac996953c043099a8970b64e"
+    "sha256" : "92afbb0bd085ebf170a0a7796e68893a1bb82fff9c003c4acac7aa13c4e6265b"
   }
 }

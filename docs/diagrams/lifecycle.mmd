@@ -2,15 +2,15 @@ stateDiagram-v2
   direction TB
   [*] --> Starting
   Starting --> Announcing: arguments and text valid
-  Starting --> Ended: bad usage
+  Starting --> Ended: bad usage,<br/>or Ctrl-C, "interrupted"
   Announcing --> WaitingForScan: a tracker answered
-  Announcing --> Ended: tracker unreachable
+  Announcing --> Ended: tracker unreachable,<br/>or Ctrl-C, "interrupted"
   WaitingForScan --> Connected: a wallet connected
-  WaitingForScan --> Ended: scan timed out
+  WaitingForScan --> Ended: scan timed out,<br/>or Ctrl-C, "interrupted"
   Connected --> WaitingForAnswer: requested call offered,<br/>request sent
-  Connected --> Closing: wrong wallet
+  Connected --> Closing: wrong wallet,<br/>or Ctrl-C, "interrupted"
   Connected --> Ended: link broken
-  WaitingForAnswer --> Closing: an answer decided the outcome,<br/>or answer timed out
+  WaitingForAnswer --> Closing: an answer decided the outcome,<br/>answer timed out,<br/>or Ctrl-C, "interrupted"
   WaitingForAnswer --> Ended: link broken
   Closing --> Ended: the decided outcome
   Ended --> [*]: one JSON object printed,<br/>exit status set
