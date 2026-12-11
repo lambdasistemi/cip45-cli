@@ -160,3 +160,33 @@ The question: after the wallet answers, the program decides the outcome and clos
 The owner: "keep the result"
 
 Meaning: the outcome decided when the answer arrived is final. Ctrl-C or a broken link while the link is closing only ends the closing early; the run prints the outcome already decided, for example "signature received" with the signature, and its exit status.
+
+## A repeat connection from the held address is the same wallet
+
+Decided on 2026-12-11.
+
+The question put to the owner was "F4, a repeat connection from the same address. ... The model, on my instruction, acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that. The auditor points out that a wallet presenting the held address with a different declared name would be acknowledged, and that this edge sits outside your rulings. Is a connection from the address already held the same wallet, to be acknowledged, or another wallet, to be refused?"
+
+The owner answered “F4 ok” (typed “G4 ok”).
+
+The program identifies the connected wallet by its address. If that address connects again, even with a different name or offered calls, the program acknowledges the peer and keeps the held wallet, calls or elapsed time exactly as they were. The acknowledgement sends no request and decides no outcome. A different address receives a refusal.
+
+## An answer of the wrong kind ends the wait
+
+Decided on 2026-12-11.
+
+The question put to the owner was "a wrong-kind answer (a signature to an identifier request, or the reverse) — end now with 'unexpected answer', or keep waiting until the answer limit (one hour by default)?"
+
+The owner answered “End now”.
+
+A signature in reply to an identifier request, or an identifier and OOBI in reply to a signature request, immediately decides “unexpected answer” in the “wrong wallet” group. The program keeps the received data in that outcome and closes the link. Neither kind of reply is printed as a successful result.
+
+## A connection during closing gets a visible response
+
+Decided on 2026-12-11.
+
+The question put to the owner was "a wallet connecting while the link is closing — refuse it visibly (so a phone that lost the race sees it), or ignore it?"
+
+The owner answered “Visible”.
+
+While closing, the program visibly refuses a peer with a different address and acknowledges a repeat from the held address. Both responses preserve the held wallet and the decided outcome. Closing then continues.

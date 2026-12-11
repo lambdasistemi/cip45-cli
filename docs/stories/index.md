@@ -64,7 +64,7 @@ Acceptance:
 
 - When none of the trackers can be reached, the program prints one JSON object naming the outcome "tracker unreachable"; when the link breaks before the answer, "link broken"; both end with a non-zero status in the group "link or network failure".
 - When the wallet that connected does not offer the requested call, the program prints "wrong wallet" and ends in the group "wrong wallet".
-- When the wallet answers with something the program cannot read (an error it does not know, or an identifier or OOBI address that is not well formed), the program prints "unexpected answer", with nothing presented as an identifier or a signature, and ends in the group "wrong wallet".
+- When the wallet returns an unknown error, a malformed identifier or OOBI address, or a reply of the wrong kind, the program prints "unexpected answer", with nothing presented as an identifier or a signature, and ends in the group "wrong wallet".
 
 ## A wrong signature is never printed as a signature
 
@@ -76,3 +76,16 @@ Acceptance:
 - When I pass the expected public key and the returned signature does not verify over the exact UTF-8 bytes of the text, the program prints one JSON object naming the outcome "signature does not verify" and no signature field, and ends with a non-zero status in the group "unusable signature".
 - When I pass the expected public key and the signature verifies, the outcome is "signature received", as in the signing story.
 - The program contacts no OOBI address and no agent to find a key.
+
+## The wallet answers a different question
+
+As the person at the terminal, if I ask for an identifier and the wallet sends a signature, or I ask for a signature and it sends an identifier and OOBI, I want to know as soon as the reply arrives.
+
+- The program immediately stops waiting and closes the link. The calling program receives one "unexpected answer" outcome containing the received data and an exit status in the "wrong wallet" group.
+
+## A second phone connects while the link is closing
+
+As the person holding a second phone, I want to see whether my scan was accepted when another phone has already answered.
+
+- If my phone connects from a different address during closing, I see the refusal on my phone. The calling program receives the outcome already decided with the first phone.
+- If the first phone connects again from its held address during closing, it sees an acknowledgement and the same outcome is kept.

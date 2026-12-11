@@ -91,9 +91,117 @@
     {
       "text": "Exit groups distinct and complete. One JSON object for every outcome. Exit status groups for the failures of a signature request.",
       "pause": 300
+    },
+    {
+      "text": "When a connected run ends with an outcome other than link broken, its last state before termination is Closing with the same wallet and that outcome.",
+      "pause": 400
+    }
+  ],
+  "steps-and-outcomes": [
+    {
+      "text": "Valid arguments start the announcement. A signature request also needs nonempty UTF-8 text.",
+      "pause": 300
+    },
+    {
+      "text": "Invalid arguments end either request with bad usage. The outcome records separately whether the signature text was invalid.",
+      "pause": 300
+    },
+    {
+      "text": "A tracker answer starts the scan wait at zero.",
+      "pause": 300
+    },
+    {
+      "text": "If no tracker answers, the run ends and prints tracker unreachable.",
+      "pause": 300
+    },
+    {
+      "text": "A tick below the scan limit advances the scan clock by one.",
+      "pause": 300
+    },
+    {
+      "text": "Proceeding with the offered call sends the requested operation to the connected wallet and starts its answer clock at zero.",
+      "pause": 300
+    },
+    {
+      "text": "A tick below the answer limit keeps the same wallet and advances its clock by one.",
+      "pause": 300
+    },
+    {
+      "text": "An identifier request closes with the returned identifier and OOBI when both checks pass.",
+      "pause": 300
+    },
+    {
+      "text": "A signature request closes with the well-formed signature if the supplied key verifies it over the request bytes, or if no key was supplied.",
+      "pause": 300
+    },
+    {
+      "text": "A broken link while connected or waiting for the answer ends the run and prints link broken.",
+      "pause": 300
+    },
+    {
+      "text": "Finishing shutdown prints the outcome already held in Closing.",
+      "pause": 300
+    },
+    {
+      "text": "Every out-of-state input returns a refusal carrying the state and event, with no new state. Wrong-kind replies during the answer wait and connections during closing are handled inputs.",
+      "pause": 300
+    },
+    {
+      "text": "Every outcome has the exit status group listed in the lifecycle table, for every value of its data.",
+      "pause": 300
+    },
+    {
+      "text": "Every outcome has the exact JSON name listed in the lifecycle table, for every value of its data.",
+      "pause": 300
+    },
+    {
+      "text": "Two outcomes have the same JSON name exactly when they are the same kind of outcome. Their data can differ.",
+      "pause": 300
+    },
+    {
+      "text": "A repeat connection from the held address gets an acknowledgement and preserves the entire state, even with different wallet details.",
+      "pause": 300
+    },
+    {
+      "text": "A reply of the other kind immediately closes the link with unexpected answer, carrying the signature or the identifier and OOBI exactly as received.",
+      "pause": 300
+    },
+    {
+      "text": "Signature text is valid exactly when its bytes are nonempty and decode as UTF-8.",
+      "pause": 300
+    },
+    {
+      "text": "Each request requires its matching wallet call.",
+      "pause": 300
+    },
+    {
+      "text": "Once the run holds a wallet, every continuation keeps that wallet until the run ends.",
+      "pause": 300
+    },
+    {
+      "text": "In every reachable scan or answer wait, elapsed time is strictly below that wait’s limit.",
+      "pause": 300
+    },
+    {
+      "text": "Lean already requires the group function to return one group for each outcome. The group table specifies which group it returns. The distinctness and completeness statement also requires every group to occur and reserves success for the two results.",
+      "pause": 400
+    }
+  ],
+  "decisions-outside-a-single-run": [
+    {
+      "text": "The transport of the first milestone. Tracker traffic, WebRTC and meerkat packets belong to the transport implementation. The model receives connection and answer events.",
+      "pause": 400
+    },
+    {
+      "text": "A library and a program on top of it. The library interface and its command-line wrapper belong to the implementation. Both use the same single-run behaviour.",
+      "pause": 400
+    },
+    {
+      "text": "A new address for every run. Each run starts in Starting with its own parameters. Generating a fresh seed, deriving an address and discarding the seed span the boundary of that run. The model takes the seed as input.",
+      "pause": 400
     }
   ],
   "_source": {
-    "sha256": "da9fa50975ba5821f8537d82dabcfdc3c38ea4e30739e69d469284f414203706"
+    "sha256": "0c0e92a0b440d2b1bd754c1307ef6a4e42847a2941112911d39bcf50e5d2be67"
   }
 }

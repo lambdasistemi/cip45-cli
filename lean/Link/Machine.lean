@@ -48,6 +48,7 @@ inductive BeforeDecision where
 
 inductive UnexpectedAnswer where
   | identifier (value oobi : String)
+  | signature (value : Signature)
   | error (code : Option Int) (text : String)
   deriving DecidableEq
 
@@ -106,7 +107,7 @@ inductive State where
   | waitingForScan (elapsed : Nat)
   | connected (wallet : Wallet) (offeredCalls : List Call)
   | waitingForAnswer (wallet : Wallet) (elapsed : Nat)
-  | closing (outcome : Outcome)
+  | closing (wallet : Wallet) (outcome : Outcome)
   | ended (outcome : Outcome)
   deriving DecidableEq
 
@@ -131,7 +132,6 @@ inductive Observation where
 
 inductive Refusal where
   | eventOutsideState (state : State) (event : Event)
-  | answerForOtherRequest
   deriving DecidableEq
 
 abbrev Result := Except Refusal (State × Observation)
@@ -178,34 +178,35 @@ def step (p : Parameters) (c : Checks) (state : State) (event : Event) : Result 
       (.declared w (p.declaredName.getD "cip45-cli") "https://github.com/lambdasistemi/cip45-cli")
   | .connected w calls, .proceed =>
     if p.request.call ∈ calls then move (.waitingForAnswer w 0) (.sent w p.request)
-    else move (.closing (.wrongWallet w.name))
+    else move (.closing w (.wrongWallet w.name))
   -- The first wallet that connects is served. The connect handler in
   -- cardano-peer-connect 1.2.18 (src/DAppPeerConnect.ts) acknowledges
   -- a repeat from the same address, even when its declared name changes.
-  | .connected held _, .walletConnects w _ | .waitingForAnswer held _, .walletConnects w _ =>
+  | .connected held _, .walletConnects w _ | .waitingForAnswer held _, .walletConnects w _
+  | .closing held _, .walletConnects w _ =>
     if held.address = w.address then move state (.alreadyConnected w)
     else move state (.walletRefused w)
   | .connected .., .linkBroken | .waitingForAnswer .., .linkBroken => finish .linkBroken
   | .waitingForAnswer w n, .tick =>
-    if n + 1 ≥ p.answerLimit.val then move (.closing (.answerTimedOut p.answerLimit.val))
+    if n + 1 ≥ p.answerLimit.val then move (.closing w (.answerTimedOut p.answerLimit.val))
     else move (.waitingForAnswer w (n + 1))
-  | .waitingForAnswer .., .answerIdentifier i o =>
+  | .waitingForAnswer w _, .answerIdentifier i o =>
     match p.request with
     | .identifier =>
-      if c.wellFormedIdentifier i && c.isHttpUrl o then move (.closing (.identifierReceived i o))
-      else move (.closing (.unexpectedAnswer (.identifier i o)))
-    | _ => .error .answerForOtherRequest
-  | .waitingForAnswer .., .answerSignature s =>
+      if c.wellFormedIdentifier i && c.isHttpUrl o then move (.closing w (.identifierReceived i o))
+      else move (.closing w (.unexpectedAnswer (.identifier i o)))
+    | .signature .. => move (.closing w (.unexpectedAnswer (.identifier i o)))
+  | .waitingForAnswer w _, .answerSignature s =>
     match p.request with
-    | .signature _ text => move (.closing (checkSignature c p.expectedKey text s))
-    | _ => .error .answerForOtherRequest
-  | .waitingForAnswer .., .answerError code text => move (.closing (walletError code text))
-  | .closing o, .closed | .closing o, .interrupt | .closing o, .linkBroken => finish o
+    | .signature _ text => move (.closing w (checkSignature c p.expectedKey text s))
+    | .identifier => move (.closing w (.unexpectedAnswer (.signature s)))
+  | .waitingForAnswer w _, .answerError code text => move (.closing w (walletError code text))
+  | .closing _ o, .closed | .closing _ o, .interrupt | .closing _ o, .linkBroken => finish o
   | .starting, .interrupt => finish (.interrupted .starting)
   | .announcing, .interrupt => finish (.interrupted .announcing)
   | .waitingForScan _, .interrupt => finish (.interrupted .waitingForScan)
-  | .connected .., .interrupt => move (.closing (.interrupted .connected))
-  | .waitingForAnswer .., .interrupt => move (.closing (.interrupted .waitingForAnswer))
+  | .connected w _, .interrupt => move (.closing w (.interrupted .connected))
+  | .waitingForAnswer w _, .interrupt => move (.closing w (.interrupted .waitingForAnswer))
   | _, _ => .error (.eventOutsideState state event)
 
 end Link
