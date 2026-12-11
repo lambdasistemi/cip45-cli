@@ -368,6 +368,202 @@ theorem driving_step {e} (hd : driving s e) :
     | exact hd.elim
     | (step_cases hres <;> exact ⟨_, _, saved, by simp only [budget]; omega⟩)
 
+/-- The outcome is one of the three wallet errors, carrying this code and text. -/
+def walletAnswer (o : Outcome) (code : Int) (text : String) : Prop :=
+  o = .declined code text ∨ o = .walletCouldNotSign code text ∨ o = .walletTimedOut code text
+
+/-- The link of wallet `w` broke, reporting `failure`, while it was connected or awaited. -/
+def brokenRow (h : List Entry) (w : Wallet) (failure : String) : Prop :=
+  (∃ calls, (⟨.connected w calls, .linkBroken failure, .printed (.linkBroken failure)⟩ : Entry) ∈ h) ∨
+  (∃ elapsed, (⟨.waitingForAnswer w elapsed, .linkBroken failure,
+    .printed (.linkBroken failure)⟩ : Entry) ∈ h)
+
+theorem brokenRow_append (l : List Entry) {failure} (hb : brokenRow h w failure) :
+    brokenRow (h ++ l) w failure := by
+  rcases hb with ⟨calls, hrow⟩ | ⟨elapsed, hrow⟩
+  · exact .inl ⟨calls, List.mem_append_left _ hrow⟩
+  · exact .inr ⟨elapsed, List.mem_append_left _ hrow⟩
+
+theorem walletError_answer {code text code' text'}
+    (hw : walletAnswer (walletError code text) code' text') : code = some code' ∧ text' = text := by
+  unfold walletError at hw
+  split at hw <;> simp_all [walletAnswer] <;> omega
+
+theorem checkSignature_not_walletAnswer {k text s code' text'} :
+    ¬ walletAnswer (checkSignature c k text s) code' text' := by
+  unfold checkSignature walletAnswer
+  split
+  · simp
+  · split
+    · split <;> simp
+    · simp
+
+/-- Where the data of a wallet error or of a broken link came from, by state. -/
+def dataInvariant (h : List Entry) : State → Prop
+  | .connected w _ | .waitingForAnswer w _ => acceptedWallet h w
+  | .closing w o => acceptedWallet h w ∧
+      (∀ code text, walletAnswer o code text → answered h w (.answerError (some code) text)) ∧
+      ∀ failure, o ≠ .linkBroken failure
+  | .ended o =>
+      (∀ code text, walletAnswer o code text →
+        ∃ w, acceptedWallet h w ∧ answered h w (.answerError (some code) text)) ∧
+      ∀ failure, o = .linkBroken failure → ∃ w, acceptedWallet h w ∧ brokenRow h w failure
+  | _ => True
+
+theorem dataInvariant_append (l : List Entry) (hi : dataInvariant h s) :
+    dataInvariant (h ++ l) s := by
+  cases s <;> simp only [dataInvariant] at hi ⊢
+  · exact acceptedWallet_append l hi
+  · exact acceptedWallet_append l hi
+  · exact ⟨acceptedWallet_append l hi.1, fun code text hw => answered_append l (hi.2.1 code text hw),
+      hi.2.2⟩
+  · refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩
+    · obtain ⟨w, hw, ha⟩ := hi.1 code text hw
+      exact ⟨w, acceptedWallet_append l hw, answered_append l ha⟩
+    · obtain ⟨w, hw, hb⟩ := hi.2 failure hf
+      exact ⟨w, acceptedWallet_append l hw, brokenRow_append l hb⟩
+  all_goals trivial
+
+theorem dataInvariant_run (run : Run p c h s) : dataInvariant h s := by
+  refine Trace.invariant (initial := .starting) dataInvariant trivial ?_ ?_ run
+  · intro h s e t obs ih hs
+    cases s <;> cases e <;> step_cases hs <;> simp only [dataInvariant] at ih ⊢
+    all_goals first
+      | trivial
+      | exact acceptedWallet_last
+      | exact acceptedWallet_append _ ih
+      | exact dataInvariant_append (s := .closing _ _) _ ih
+      | exact dataInvariant_append (s := .ended _) _ ih
+      | (refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩
+         · obtain ⟨-, rfl⟩ := walletError_answer hw
+           obtain ⟨rfl, -⟩ := walletError_answer hw
+           exact answered_last
+         · unfold walletError at hf
+           split at hf <;> cases hf)
+      | (refine ⟨acceptedWallet_append _ ih, ?_⟩
+         refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩
+         · obtain ⟨-, rfl⟩ := walletError_answer hw
+           obtain ⟨rfl, -⟩ := walletError_answer hw
+           exact answered_last
+         · unfold walletError at hf
+           split at hf <;> cases hf)
+      | (refine ⟨acceptedWallet_append _ ih,
+           fun _ _ hw => absurd hw checkSignature_not_walletAnswer, ?_⟩
+         intro failure hf
+         unfold checkSignature at hf
+         split at hf
+         · cases hf
+         · split at hf
+           · split at hf <;> cases hf
+           · cases hf)
+      | (refine ⟨acceptedWallet_append _ ih, ?_, ?_⟩ <;> simp [walletAnswer]; done)
+      | (refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩
+         · obtain ⟨w, hw', ha⟩ := ih.1 code text hw
+           exact ⟨w, acceptedWallet_append _ hw', answered_append _ ha⟩
+         · obtain ⟨w, hw', hb⟩ := ih.2 failure hf
+           exact ⟨w, acceptedWallet_append _ hw', brokenRow_append _ hb⟩)
+      | (refine ⟨fun code text hw => ⟨_, acceptedWallet_append _ ih.1, answered_append _ (ih.2.1 code text hw)⟩,
+           fun failure hf => absurd hf (ih.2.2 failure)⟩)
+      | (refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩
+         · simp [walletAnswer] at hw
+         · cases hf
+           exact ⟨_, acceptedWallet_append _ ih, Or.inl ⟨_, List.mem_append_right _ (List.mem_singleton_self _)⟩⟩)
+      | (refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩
+         · simp [walletAnswer] at hw
+         · cases hf
+           exact ⟨_, acceptedWallet_append _ ih, Or.inr ⟨_, List.mem_append_right _ (List.mem_singleton_self _)⟩⟩)
+      | (refine ⟨fun code text hw => ?_, fun failure hf => ?_⟩ <;>
+         first | (simp [walletAnswer] at hw; done) | (cases hf; done))
+  · intro h s e reason ih _
+    exact dataInvariant_append _ ih
+
+/-- The state after the row at a given position of a history ending in `final`. -/
+def nextBefore (post : List Entry) (final : State) : State :=
+  match post with
+  | [] => final
+  | following :: _ => following.before
+
+theorem nextBefore_concat (post : List Entry) {s e obs t} :
+    nextBefore (post ++ [⟨s, e, obs⟩]) t = nextBefore post s := by
+  cases post <;> rfl
+
+/-- Every row of a trace is one step from its state to the state that follows it. -/
+theorem Trace.next {initial : State} (trace : Trace p c initial h s) :
+    ∀ pre row post, h = pre ++ row :: post →
+      step p c row.before row.event = .ok (nextBefore post s, row.observation) ∨
+      ∃ reason, step p c row.before row.event = .error reason ∧ nextBefore post s = row.before := by
+  induction trace with
+  | empty => intro pre row post hsplit; simp at hsplit
+  | @accepted h s e t obs _ hs ih =>
+    intro pre row post hsplit
+    rcases List.eq_nil_or_concat post with rfl | ⟨post', last, rfl⟩
+    · obtain ⟨rfl, hrow⟩ := List.append_inj' hsplit rfl
+      simp at hrow; subst hrow
+      exact .inl hs
+    · have hsplit' : h ++ [⟨s, e, obs⟩] = (pre ++ row :: post') ++ [last] := by simpa using hsplit
+      obtain ⟨hh, hlast⟩ := List.append_inj' hsplit' rfl
+      simp at hlast; subst hlast
+      rw [List.concat_eq_append, nextBefore_concat]
+      exact ih pre row post' hh
+  | @refused h s e reason _ hs ih =>
+    intro pre row post hsplit
+    rcases List.eq_nil_or_concat post with rfl | ⟨post', last, rfl⟩
+    · obtain ⟨rfl, hrow⟩ := List.append_inj' hsplit rfl
+      simp at hrow; subst hrow
+      exact .inr ⟨reason, hs, rfl⟩
+    · have hsplit' : h ++ [⟨s, e, .none⟩] = (pre ++ row :: post') ++ [last] := by simpa using hsplit
+      obtain ⟨hh, hlast⟩ := List.append_inj' hsplit' rfl
+      simp at hlast; subst hlast
+      rw [List.concat_eq_append, nextBefore_concat]
+      exact ih pre row post' hh
+
+theorem announcing_step {e t obs} (hs : step p c (.announcing n) e = .ok (t, obs)) :
+    (∃ m, t = .announcing m) ∨
+    (e = .trackerAnswered ∧ t = .waitingForScan 0) ∨
+    (∃ failure, t = .ended (.trackerUnreachable failure)) ∨
+    (e = .interrupt ∧ t = .ended (.interrupted .announcing)) := by
+  cases e <;> step_cases hs
+  all_goals first
+    | exact .inl ⟨_, rfl⟩
+    | exact .inr (.inl ⟨rfl, rfl⟩)
+    | exact .inr (.inr (.inl ⟨_, rfl⟩))
+    | exact .inr (.inr (.inr ⟨rfl, rfl⟩))
+
+/-- The number of ticks a history received while announcing. -/
+def ticksWhileAnnouncing (h : List Entry) : Nat :=
+  h.countP fun row => match row.before, row.event with
+    | .announcing _, .tick => true
+    | _, _ => false
+
+/-- The ticks received while announcing are the tracker clock, and never pass the tracker limit. -/
+def tickInvariant (p : Parameters) (h : List Entry) (s : State) : Prop :=
+  ticksWhileAnnouncing h ≤ p.trackerLimit.val ∧
+  match s with
+  | .starting => ticksWhileAnnouncing h = 0
+  | .announcing n => ticksWhileAnnouncing h = n ∧ n < p.trackerLimit.val
+  | _ => True
+
+theorem ticksWhileAnnouncing_append {s e obs} :
+    ticksWhileAnnouncing (h ++ [⟨s, e, obs⟩]) = ticksWhileAnnouncing h +
+      match s, e with
+      | .announcing _, .tick => 1
+      | _, _ => 0 := by
+  simp only [ticksWhileAnnouncing, List.countP_append, List.countP_cons, List.countP_nil]
+  cases s <;> cases e <;> rfl
+
+theorem tickInvariant_run (run : Run p c h s) : tickInvariant p h s := by
+  have tracker := p.trackerLimit.property
+  refine Trace.invariant (initial := .starting) (tickInvariant p)
+    ⟨by simp [ticksWhileAnnouncing], by simp [ticksWhileAnnouncing]⟩ ?_ ?_ run
+  · intro h s e t obs ih hs
+    simp only [tickInvariant, ticksWhileAnnouncing_append] at ih ⊢
+    cases s <;> cases e <;> step_cases hs <;> dsimp only at ih ⊢ <;>
+      exact ⟨by omega, by first | trivial | omega | exact ⟨by omega, by omega⟩⟩
+  · intro h s e reason ih hs
+    simp only [tickInvariant, ticksWhileAnnouncing_append] at ih ⊢
+    cases s <;> cases e <;> step_cases hs <;> dsimp only at ih ⊢ <;>
+      exact ⟨by omega, by first | trivial | omega | exact ⟨by omega, by omega⟩⟩
+
 /-- One JSON object for every outcome. Given a run, when it reaches Ended,
 then it has printed its sole outcome once and all later events leave it there silently. -/
 theorem exactlyOneOutcome (run : Run p c h (.ended o)) :
@@ -386,7 +582,28 @@ theorem everyRunEnds (reachable : Reachable p c s) (live : ∀ result, s ≠ .en
       driving st (choose i st)) :
     ∃ i ≤ p.trackerLimit.val + p.scanLimit.val + p.answerLimit.val + 5,
       ∃ result, drive p c choose s i = .ended result := by
-  sorry
+  have key : ∀ i, (∃ j ≤ i, ∃ result, drive p c choose s j = .ended result) ∨
+      budget p (drive p c choose s i) + i ≤ budget p s := by
+    intro i
+    induction i with
+    | zero => exact .inr (by simp [drive])
+    | succ i ih =>
+      rcases ih with ⟨j, hj, r, hr⟩ | ih
+      · exact .inl ⟨j, by omega, r, hr⟩
+      · by_cases hend : ∃ r, drive p c choose s i = .ended r
+        · obtain ⟨r, hr⟩ := hend
+          exact .inl ⟨i, by omega, r, hr⟩
+        · have live : ∀ r, drive p c choose s i ≠ .ended r := fun r hr => hend ⟨r, hr⟩
+          obtain ⟨t, obs, hstep, hlt⟩ := driving_step (p := p) (c := c) (schedule i _ rfl live)
+          have next : drive p c choose s (i + 1) = t := by simp [drive, hstep]
+          exact .inr (by rw [next]; omega)
+  rcases key (budget p s) with ⟨j, hj, r, hr⟩ | hb
+  · exact ⟨j, Nat.le_trans hj (budget_le s), r, hr⟩
+  · refine ⟨budget p s, budget_le s, ?_⟩
+    by_cases hend : ∃ r, drive p c choose s (budget p s) = .ended r
+    · exact hend
+    · have := budget_live (p := p) (fun r hr => hend ⟨r, hr⟩)
+      omega
 
 /-- Both waits are bounded by command-line parameters. Given one scan tick left,
 when tick arrives, then the run ends and prints scan timed out. -/
@@ -411,7 +628,8 @@ carrying the tracker limit as what failed. -/
 theorem trackerLimitHonoured (lastTick : n + 1 = p.trackerLimit.val) :
     let result := Outcome.trackerUnreachable (.limitReached p.trackerLimit.val)
     step p c (.announcing n) .tick = .ok (.ended result, .printed result) := by
-  sorry
+  dsimp only
+  simp [step, lastTick] <;> rfl
 
 /-- The wait for the trackers is bounded. Given a reachable Announcing state, when any
 event is accepted there, then the tracker clock is below the tracker limit, and either a
@@ -429,7 +647,16 @@ theorem announcingEndsWithinLimit {e t obs} (reachable : Reachable p c (.announc
         obs = .printed (.trackerUnreachable failure)) ∨
      (e = .interrupt ∧ t = .ended (.interrupted .announcing) ∧
         obs = .printed (.interrupted .announcing))) := by
-  sorry
+  obtain ⟨_, run⟩ := reachable
+  have hi := stateInvariant_run run
+  simp only [stateInvariant] at hi
+  refine ⟨hi.2, ?_⟩
+  cases e <;> step_cases accepted
+  all_goals first
+    | exact .inl ⟨rfl, by omega, rfl, rfl⟩
+    | exact .inr (.inl ⟨rfl, rfl, rfl⟩)
+    | exact .inr (.inr (.inl ⟨_, rfl, rfl⟩))
+    | exact .inr (.inr (.inr ⟨rfl, rfl, rfl⟩))
 
 /-- The wait for the trackers is bounded. Given any run, when its history is read, then the run
 received at most the tracker limit's number of ticks while announcing, and every step that left
@@ -447,7 +674,13 @@ theorem trackerWaitBounded (run : Run p c h s) :
       (row.event = .trackerAnswered ∧ next = .waitingForScan 0) ∨
       (∃ failure, next = .ended (.trackerUnreachable failure)) ∨
       (row.event = .interrupt ∧ next = .ended (.interrupted .announcing)) := by
-  sorry
+  refine ⟨(tickInvariant_run run).1, ?_⟩
+  intro pre row post n hsplit hbefore
+  dsimp only
+  rcases Trace.next run pre row post hsplit with hs | ⟨reason, _, hstay⟩
+  · rw [hbefore] at hs
+    cases post <;> exact announcing_step hs
+  · cases post <;> exact .inl ⟨n, hstay.trans hbefore⟩
 
 /-- One scan carries one request. Given any run, when its sends are counted,
 then it sent nothing or exactly the request supplied in its parameters. -/
@@ -535,7 +768,8 @@ theorem walletErrorsToldApart (text : String) :
       result.group = group
     reports 2 (.declined 2 text) .refusedOrDeclined ∧ reports 3 (.walletTimedOut 3 text) .timedOut ∧
       reports 1 (.walletCouldNotSign 1 text) .refusedOrDeclined := by
-  sorry
+  dsimp only
+  exact ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 
 /-- One JSON object for every outcome. Given a run that ended with declined, wallet could
 not sign or wallet timed out, when its history is examined, then the accepted wallet answered
@@ -544,7 +778,9 @@ theorem walletErrorDataKept {code text} (run : Run p c h (.ended o))
     (walletAnswer : o = .declined code text ∨ o = .walletCouldNotSign code text ∨
       o = .walletTimedOut code text) :
     ∃ wallet, acceptedWallet h wallet ∧ answered h wallet (.answerError (some code) text) := by
-  sorry
+  have hi := dataInvariant_run run
+  simp only [dataInvariant] at hi
+  exact hi.1 code text walletAnswer
 
 /-- The text to sign comes on standard input. Given empty or invalid UTF-8 bytes,
 when start is processed, then it ends with bad usage, and no continuation visits the network. -/
@@ -623,7 +859,7 @@ or the link breaks during closing, whatever failure the break reports, then the 
 and prints that same outcome. -/
 theorem decidedOutcomeKept {e} (early : e = Event.interrupt ∨ ∃ failure, e = .linkBroken failure) :
     step p c (.closing w o) e = .ok (.ended o, .printed o) := by
-  sorry
+  rcases early with rfl | ⟨failure, rfl⟩ <;> rfl
 
 /-- One scan carries one request. Given a trace that reached Connected, when it first
 enters Ended except for link broken, then the preceding state was Closing with the same wallet
@@ -632,7 +868,14 @@ theorem openLinkClosedBeforeResult {e obs} (run : Run p c h s)
     (connected : ∃ calls, s = .connected w calls ∨ ∃ row ∈ h, row.before = .connected w calls)
     (firstEnd : ∀ result, s ≠ .ended result) (ends : step p c s e = .ok (.ended o, obs))
     (intact : ∀ failure, o ≠ .linkBroken failure) : s = .closing w o := by
-  sorry
+  have held : holds w s := by
+    obtain ⟨calls, hc | hrow⟩ := connected
+    · subst hc; simp [holds]
+    · rcases heldSince_run run w calls hrow with held | ⟨r, hr⟩
+      · exact held
+      · exact absurd hr (firstEnd r)
+  cases s <;> simp only [holds] at held <;> subst held <;> cases e <;> step_cases ends
+  all_goals first | rfl | exact absurd rfl (intact _)
 
 /-- The name shown on the approval screen. Given any name of the calling program or none,
 when a wallet connects at scan time, then it receives the calling program's name, or
@@ -641,7 +884,7 @@ theorem approvalScreenDeclaration :
     step p c (.waitingForScan n) (.walletConnects w calls) =
       .ok (.connected w calls, .declared w (p.callerName.getD "cip45-cli")
         "https://github.com/lambdasistemi/cip45-cli") := by
-  sorry
+  rfl
 
 /-- The trackers the program announces on; The wait for the trackers is bounded. Given a run,
 when it first ends with tracker unreachable, then it was announcing, and either no tracker
@@ -654,7 +897,18 @@ theorem trackerUnreachableOnlyIfNoneAnswered {e obs failure} (run : Run p c h s)
       ((∃ reported, e = .noTrackerAnswered reported ∧ failure = .failed reported) ∨
        (e = .tick ∧ n + 1 = p.trackerLimit.val ∧ failure = .limitReached p.trackerLimit.val))) ∧
     ∀ wallet, ¬ acceptedWallet h wallet := by
-  sorry
+  have hi := stateInvariant_run run
+  cases s <;> cases e <;> step_cases ends
+  all_goals simp only [stateInvariant] at hi
+  all_goals first
+    | exact absurd rfl (firstEnd _)
+    | exact absurd rfl (hi.2 _)
+    | (refine ⟨⟨_, rfl, ?_⟩, fun wallet ⟨row, hrow, name, address, hobs⟩ => ?_⟩
+       · first
+           | exact .inl ⟨_, rfl, rfl⟩
+           | exact .inr ⟨rfl, by omega, rfl⟩
+       · rw [hi.1 row hrow] at hobs
+         cases hobs)
 
 /-- One JSON object for every outcome; Exit status groups for the failures of a signature request.
 Given the outcome mapping, when all outcomes are classified, then
@@ -665,7 +919,18 @@ theorem exitGroupsDistinctAndComplete :
     let groups : List Group := [.success, .refusedOrDeclined, .timedOut, .linkOrNetworkFailure,
       .wrongWallet, .unusableSignature, .interrupted, .badUsage]
     groups.Nodup ∧ ∀ g, g ∈ groups ∧ ∃ result : Outcome, result.group = g := by
-  sorry
+  refine ⟨fun result => by cases result <;> simp [Outcome.group], ?_⟩
+  dsimp only
+  refine ⟨by decide, fun g => ⟨by cases g <;> simp, ?_⟩⟩
+  cases g
+  · exact ⟨.signatureReceived "", rfl⟩
+  · exact ⟨.declined 0 "", rfl⟩
+  · exact ⟨.scanTimedOut 0, rfl⟩
+  · exact ⟨.linkBroken "", rfl⟩
+  · exact ⟨.wrongWallet "", rfl⟩
+  · exact ⟨.malformedSignature "", rfl⟩
+  · exact ⟨.interrupted .starting, rfl⟩
+  · exact ⟨.badUsage true true, rfl⟩
 
 /-- Identifier requests need no text. Signature requests need valid UTF-8 bytes. -/
 def requestTextValid : Request → Bool
@@ -678,7 +943,8 @@ clock at zero. -/
 theorem validStartAnnounces (args : p.argumentsValid = true)
     (text : requestTextValid p.request = true) :
     step p c .starting .start = .ok (.announcing 0, .none) := by
-  sorry
+  cases hr : p.request <;> simp only [requestTextValid, hr] at text <;>
+    simp [step, hr, args, text] <;> rfl
 
 /-- The text to sign comes on standard input. Given invalid arguments, when the run starts, then
 it prints bad usage and records whether the text was invalid. -/
@@ -692,7 +958,7 @@ theorem invalidArgumentsEndRun (args : p.argumentsValid = false) :
 clock, when a tracker answers, then the scan wait starts at zero. -/
 theorem trackerAnswerStartsScan :
     step p c (.announcing n) .trackerAnswered = .ok (.waitingForScan 0, .none) := by
-  sorry
+  rfl
 
 /-- The trackers the program announces on; One JSON object for every outcome. Given an
 announcement, when no tracker answers and the event reports what failed, then the run ends and
@@ -701,7 +967,7 @@ supplies; what it describes is left to the tracker client. -/
 theorem noTrackerEndsRun {reported} :
     let result := Outcome.trackerUnreachable (.failed reported)
     step p c (.announcing n) (.noTrackerAnswered reported) = .ok (.ended result, .printed result) := by
-  sorry
+  rfl
 
 /-- Both waits are bounded by command-line parameters. Given a scan wait, when the next tick is
 below the scan limit, then the scan clock advances by one. -/
@@ -755,7 +1021,8 @@ theorem brokenLinkEndsRun {failure} :
     let final : Result := .ok (.ended (.linkBroken failure), .printed (.linkBroken failure))
     step p c (.connected w calls) (.linkBroken failure) = final ∧
     step p c (.waitingForAnswer w n) (.linkBroken failure) = final := by
-  sorry
+  dsimp only
+  exact ⟨rfl, rfl⟩
 
 /-- One JSON object for every outcome. Given a run that ended with link broken, when its
 history is examined, then an accepted wallet was connected or its answer was awaited when the
@@ -766,7 +1033,9 @@ theorem linkBrokenKeepsWhatFailed {failure} (run : Run p c h (.ended (.linkBroke
           .printed (.linkBroken failure)⟩ : Entry) ∈ h) ∨
        (∃ elapsed, (⟨.waitingForAnswer wallet elapsed, .linkBroken failure,
           .printed (.linkBroken failure)⟩ : Entry) ∈ h)) := by
-  sorry
+  have hi := dataInvariant_run run
+  simp only [dataInvariant] at hi
+  exact hi.2 failure rfl
 
 /-- Once the result is in, it is kept. Given a decided outcome, when the link finishes closing,
 then the run ends and prints that outcome. -/
@@ -814,7 +1083,7 @@ theorem outcomeGroupTable (result : Outcome) :
       | .malformedSignature _ | .signatureDoesNotVerify _ => .unusableSignature
       | .interrupted _ => .interrupted
       | .badUsage .. => .badUsage := by
-  sorry
+  cases result <;> rfl
 
 /-- One JSON object for every outcome. Given an outcome, when printing its JSON name, then its
 kind determines the exact name in the lifecycle table, whatever data it carries. -/
@@ -835,7 +1104,7 @@ theorem outcomeNameTable (result : Outcome) :
       | .signatureDoesNotVerify _ => "signature does not verify"
       | .interrupted _ => "interrupted"
       | .badUsage .. => "bad usage" := by
-  sorry
+  cases result <;> rfl
 
 /-- One JSON object for every outcome. Given two outcomes, when comparing their JSON names, then
 the names agree exactly when the outcome kinds agree. -/
@@ -895,6 +1164,8 @@ theorem elapsedBelowLimits (reachable : Reachable p c s) :
     | .waitingForScan elapsed => elapsed < p.scanLimit.val
     | .waitingForAnswer _ elapsed => elapsed < p.answerLimit.val
     | _ => True := by
-  sorry
+  obtain ⟨_, run⟩ := reachable
+  have hi := stateInvariant_run run
+  cases s <;> simp only [stateInvariant] at hi ⊢ <;> first | exact hi | exact hi.2 | trivial
 
 end Link
