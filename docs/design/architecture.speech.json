@@ -37,7 +37,7 @@
     "text" : "WebRTC data channel is the direct channel between the two peers..",
     "pause" : 300
   }, {
-    "text" : "Tracker client joins the swarm and exchanges WebRTC offers and answers through the public tracker..",
+    "text" : "Tracker client joins the swarm and exchanges WebRTC offers and answers through the public trackers (see how the program finds the wallet)..",
     "pause" : 300
   }, {
     "text" : "The four lower parts reproduce what cardano-peer-connect 1.2.18 does, the version Veridian ships (see the transport of the first milestone); they are described in the link, as the program sees it.",
@@ -48,6 +48,6 @@
   } ],
   "_source" : {
     "file" : "architecture.md",
-    "sha256" : "b3b16844d70abaec4bdf3d83bca2b29338d00e62f3edeb0527194fa90d10f06a"
+    "sha256" : "9402f1fc62e20d3f9442f68db2c288988bf46ca4e9cefc65c671407da84f9cff"
   }
 }

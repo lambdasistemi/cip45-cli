@@ -3,3 +3,5 @@ result
 result-*
 .llm/
 __pycache__/
+dist-newstyle/
+node_modules/

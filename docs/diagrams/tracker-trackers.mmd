@@ -1,0 +1,12 @@
+flowchart LR
+  P[cip45-cli<br/>tracker client]
+  subgraph trackers[Veridian's two trackers]
+    A[tracker.webtorrent.dev]
+    B[Veridian's own tracker]
+  end
+  W[Veridian on the phone]
+  P -->|"WebSocket: announce<br/>with our offers"| A
+  P -->|"WebSocket: announce<br/>with other offers"| B
+  A <-->|"relay offers<br/>and answers"| W
+  B <-->|"relay offers<br/>and answers"| W
+  P <-.->|"WebRTC data channel, direct once an offer is answered"| W

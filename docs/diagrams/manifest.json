@@ -50,6 +50,30 @@
       "source": "architecture.mmd",
       "image": "architecture.png",
       "alt": "The calling program runs the program or links the library; the program turns arguments into one request and the outcome into one JSON object and exit status; inside the library one run drives the wallet calls over meerkat, the BitTorrent wire and the WebRTC channel, which meets its peer through the tracker client, and hands a returned signature to the signature check."
+    },
+    {
+      "name": "tracker-trackers",
+      "source": "tracker-trackers.mmd",
+      "image": "tracker-trackers.png",
+      "alt": "The tracker client holds a WebSocket to each of Veridian's two trackers and announces the same swarm with its own offers on each; Veridian announces the swarm from the QR code on either tracker; once an offer is answered, the program and Veridian talk over a direct WebRTC data channel."
+    },
+    {
+      "name": "tracker-offers",
+      "source": "tracker-offers.mmd",
+      "image": "tracker-offers.png",
+      "alt": "The program announces the swarm with up to five offers and the tracker answers with its interval, which reports that a tracker answered; then either the wallet answers one of our offers, relayed by the tracker and applied to the offer it names, or the wallet sends its own offer, which the program answers through the tracker with the same offer id; the data channel then opens and is handed to the run."
+    },
+    {
+      "name": "tracker-offer-life",
+      "source": "tracker-offer-life.mmd",
+      "image": "tracker-offer-life.png",
+      "alt": "An offer is gathered when the pool is below the bound, announced, then either answered or withdrawn after the offer limit; an answered offer opens its channel within another offer limit or is withdrawn; the first open channel is handed over, a later one is withdrawn; a withdrawn offer closes its peer connection before it leaves the pool."
+    },
+    {
+      "name": "tracker-connection",
+      "source": "tracker-connection.mmd",
+      "image": "tracker-connection.png",
+      "alt": "Each tracker connection goes from connecting, to announced, to following the tracker; a name that does not resolve, a refusal, a drop, or a missing response within the announce limit makes it fail; a failed tracker waits a growing backoff delay and reconnects while the others carry on; when every tracker has failed and none ever answered, no tracker answered is reported once."
     }
   ],
   "pages": [
@@ -58,6 +82,7 @@
     "../design/protocol.md",
     "../design/lifecycle.md",
     "../design/threat-model.md",
-    "../design/architecture.md"
+    "../design/architecture.md",
+    "../design/tracker.md"
   ]
 }

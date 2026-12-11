@@ -19,6 +19,7 @@ nav:
       - The link, as the program sees it: design/protocol.md
       - How the parts fit: design/architecture.md
       - One run, from start to result: design/lifecycle.md
+      - How the program finds the wallet: design/tracker.md
       - Who can do what: design/threat-model.md
       - Decisions: design/decisions.md
       - Theorems of the link: theorems.md

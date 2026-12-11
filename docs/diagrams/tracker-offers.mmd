@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  participant P as cip45-cli
+  participant T as tracker
+  participant W as Veridian
+  P->>T: announce: swarm, our peer id,<br/>up to five offers, each with a fresh offer id
+  T->>P: response: the interval to announce again
+  Note over P: "a tracker answered" (first response from any tracker)
+  alt the wallet answers one of our offers
+    T->>W: relay one of our offers, with its offer id
+    W->>T: answer naming that offer id
+    T->>P: relay the answer
+    P->>P: apply it to the offer it names,<br/>ignore an unknown or withdrawn id
+  else the wallet sends its own offer
+    W->>T: announce with the wallet's offer
+    T->>P: relay the offer, with the wallet's peer id
+    P->>T: answer: same offer id, to_peer_id = the wallet
+    T->>W: relay our answer
+  end
+  P-->>W: data channel opens: "channel open", handed to the run

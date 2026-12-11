@@ -1,0 +1,81 @@
+cabal-version:      3.0
+name:               cip45-cli
+version:            0.1.0.0
+synopsis:           Find a CIP-45 wallet through WebTorrent trackers
+description:
+  A tracker client for opening a WebRTC data channel to a wallet.
+
+license:            Apache-2.0
+license-file:       LICENSE
+author:             Lambda Sistemi
+maintainer:         maintainers via the project issue tracker
+category:           Network
+build-type:         Simple
+extra-source-files:
+  test/harness/*.json
+  test/harness/*.mjs
+
+source-repository head
+  type:     git
+  location: https://github.com/lambdasistemi/cip45-cli
+
+common settings
+  default-language: GHC2021
+  build-depends:    base >=4.21 && <4.22
+  ghc-options:
+    -Wall -Wunused-imports -Wunused-packages -Wmissing-export-lists
+    -Wname-shadowing -Wdeferred-out-of-scope-variables
+    -Wpartial-type-signatures -Wredundant-constraints
+
+library
+  import:          settings
+  exposed-modules:
+    Network.CIP45.Tracker
+    Network.CIP45.Tracker.Wire
+
+  hs-source-dirs:  src
+  build-depends:
+    , aeson           >=2.2  && <2.3
+    , async           >=2.2  && <2.3
+    , bytestring      >=0.12 && <0.13
+    , containers      >=0.7  && <0.8
+    , libdatachannel  >=0.1  && <0.2
+    , network-uri     >=2.6  && <2.7
+    , random          >=1.3  && <1.4
+    , stm             >=2.5  && <2.6
+    , text            >=2.1  && <2.2
+    , websockets      >=0.13 && <0.14
+    , wuss            >=2.0  && <2.1
+
+test-suite tracker-tests
+  import:         settings
+  type:           exitcode-stdio-1.0
+  other-modules:
+    Harness
+    TrackerSpec
+
+  main-is:        Main.hs
+  hs-source-dirs: test
+  build-depends:
+    , aeson           >=2.2  && <2.3
+    , bytestring
+    , cip45-cli
+    , hspec           >=2.11 && <2.12
+    , libdatachannel
+    , process         >=1.6  && <1.7
+    , QuickCheck      >=2.15 && <2.18
+    , stm
+    , text
+
+  ghc-options:    -threaded
+
+executable public-tracker-smoke
+  import:         settings
+  main-is:        Main.hs
+  hs-source-dirs: smoke
+  build-depends:
+    , bytestring
+    , cip45-cli
+    , libdatachannel
+
+  ghc-options:    -threaded
