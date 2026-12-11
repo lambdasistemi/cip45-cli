@@ -1,6 +1,6 @@
 # Play the link
 
-**Status: design, revision 2.** This page plays revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link/Machine.lean` at commit `a4b1ef4`, not a program: nothing ships yet, and no program or library is released. Revision 2 counts time while the run announces on the trackers and ends it with "tracker unreachable" when the tracker limit passes, and its outcomes carry what failed, or the wallet's error code and text.
+**Status: design, revision 2.** This page plays revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link/Machine.lean` at commit `194aeb4`, not a program: nothing ships yet, and no program or library is released. Revision 2 counts time while the run announces on the trackers and ends it with "tracker unreachable" when the tracker limit passes, and its outcomes carry what failed, or the wallet's error code and text.
 
 One run of cip45-cli, played step by step: the calling program starts it, the trackers answer, your phone scans and answers, and the run prints one JSON object. Every step the page plays is the Lean model's own step, and every theorem of the model is checked on it.
 

@@ -1,6 +1,6 @@
 # What the Lean left open
 
-**Status: design, revision 2.** This page is about revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link` at commit `8b6de85`: a clock and a limit while announcing on the trackers, data carried by five outcomes, and two renamed fields. Nothing ships yet: no program or library is released.
+**Status: design, revision 2.** This page is about revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link` at commit `194aeb4`: a clock and a limit while announcing on the trackers, data carried by five outcomes, and two renamed fields. Nothing ships yet: no program or library is released.
 
 The simulator was built from four inputs: the model `lean/Link/Machine.lean`, its theorems `lean/Link/Statements.lean`, the user stories, and a table of one-line edits of the model with the theorem each edit must falsify (published as `lean/LINK-MUTANTS.md`), from which the page's own seeded faults were written. This page records what those inputs did not decide, what the simulator chose instead and from which source, every place where a story and the model disagree, and every story clause that turned out to say more than the model does.
 
@@ -18,7 +18,7 @@ The model and its theorems these entries were written against:
 
 | File | sha256 |
 |---|---|
-| `lean/Link/Machine.lean` | `6b962a61f56f4fb52af215a8bcced345d9935483df3ffc05536d509b3ffeff04` at `a4b1ef4` and `8b6de85` |
+| `lean/Link/Machine.lean` | `6b962a61f56f4fb52af215a8bcced345d9935483df3ffc05536d509b3ffeff04` at `194aeb4`, the same as at `a4b1ef4`, where the page was transcribed, and at `8b6de85` |
 | `lean/Link/Statements.lean` | `fd740d63c7a273711322a407b889a67396a101d1c1a97e9a5e8102a0f6d7b15d` at `8b6de85`, where the statements were frozen; `4bd334a39f6d59c144708610cb160e0240082bb8414bc8e26d76c1d11be0e12a` at `194aeb4`, where the proofs were added: the 48 guarantees, docstrings included, are textually the same |
 | `docs/stories/index.md` | `8bc369492ba2521d35d8b3bcd725032054a521c22e0326f4bc6624703be45b58` at `1c6ce72` |
 
