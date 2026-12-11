@@ -35,8 +35,8 @@ Each run prints exactly one JSON object on standard output; its `outcome` field 
 | wallet timed out | Veridian gave up waiting for approval (its error code 3) | Veridian's error code and text | timed out |
 | scan timed out | no wallet connected within the scan limit | the limit | timed out |
 | answer timed out | no answer within the answer limit | the limit | timed out |
-| tracker unreachable | the tracker could not be reached | what failed | link or network failure |
-| link broken | the link broke before an answer | what failed | link or network failure |
+| tracker unreachable | no tracker answered, or the tracker limit passed before one did | what failed: what the tracker client reported, or the tracker limit | link or network failure |
+| link broken | the link broke before an answer | what failed, as the transport reported it | link or network failure |
 | wrong wallet | the wallet that connected does not offer the requested call | the name the wallet declared | wrong wallet |
 | unexpected answer | the wallet answered with an error of unknown code, with a malformed identifier or OOBI address, or with the wrong kind of answer for the request | what was received, outside any identifier or signature field | wrong wallet |
 | malformed signature | the wallet returned something that is not a well-formed signature | what was returned, outside any signature field | unusable signature |

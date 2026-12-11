@@ -19,8 +19,9 @@ these edits against the proofs, not by the person who wrote the proofs.
 
 The identifiers in the first column are the names these edits already carry
 in earlier records. Three of them also appear there under a second name:
-`S1` is `M35`, `S2` is `M23`, `S3` is `M34`. Rows added with the limit on the wait for the trackers and the data the
-outcomes carry have descriptive names.
+`S1` is `M35`, `S2` is `M23`, `S3` is `M34`. Rows added with the limit on
+the wait for the trackers and the data the outcomes carry have descriptive
+names.
 
 | Id | Line | Edit (before → after) | Rule it breaks | Theorem that guards it | Result |
 |---|---|---|---|---|---|

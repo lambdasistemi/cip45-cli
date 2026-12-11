@@ -73,7 +73,7 @@ What this revision leaves outside the model. Every field of the run's parameters
 | `Parameters.expectedKey` | when a key is passed, the signature must verify with it; when none is passed, a well-formed signature is received | where the key comes from: the program never fetches one, so whether it is the identifier's current key is for the caller to ensure | issue 15 |
 | `Parameters.declaredName` | the declared name, "cip45-cli" when none is passed, beside the fixed web address | nothing; that it shares its name with the wallet's declared name is open work, below | issue 17 |
 | `Parameters.trackers` | nothing: `step` never reads it, and sees only whether some tracker answered or none did | the default list (both trackers of Veridian's list) and the parameter that replaces it (decision "The trackers the program announces on"), which the tracker client builds below the model; whether the wait for the trackers has a limit, since the model counts no time while announcing | issue 7 (the tracker client); issue 23 (a question for the owner) |
-| `Parameters.seed` | nothing: `step` never reads it | whether a new address for every run is a property of the model (decision "A new address for every run") | issue 24 (a question for the owner) |
+| `Parameters.seed` | nothing: `step` never reads it | a new address for every run: decided outside the model and tested on the program (decision "A new address for every run is tested on the program") | issue 39 |
 | `Checks.wellFormedIdentifier` | nothing: given | what a well-formed KERI identifier in text form is | none |
 | `Checks.isHttpUrl` | nothing: given | what counts as an http or https URL for the OOBI address | none |
 | `Checks.wellFormedSignature` | nothing: given | what a well-formed Ed25519 signature in KERI text form is | none |
@@ -86,6 +86,7 @@ Also outside the model:
 - what goes to standard error, the QR code and the progress messages, apart from the one JSON object on standard output (decision "One JSON object for every outcome");
 - the library and the program on top of it: the model is one run, the same for both (decision "A library and a program on top of it");
 - the protocol below the events (tracker messages, WebRTC, the BitTorrent wire, meerkat packets and their cryptography; decision "The transport of the first milestone") and the drawing of the QR code.
+- a new address for every run: the address is the hash of a key generated for each run, and the model, which describes one run, cannot prove that two runs differ without restating that assumption; tests on the program check it, by running the program twice and comparing the two addresses, and by checking that no argument, setting or environment variable lets the caller supply or fix the key (decision "A new address for every run is tested on the program", issue 39).
 
 Open work on the model's own evidence: a backward statement for every branch of `Link.step` (issue 13), distinct names for the wallet's declared name and the caller's name (issue 17), the recorded results of the one-line edits in `lean/LINK-MUTANTS.md` (issue 20), and the simulator gate as a required check before merging (issue 21).
 

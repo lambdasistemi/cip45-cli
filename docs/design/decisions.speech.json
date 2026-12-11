@@ -246,7 +246,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "30fe2e336a21bd3bb7389985c7a64334439189899b9dbfa99f62aa1361bb4319"
+    "sha256" : "182527d11bed28b60281cd26161a283e97e42b495bf94fcba1f2779c091bc851"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",
@@ -293,7 +293,39 @@
     "text" : "The owner: \"fresh\"",
     "pause" : 400
   }, {
-    "text" : "Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model treats the address as new for every run. Veridian's connection history gains one entry per run; this cost is accepted.",
+    "text" : "Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model does not state this; tests on the program check it, as a new address for every run is tested on the program records. Veridian's connection history gains one entry per run; this cost is accepted.",
+    "pause" : 400
+  } ],
+  "a-new-address-for-every-run-is-tested-on-the-program" : [ {
+    "text" : "A new address for every run is tested on the program.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question: is a new address for every run a property the formal model states, with a statement over two runs, or does it lie outside the model? The proposal shown: \"Leave it out of the model and test it on the program. The address is a hash of a freshly generated key; a model cannot prove a hash gives different outputs, it would only restate the assumption. The real risk is the program reusing a key (a fixed seed, a cached key, a bad randomness source), which lives in the code. What catches it: a test that runs the program twice and checks the two QR codes carry different addresses, and a check that no setting lets the caller supply the key.\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"leave it out\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the formal model describes one run and takes the run's seed as given; it states nothing about two runs, and nothing about the address being new. A new address for every run is enforced on the program by two tests (issue 39): one runs the program twice and checks that the two QR codes carry different addresses; the other checks that no argument, setting or environment variable lets the caller supply or fix the key.",
+    "pause" : 400
+  } ],
+  "the-wait-for-the-trackers-is-bounded" : [ {
+    "text" : "The wait for the trackers is bounded.",
+    "pause" : 500
+  }, {
+    "text" : "Decided on 2026-12-11.",
+    "pause" : 400
+  }, {
+    "text" : "The question: does the wait for the trackers have a time limit, and is it the model's or only the library's? The facts shown: the tracker client counts a tracker that connects and never answers as not answered after 15 seconds, an argument of the library; the formal model counted no time while announcing, so a run left announcing only when the tracker client reported that a tracker answered or that none did. The proposal shown: \"Put the bound in the design, leave its value to the library. The model gets a clock while announcing with an abstract limit, and a theorem that announcing ends by that limit with either 'tracker answered' or 'tracker unreachable'. The 15 seconds stays a library argument; the model only states that such a limit exists and is honoured.\"",
+    "pause" : 400
+  }, {
+    "text" : "The owner: \"ok\"",
+    "pause" : 400
+  }, {
+    "text" : "Meaning: the wait for the trackers is bounded, like the wait for the scan and the wait for the answer. While announcing, the run counts the steps of its clock; when the limit passes before any tracker answers, the run ends with \"tracker unreachable\", which then carries the limit as what failed. The value of the limit belongs to the library, 15 seconds in the tracker client; the design states only that a positive limit exists and is honoured. Ctrl-C still ends the run at any point.",
     "pause" : 400
   } ],
   "the-trackers-the-program-announces-on" : [ {

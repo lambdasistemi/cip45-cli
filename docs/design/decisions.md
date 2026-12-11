@@ -4,11 +4,11 @@
 
 Where the model differs from a decision's recorded words, or does not state all of it:
 
-- [A new address for every run](#a-new-address-for-every-run) says the formal model treats the address as new for every run. It does not: the model never reads the run's seed, and whether it should is [issue 24](https://github.com/lambdasistemi/cip45-cli/issues/24).
-- [One JSON object for every outcome](#one-json-object-for-every-outcome) says the object carries Veridian's error code and text. The model's outcomes "declined", "wallet could not sign" and "wallet timed out" carry the text and no code ([issue 12](https://github.com/lambdasistemi/cip45-cli/issues/12)). The model names each outcome and its group; the fields of the object ([issue 22](https://github.com/lambdasistemi/cip45-cli/issues/22)), the number of each group's exit status ([issue 16](https://github.com/lambdasistemi/cip45-cli/issues/16)) and what goes to standard error are outside it.
+- [A new address for every run](#a-new-address-for-every-run) lies outside the model, as [a new address for every run is tested on the program](#a-new-address-for-every-run-is-tested-on-the-program) records: the model never reads the run's seed, and tests on the program check that every run shows a new address ([issue 39](https://github.com/lambdasistemi/cip45-cli/issues/39)).
+- [One JSON object for every outcome](#one-json-object-for-every-outcome) says the object carries Veridian's error code and text. The accepted model's outcomes "declined", "wallet could not sign" and "wallet timed out" carry the text and no code, and "tracker unreachable" and "link broken" carry nothing; [the next revision of the model](../theorems.md#the-next-revision-of-the-model), not yet accepted, carries the code and what failed ([issue 12](https://github.com/lambdasistemi/cip45-cli/issues/12)). The model names each outcome and its group; the fields of the object ([issue 22](https://github.com/lambdasistemi/cip45-cli/issues/22)), the number of each group's exit status ([issue 16](https://github.com/lambdasistemi/cip45-cli/issues/16)) and what goes to standard error are outside it.
 - [Both waits are bounded by command-line parameters](#both-waits-are-bounded-by-command-line-parameters): the model counts each limit in steps of its clock, and the defaults are in minutes; how long a step lasts is [issue 33](https://github.com/lambdasistemi/cip45-cli/issues/33).
 - [The text to sign comes on standard input](#the-text-to-sign-comes-on-standard-input): the model refuses an empty text, or one that is not valid UTF-8, before anything touches the network, but takes the text as given; standard input is outside it.
-- [The trackers the program announces on](#the-trackers-the-program-announces-on): the model states that the run ends with "tracker unreachable" only when no tracker answers. It never reads the tracker list; the default list, and the parameter that replaces it, are built by the tracker client ([issue 7](https://github.com/lambdasistemi/cip45-cli/issues/7)), and whether the wait for the trackers has a limit is [issue 23](https://github.com/lambdasistemi/cip45-cli/issues/23).
+- [The trackers the program announces on](#the-trackers-the-program-announces-on): the model states that the run ends with "tracker unreachable" only when no tracker answers. It never reads the tracker list; the default list, and the parameter that replaces it, are built by the tracker client ([issue 7](https://github.com/lambdasistemi/cip45-cli/issues/7)). The accepted model counts no time while announcing; the limit decided in [the wait for the trackers is bounded](#the-wait-for-the-trackers-is-bounded) is stated by [the next revision of the model](../theorems.md#the-next-revision-of-the-model), not yet accepted.
 - [What is checked before a signature is printed](#what-is-checked-before-a-signature-is-printed) and [An answer the program cannot read](#an-answer-the-program-cannot-read): the model states when each check is made and what follows from it, and takes the checks themselves (a well-formed identifier, an http or https address, a well-formed signature, a signature that verifies) as given.
 - [The transport of the first milestone](#the-transport-of-the-first-milestone) and [A library and a program on top of it](#a-library-and-a-program-on-top-of-it) lie outside a single run, as [the theorems of the link](../theorems.md#decisions-outside-a-single-run) say.
 
@@ -104,7 +104,7 @@ The question: does every run create a new address, and so a new QR code, or does
 
 The owner: "fresh"
 
-Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model treats the address as new for every run. Veridian's connection history gains one entry per run; this cost is accepted.
+Meaning: every run creates a new seed, held in memory only and never written to disk; every run shows a new QR code. The formal model does not state this; tests on the program check it, as [a new address for every run is tested on the program](#a-new-address-for-every-run-is-tested-on-the-program) records. Veridian's connection history gains one entry per run; this cost is accepted.
 
 ## The text to sign comes on standard input
 
@@ -202,3 +202,23 @@ The question put to the owner was "a wallet connecting while the link is closing
 The owner answered “Visible”.
 
 While closing, the program visibly refuses a peer with a different address and acknowledges a repeat from the held address. Both responses preserve the held wallet and the decided outcome. Closing then continues.
+
+## The wait for the trackers is bounded
+
+Decided on 2026-12-11.
+
+The question: does the wait for the trackers have a time limit, and is it the model's or only the library's? The facts shown: the tracker client counts a tracker that connects and never answers as not answered after 15 seconds, an argument of the library; the formal model counted no time while announcing, so a run left announcing only when the tracker client reported that a tracker answered or that none did. The proposal shown: "Put the bound in the design, leave its value to the library. The model gets a clock while announcing with an abstract limit, and a theorem that announcing ends by that limit with either 'tracker answered' or 'tracker unreachable'. The 15 seconds stays a library argument; the model only states that such a limit exists and is honoured."
+
+The owner: "ok"
+
+Meaning: the wait for the trackers is bounded, like the wait for the scan and the wait for the answer. While announcing, the run counts the steps of its clock; when the limit passes before any tracker answers, the run ends with "tracker unreachable", which then carries the limit as what failed. The value of the limit belongs to the library, 15 seconds in the tracker client; the design states only that a positive limit exists and is honoured. Ctrl-C still ends the run at any point.
+
+## A new address for every run is tested on the program
+
+Decided on 2026-12-11.
+
+The question: is a new address for every run a property the formal model states, with a statement over two runs, or does it lie outside the model? The proposal shown: "Leave it out of the model and test it on the program. The address is a hash of a freshly generated key; a model cannot prove a hash gives different outputs, it would only restate the assumption. The real risk is the program reusing a key (a fixed seed, a cached key, a bad randomness source), which lives in the code. What catches it: a test that runs the program twice and checks the two QR codes carry different addresses, and a check that no setting lets the caller supply the key."
+
+The owner: "leave it out"
+
+Meaning: the formal model describes one run and takes the run's seed as given; it states nothing about two runs, and nothing about the address being new. [A new address for every run](#a-new-address-for-every-run) is enforced on the program by two tests ([issue 39](https://github.com/lambdasistemi/cip45-cli/issues/39)): one runs the program twice and checks that the two QR codes carry different addresses; the other checks that no argument, setting or environment variable lets the caller supply or fix the key.
