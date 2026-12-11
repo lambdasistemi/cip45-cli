@@ -1,7 +1,7 @@
 # Data
 
 Configuration: tracker list (default Veridian's two), info hash (20 bytes), peer id (20 bytes), offer bound per announce
-(default 5), offer limit (default 50 s), announce limit (pending decision), reconnect backoff bounds, WebRTC configuration.
+(default 5), offer limit (default 50 s), per-tracker announce limit (default 15 s), reconnect backoff bounds, WebRTC configuration.
 
 Results, each reported to the caller: "a tracker answered" (at most once), "no tracker answered" (at most once, never
 after "a tracker answered"), "channel open" with the data channel (the first one).

@@ -21,6 +21,6 @@ Below the Lean model at PR #6 head 79d0919 (not yet accepted). Boundary statemen
 1. Package, flake checks, CI jobs, public interface as stubs, test harness, failing tests (one writer).
 2. Implementation until the suite passes three runs in a row, with documentation (a second writer).
 
-## Open decision
+## Announce deadline
 
-The announce limit for a tracker that connects and never answers: pending the owner's ruling.
+The library takes a per-tracker announce limit with a default of 15 seconds. The command line uses that default.

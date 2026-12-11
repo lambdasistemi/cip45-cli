@@ -38,7 +38,7 @@ data Config = Config
     }
     deriving (Eq, Show)
 
--- | Provisional deadline for an unanswered announce.
+-- | Default per-tracker announce deadline of fifteen seconds.
 defaultAnnounceLimit :: Int
 defaultAnnounceLimit = 15000000
 

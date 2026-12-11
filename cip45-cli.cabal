@@ -42,11 +42,22 @@ library
 test-suite tracker-tests
   import:         settings
   type:           exitcode-stdio-1.0
+  other-modules:
+    Harness
+    TrackerSpec
+
   main-is:        Main.hs
   hs-source-dirs: test
   build-depends:
-    , hspec    >=2.11 && <2.12
-    , process  >=1.6  && <1.7
+    , aeson           >=2.2  && <2.3
+    , bytestring
+    , cip45-cli
+    , hspec           >=2.11 && <2.12
+    , libdatachannel
+    , process         >=1.6  && <1.7
+    , QuickCheck      >=2.15 && <2.18
+    , stm
+    , text
 
   ghc-options:    -threaded
 
