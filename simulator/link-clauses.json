@@ -1160,7 +1160,7 @@
    "clause": "When none of the trackers answers within the tracker limit",
    "kind": "omission",
    "source": "outside",
-   "note": "Parameters.trackerLimit is a positive number of ticks with no default and no unit. The design leaves its value to the library, 15 seconds in the tracker client; the page plays one tick as one minute, so the stories pass a limit of one tick, and two branches pass three as a library caller may."
+   "note": "Parameters.trackerLimit is a positive number of ticks with no default and no unit. The design leaves its value to the library; whether the tracker client's 15 seconds for one announce is that value is open (issue 52); the page plays one tick as one minute, so the stories pass a limit of one tick, and two branches pass three as a library caller may."
   },
   {
    "id": "failures.tracker-unreachable-limit",

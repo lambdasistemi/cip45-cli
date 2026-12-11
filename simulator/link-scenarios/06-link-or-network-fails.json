@@ -346,7 +346,7 @@
    "steps": [
     {
      "who": "clock",
-     "say": "The first minute passes with no tracker answering: the tracker limit has passed (the tracker client's 15 seconds, one tick on this page).",
+     "say": "The first minute passes with no tracker answering: the tracker limit of one tick on this page has passed. Whether the tracker client's 15 seconds for one announce is the value of this limit is open (issue 52).",
      "event": "tick",
      "expect": {
       "ok": true,
