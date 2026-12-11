@@ -18,9 +18,25 @@
    "note": "The Lean has no QR code or terminal display. The page shows the code while the run is Waiting for the scan, the state a tracker answer enters."
   },
   {
+   "id": "hand-over.connect-screen",
+   "story": 1,
+   "clause": "I open Veridian's connect screen",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Veridian’s screens are outside the Lean; the model sees only the connection the scan makes (Event.walletConnects)."
+  },
+  {
+   "id": "hand-over.choose-identifier",
+   "story": 1,
+   "clause": "choose the identifier",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Event.walletConnects carries a wallet and the calls it offers; the model has no identifier choice. Which identifier Veridian hands over is chosen on the phone, outside the Lean."
+  },
+  {
    "id": "hand-over.scan-connects",
    "story": 1,
-   "clause": "I open Veridian's connect screen, choose the identifier, and scan it",
+   "clause": "and scan it",
    "kind": "post-state",
    "decl": "step",
    "text": "move (.connected w calls)",
@@ -385,6 +401,14 @@
     "branch": "changed-text",
     "step": 4
    }
+  },
+  {
+   "id": "sign.changed-character-fails",
+   "story": 2,
+   "clause": "the same signature fails over a text with one changed character",
+   "kind": "omission",
+   "source": "outside",
+   "note": "Checks.verifies is an abstract decision in the Lean. That a signature made over one text fails over a text with one changed character is a property of Ed25519 verification, outside the Lean; the page’s fork lists this signature as verifying for the original bytes only. The Lean guarantees that verification runs over the exact request bytes and that a failure is reported (signatureDoesNotVerify)."
   },
   {
    "id": "decline.decline",

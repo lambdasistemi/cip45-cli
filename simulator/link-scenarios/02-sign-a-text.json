@@ -24,7 +24,8 @@
   "sign.verifies-theorem",
   "sign.current-key",
   "sign.changed-character",
-  "sign.changed-character-theorem"
+  "sign.changed-character-theorem",
+  "sign.changed-character-fails"
  ],
  "params": {
   "request": {

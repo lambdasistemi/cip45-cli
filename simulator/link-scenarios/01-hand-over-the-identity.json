@@ -5,6 +5,8 @@
  "goal": "ckeri gets the identifier and its OOBI address from Veridian with one scan and no copying.",
  "atoms": [
   "hand-over.qr-code-appears",
+  "hand-over.connect-screen",
+  "hand-over.choose-identifier",
   "hand-over.scan-connects",
   "hand-over.no-further-tap",
   "hand-over.one-json-identifier",
