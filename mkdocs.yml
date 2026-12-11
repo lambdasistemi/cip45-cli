@@ -2,6 +2,8 @@ site_name: cip45-cli
 site_description: Open a CIP-45 link to a KERI wallet from a terminal and get the identifier or a signature as JSON
 site_url: https://lambdasistemi.github.io/cip45-cli/
 repo_url: https://github.com/lambdasistemi/cip45-cli
+exclude_docs: |
+  /overrides/
 theme:
   name: terminal
   custom_dir: docs/overrides

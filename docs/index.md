@@ -29,7 +29,7 @@ Two questions about the model are open:
 - [Does the wait for the trackers have a limit?](https://github.com/lambdasistemi/cip45-cli/issues/23)
 - [Is a new address for every run part of the model?](https://github.com/lambdasistemi/cip45-cli/issues/24)
 
-Not decided yet: [the exit status number of each group](https://github.com/lambdasistemi/cip45-cli/issues/16) and [the fields of each JSON object](https://github.com/lambdasistemi/cip45-cli/issues/22).
+Not decided yet: [the exit status number of each group](https://github.com/lambdasistemi/cip45-cli/issues/16), [the fields of each JSON object](https://github.com/lambdasistemi/cip45-cli/issues/22) and [the implementation language](https://github.com/lambdasistemi/cip45-cli/issues/36).
 
 Where to read next:
 

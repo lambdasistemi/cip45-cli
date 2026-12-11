@@ -16,7 +16,7 @@
     "text" : "Steps and outcomes.",
     "pause" : 500
   }, {
-    "text" : "The transition table gives the inputs for each state. The lifecycle table gives the public names and groups.",
+    "text" : "The model's transition function, step, gives the inputs each state accepts. The lifecycle table gives the public names and groups.",
     "pause" : 400
   }, {
     "text" : "A table with 21 rows is shown here.",
@@ -40,6 +40,6 @@
   } ],
   "_source" : {
     "file" : "theorems.md",
-    "sha256" : "2579937db05cb8fb0d632b9c961e903f4c1099f67e1227201bf41effc4c2c97d"
+    "sha256" : "6d59e7c9e7c0191ce0efb15ab923598f378600562f57260ae01e979648e4e1a1"
   }
 }

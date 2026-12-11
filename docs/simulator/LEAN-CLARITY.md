@@ -18,7 +18,7 @@ The model and its theorems these entries were written against, at commit b116b16
 |---|---|
 | `lean/Link/Machine.lean` | `bd804b905053d837f1beee53dd8ec4c1ad0379b874b772516591d2dfa839ee03` |
 | `lean/Link/Statements.lean` | `d59b0b6b31ca2b8e358c75f76adca19103d900eea38992f255ad9f085bfff227` at b116b16, `e65122c1198c3a4a110a37e594bbaa2a186575b7b3d7f03a5f640a97e00d43bf` at 19e9b3e |
-| `docs/stories/index.md` | `923057db8d7ae4d9bf39fb5f581b0db988a11b4007549236277fc18bc4b4cf80` |
+| `docs/stories/index.md` | `923057db8d7ae4d9bf39fb5f581b0db988a11b4007549236277fc18bc4b4cf80` at b116b16, 19e9b3e and f8a646b; `cbbe598c287f5c6ed261ee6a49610f3b498c60dc3ab86d6dabd260a9bba99eff` after the simulator was built, when a status paragraph was added at the top of the page: no story, step or acceptance line changed, so what the simulator plays is the same |
 
 A change to any of the three can invalidate the page; the gate regenerates the Lean's output and fails until the page agrees again.
 
