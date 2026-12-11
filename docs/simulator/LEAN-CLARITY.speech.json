@@ -16,7 +16,7 @@
     "text" : "Time. The model counts ticks and gives them no length and the limits no default. The stories say five minutes for the scan and one hour for the answer, so the page plays one tick as one minute, with limits of 5 and 60. The story about timeouts passes an answer limit of 2 on the command line, as the story allows.",
     "pause" : 400
   }, {
-    "text" : "The tracker limit. Parameters.trackerLimit is a positive number of ticks, with no default. The design leaves its value to the library, 15 seconds in the tracker client. Fifteen seconds is less than the page's tick of one minute, and the model's limit is a whole number of ticks, so every story passes a tracker limit of one tick: the limit has passed at the first tick. Two branches of the story \"The link or the network fails\" pass three ticks instead, as a caller of the library may, so that the clock can be seen counting while announcing. A page with a tick of one second would play 15, but its scan and answer limits would then be 300 and 3600 ticks.",
+    "text" : "The tracker limit. Parameters.trackerLimit is a positive number of ticks, with no default. The design leaves its value to the library; whether the tracker client's 15 seconds is that value is open (issue 52). Any value shorter than the page's tick of one minute, as 15 seconds would be, is less than one tick, and the model's limit is a whole number of ticks, so every story passes a tracker limit of one tick: the limit has passed at the first tick. Two branches of the story \"The link or the network fails\" pass three ticks instead, as a caller of the library may, so that the clock can be seen counting while announcing. If the value were 15 seconds, a page with a tick of one second would play 15, but its scan and answer limits would then be 300 and 3600 ticks.",
     "pause" : 400
   }, {
     "text" : "The trace corpus's limits. The Lean program that produces the corpus crosses every state with every event under limits of 3 for the trackers, 4 for the scan and 5 for the answer, all different, so that a transcription that confuses one limit with another disagrees with the Lean. It also runs every limit at 1 and every limit at 2^53 − 1.",
@@ -56,7 +56,7 @@
     "text" : "An ended run accepts every event and observes nothing. A phone that scans a finished run's code sees no refusal; in practice the program is gone..",
     "pause" : 300
   }, {
-    "text" : "The tracker limit is one limit on the whole time spent announcing. The design describes the tracker client's 15 seconds as the time after which a tracker that connected and never answered counts as not answered; the model does not say whether its limit is that per-tracker wait or the wait for all of them, and the page plays it as the model states it, a limit on Announcing..",
+    "text" : "The tracker limit is one limit on the whole time spent announcing. The design describes the tracker client's 15 seconds as the time after which a tracker that connected and never answered counts as not answered; the model does not say whether its limit is that per-tracker wait or the wait for all of them (issue 52), and the page plays it as the model states it, a limit on Announcing..",
     "pause" : 300
   }, {
     "text" : "A report that no tracker answered ends the run at once, whatever the tracker clock shows; the page plays it before any tick..",
@@ -152,7 +152,7 @@
     "text" : "what a report of failure says: Event.noTrackerAnswered and Event.linkBroken carry a string, and the docstrings of noTrackerEndsRun and brokenLinkEndsRun leave its wording to the tracker client and to the transport..",
     "pause" : 300
   }, {
-    "text" : "Two clauses invite a tie the model does not support, and are recorded as omissions for that reason: \"the QR code appears\" looks like the scan wait starting, and \"without any further tap\" looks like the arm that sends the request. Tying them would attribute to the model what only the stories say.",
+    "text" : "Two clauses invite a tie the model does not support, and are recorded as omissions for that reason: \"the QR code appears\" looks like the scan wait starting (the pages do not agree on when the QR code appears, issue 59), and \"without any further tap\" looks like the arm that sends the request. Tying them would attribute to the model what only the stories say.",
     "pause" : 400
   }, {
     "text" : "Two clauses of revision 2 say a little more than the model, and are tied only to what it does state:",
@@ -166,7 +166,7 @@
   } ],
   "_source" : {
     "file" : "LEAN-CLARITY.md",
-    "sha256" : "8243aff0c2722d6c075f8c21f69c388ba68729c56548ec3894a515c7d1a20e7e"
+    "sha256" : "0c029d85a137cb5808aa2bee55dccc78f6bef518d9e38c8d39b46c0ab6d1b557"
   },
   "questions-asked" : [ {
     "text" : "Questions asked.",

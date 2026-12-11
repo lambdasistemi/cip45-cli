@@ -1,8 +1,8 @@
 # What the Lean left open
 
-**Status: design, revision 2.** This page is about revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link` at commit `194aeb4`: a clock and a limit while announcing on the trackers, data carried by five outcomes, and two renamed fields. Nothing ships yet: no program or library is released.
+**Status: design, revision 2.** Revision 1 (`f8a646b`) is the accepted model; [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names revision 2 for acceptance, and its merge makes revision 2 the accepted model. This page is about revision 2 of the link model ([issue 42](https://github.com/lambdasistemi/cip45-cli/issues/42)), `lean/Link` at commit `194aeb4`: a clock and a limit while announcing on the trackers, data carried by five outcomes, and two renamed fields. Nothing ships yet: no program or library is released.
 
-The simulator was built from four inputs: the model `lean/Link/Machine.lean`, its theorems `lean/Link/Statements.lean`, the user stories, and a table of one-line edits of the model with the theorem each edit must falsify (published as `lean/LINK-MUTANTS.md`), from which the page's own seeded faults were written. This page records what those inputs did not decide, what the simulator chose instead and from which source, every place where a story and the model disagree, and every story clause that turned out to say more than the model does.
+The simulator was built from four inputs: the model `lean/Link/Machine.lean`, its theorems `lean/Link/Statements.lean`, the user stories, and a table of small edits of the model with the theorem each edit must falsify (published as `lean/LINK-MUTANTS.md`), from which the page's own seeded faults were written. This page records what those inputs did not decide, what the simulator chose instead and from which source, every place where a story and the model disagree, and every story clause that turned out to say more than the model does.
 
 ## Who this page is for
 
@@ -30,7 +30,7 @@ A change to the model or the stories can invalidate the page; the gate regenerat
 
 **Time.** The model counts ticks and gives them no length and the limits no default. The stories say five minutes for the scan and one hour for the answer, so the page plays one tick as one minute, with limits of 5 and 60. The story about timeouts passes an answer limit of 2 on the command line, as the story allows.
 
-**The tracker limit.** `Parameters.trackerLimit` is a positive number of ticks, with no default. The design leaves its value to the library, 15 seconds in the tracker client. Fifteen seconds is less than the page's tick of one minute, and the model's limit is a whole number of ticks, so every story passes a tracker limit of one tick: the limit has passed at the first tick. Two branches of the story "The link or the network fails" pass three ticks instead, as a caller of the library may, so that the clock can be seen counting while announcing. A page with a tick of one second would play 15, but its scan and answer limits would then be 300 and 3600 ticks.
+**The tracker limit.** `Parameters.trackerLimit` is a positive number of ticks, with no default. The design leaves its value to the library; whether the tracker client's 15 seconds is that value is open ([issue 52](https://github.com/lambdasistemi/cip45-cli/issues/52)). Any value shorter than the page's tick of one minute, as 15 seconds would be, is less than one tick, and the model's limit is a whole number of ticks, so every story passes a tracker limit of one tick: the limit has passed at the first tick. Two branches of the story "The link or the network fails" pass three ticks instead, as a caller of the library may, so that the clock can be seen counting while announcing. If the value were 15 seconds, a page with a tick of one second would play 15, but its scan and answer limits would then be 300 and 3600 ticks.
 
 **The trace corpus's limits.** The Lean program that produces the corpus crosses every state with every event under limits of 3 for the trackers, 4 for the scan and 5 for the answer, all different, so that a transcription that confuses one limit with another disagrees with the Lean. It also runs every limit at 1 and every limit at 2^53 − 1.
 
@@ -85,7 +85,7 @@ These story clauses are recorded as omissions, each with the source that decides
 - the value of the tracker limit: the design gives it to the library, see "The tracker limit" above;
 - what a report of failure says: `Event.noTrackerAnswered` and `Event.linkBroken` carry a string, and the docstrings of `noTrackerEndsRun` and `brokenLinkEndsRun` leave its wording to the tracker client and to the transport.
 
-Two clauses invite a tie the model does not support, and are recorded as omissions for that reason: "the QR code appears" looks like the scan wait starting, and "without any further tap" looks like the arm that sends the request. Tying them would attribute to the model what only the stories say.
+Two clauses invite a tie the model does not support, and are recorded as omissions for that reason: "the QR code appears" looks like the scan wait starting (the pages do not agree on when the QR code appears, [issue 59](https://github.com/lambdasistemi/cip45-cli/issues/59)), and "without any further tap" looks like the arm that sends the request. Tying them would attribute to the model what only the stories say.
 
 Two clauses of revision 2 say a little more than the model, and are tied only to what it does state:
 
@@ -97,7 +97,7 @@ Two clauses of revision 2 say a little more than the model, and are tied only to
 The page plays each of these exactly as the model allows them.
 
 - An ended run accepts every event and observes nothing. A phone that scans a finished run's code sees no refusal; in practice the program is gone.
-- The tracker limit is one limit on the whole time spent announcing. The design describes the tracker client's 15 seconds as the time after which a tracker that connected and never answered counts as not answered; the model does not say whether its limit is that per-tracker wait or the wait for all of them, and the page plays it as the model states it, a limit on Announcing.
+- The tracker limit is one limit on the whole time spent announcing. The design describes the tracker client's 15 seconds as the time after which a tracker that connected and never answered counts as not answered; the model does not say whether its limit is that per-tracker wait or the wait for all of them ([issue 52](https://github.com/lambdasistemi/cip45-cli/issues/52)), and the page plays it as the model states it, a limit on Announcing.
 - A report that no tracker answered ends the run at once, whatever the tracker clock shows; the page plays it before any tick.
 - A tracker answering late, after some ticks while announcing, starts the scan wait at zero: the time spent on the trackers does not count against the scan limit. The page plays this as a branch of the story "The link or the network fails".
 - Any string is a report of what failed, an empty one included.

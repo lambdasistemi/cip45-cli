@@ -246,7 +246,7 @@
   } ],
   "_source" : {
     "file" : "decisions.md",
-    "sha256" : "139296c02b69eaaaaf593c37e388ae984711ab5dfcab705b4d58c625bdb50d00"
+    "sha256" : "2906a34a2c1ca0a6daec5f947f27784dcb64e81ca53b8750cab48e0a7eaa90d0"
   },
   "a-library-and-a-program-on-top-of-it" : [ {
     "text" : "A library and a program on top of it.",
@@ -377,7 +377,7 @@
     "text" : "The owner: \"ok\"",
     "pause" : 400
   }, {
-    "text" : "Meaning: the wait for the trackers is bounded, like the wait for the scan and the wait for the answer. While announcing, the run counts the steps of its clock; when the limit passes before any tracker answers, the run ends with \"tracker unreachable\", which then carries the limit as what failed. The value of the limit belongs to the library, 15 seconds in the tracker client; the design states only that a positive limit exists and is honoured. Ctrl-C still ends the run at any point.",
+    "text" : "Meaning: the wait for the trackers is bounded, like the wait for the scan and the wait for the answer. While announcing, the run counts the steps of its clock; when the limit passes before any tracker answers, the run ends with \"tracker unreachable\", which then carries the limit as what failed. The value of the limit belongs to the library; whether the 15 seconds of the tracker client is that value is open (see below). The design states only that a positive limit exists and is honoured. Ctrl-C still ends the run at any point.",
     "pause" : 400
   }, {
     "text" : "Still open: whether the 15 seconds of the tracker client is this limit or only the limit for one tracker to answer one announce, and so which \"tracker unreachable\" ending it gives (issue 52).",
