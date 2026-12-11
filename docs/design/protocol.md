@@ -1,5 +1,7 @@
 # The link, as the program sees it
 
+**Status: plan.** This page describes the protocol the implementation will speak, as Veridian ships it. It lies below the accepted model, which sees it only as events: a tracker answered, a wallet connected, an answer arrived, the link broke. Nothing ships yet: no program or library is released.
+
 ## Who this page is for
 
 You are reviewing or implementing cip45-cli, or a program that calls it, and you need to know what happens between the moment the QR code appears and the moment the result is printed. This page describes the protocol the first milestone speaks: cardano-peer-connect 1.2.18, the version Veridian ships (see [the transport of the first milestone](decisions.md#the-transport-of-the-first-milestone)). It describes what the library does today, read in its source and seen in two runs with Veridian; it is evidence, not a decision.

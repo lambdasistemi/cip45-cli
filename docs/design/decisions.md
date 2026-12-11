@@ -1,5 +1,17 @@
 # Decisions
 
+**Status: accepted design.** This page records the owner's decisions as they were made. The accepted model, [`lean/Link`](https://github.com/lambdasistemi/cip45-cli/tree/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link) at commit `f8a646b`, states what each decision means for one run, except where this list says otherwise, and [the theorems of the link](../theorems.md) name the decision each guarantee comes from. Nothing ships yet: no program or library is released.
+
+Where the model differs from a decision's recorded words, or does not state all of it:
+
+- [A new address for every run](#a-new-address-for-every-run) says the formal model treats the address as new for every run. It does not: the model never reads the run's seed, and whether it should is [issue 24](https://github.com/lambdasistemi/cip45-cli/issues/24).
+- [One JSON object for every outcome](#one-json-object-for-every-outcome) says the object carries Veridian's error code and text. The model's outcomes "declined", "wallet could not sign" and "wallet timed out" carry the text and no code ([issue 12](https://github.com/lambdasistemi/cip45-cli/issues/12)). The model names each outcome and its group; the fields of the object ([issue 22](https://github.com/lambdasistemi/cip45-cli/issues/22)), the number of each group's exit status ([issue 16](https://github.com/lambdasistemi/cip45-cli/issues/16)) and what goes to standard error are outside it.
+- [Both waits are bounded by command-line parameters](#both-waits-are-bounded-by-command-line-parameters): the model counts each limit in steps of its clock, and the defaults are in minutes; how long a step lasts is [issue 33](https://github.com/lambdasistemi/cip45-cli/issues/33).
+- [The text to sign comes on standard input](#the-text-to-sign-comes-on-standard-input): the model refuses an empty text, or one that is not valid UTF-8, before anything touches the network, but takes the text as given; standard input is outside it.
+- [The trackers the program announces on](#the-trackers-the-program-announces-on): the model states that the run ends with "tracker unreachable" only when no tracker answers. It never reads the tracker list; the default list, and the parameter that replaces it, are built by the tracker client ([issue 7](https://github.com/lambdasistemi/cip45-cli/issues/7)), and whether the wait for the trackers has a limit is [issue 23](https://github.com/lambdasistemi/cip45-cli/issues/23).
+- [What is checked before a signature is printed](#what-is-checked-before-a-signature-is-printed) and [An answer the program cannot read](#an-answer-the-program-cannot-read): the model states when each check is made and what follows from it, and takes the checks themselves (a well-formed identifier, an http or https address, a well-formed signature, a signature that verifies) as given.
+- [The transport of the first milestone](#the-transport-of-the-first-milestone) and [A library and a program on top of it](#a-library-and-a-program-on-top-of-it) lie outside a single run, as [the theorems of the link](../theorems.md#decisions-outside-a-single-run) say.
+
 ## Who this page is for
 
 You want to know why cip45-cli behaves the way it does. Every behaviour of the program traces to a decision the project owner made, recorded here with the owner's exact words, the date, the question that was put, and what the decision means for the program. A recommendation that was put to the owner but not adopted is not a decision, and it is marked as such where it matters.
@@ -165,9 +177,9 @@ Meaning: the outcome decided when the answer arrived is final. Ctrl-C or a broke
 
 Decided on 2026-12-11.
 
-The question put to the owner was "F4, a repeat connection from the same address. ... The model, on my instruction, acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that. The auditor points out that a wallet presenting the held address with a different declared name would be acknowledged, and that this edge sits outside your rulings. Is a connection from the address already held the same wallet, to be acknowledged, or another wallet, to be refused?"
+The question put to the owner: the model acknowledges a connection from the address it already holds instead of refusing it, because version 1.2.18 does that, so a wallet presenting the held address with a different declared name would be acknowledged, an edge no earlier decision covered. Is a wallet connecting again from the held address, possibly with a different declared name, the same wallet, to be acknowledged, or another wallet, to be refused?
 
-The owner answered “F4 ok” (typed “G4 ok”).
+The owner answered “ok”; the reply named the question by its internal label, which is left off this page.
 
 The program identifies the connected wallet by its address. If that address connects again, even with a different name or offered calls, the program acknowledges the peer and keeps the held wallet, calls or elapsed time exactly as they were. The acknowledgement sends no request and decides no outcome. A different address receives a refusal.
 

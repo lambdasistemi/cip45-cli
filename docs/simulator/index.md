@@ -1,5 +1,7 @@
 # Play the link
 
+**Status: accepted design.** This page plays the accepted model, `lean/Link/Machine.lean` at commit `f8a646b`, not a program: nothing ships yet, and no program or library is released.
+
 One run of cip45-cli, played step by step: the calling program starts it, the trackers answer, your phone scans and answers, and the run prints one JSON object. Every step the page plays is the Lean model's own step, and every theorem of the model is checked on it.
 
 ## Who this page is for

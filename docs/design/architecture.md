@@ -1,5 +1,7 @@
 # How the parts fit
 
+**Status: plan.** This page describes the parts the implementation will have. Of them, only "one run" is governed by the accepted model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean) at commit `f8a646b`; the others carry the events it reacts to. Nothing ships yet: no program or library is released.
+
 ## Who this page is for
 
 You are going to build cip45-cli, write the formal model, or link the library from your own program, and you need to know which part does what. The page fixes only what the [decisions](decisions.md) fix; the implementation language is still open.

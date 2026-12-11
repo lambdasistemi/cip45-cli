@@ -24,11 +24,29 @@
     "text" : "The calling program runs cip45-cli and reads its result. You only scan and approve. The phone and the terminal find each other through a public tracker, then talk over a direct encrypted channel.",
     "pause" : 400
   } ],
-  "status" : [ {
-    "text" : "Status.",
+  "where-the-design-stands" : [ {
+    "text" : "Where the design stands.",
     "pause" : 500
   }, {
-    "text" : "This repository is in its design phase. Nothing ships yet. The design is settled one decision at a time, recorded with the owner's words, and then stated as a formal model before any implementation starts.",
+    "text" : "The model is accepted and proved. One run of the link is stated as a Lean model, and its 43 guarantees, each tied to a decision of the owner, are proved: see the theorems of the link..",
+    "pause" : 300
+  }, {
+    "text" : "The simulator is published. Play the link plays every user story step by step with the model's own steps, and checks the model's guarantees on each step..",
+    "pause" : 300
+  }, {
+    "text" : "The implementation is in progress. It must conform to the model; nothing is released yet..",
+    "pause" : 300
+  }, {
+    "text" : "Two questions about the model are open:",
+    "pause" : 400
+  }, {
+    "text" : "Does the wait for the trackers have a limit?.",
+    "pause" : 300
+  }, {
+    "text" : "Is a new address for every run part of the model?.",
+    "pause" : 300
+  }, {
+    "text" : "Not decided yet: the exit status number of each group, the fields of each JSON object and the implementation language.",
     "pause" : 400
   }, {
     "text" : "Where to read next:",
@@ -45,12 +63,9 @@
   }, {
     "text" : "How the parts fit, the link, as the program sees it and who can do what..",
     "pause" : 300
-  }, {
-    "text" : "Still open: the implementation language, the exit status numbers and the JSON field names.",
-    "pause" : 400
   } ],
   "_source" : {
     "file" : "index.md",
-    "sha256" : "15910eb583b9112471b30bb4a72cfad4a73adb7b34321e982b61f00d2bf59d96"
+    "sha256" : "e13b8be2b0bca2ec35647e19f00433e84499de354d5756f06ec593d40399b5aa"
   }
 }
