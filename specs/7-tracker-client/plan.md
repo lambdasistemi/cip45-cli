@@ -12,9 +12,9 @@ public-tracker smoke runs only on demand.
 
 ## Model position
 
-Below the Lean model at PR #6 head 79d0919 (not yet accepted). Boundary statements preserved:
+Below the accepted Lean model at commit f8a646b (named in the constitution). Boundary statements preserved:
 `trackerUnreachableOnlyIfNoneAnswered`, `noTrackerEndsRun`, `trackerAnswerStartsScan`, `scanTickBelowLimit`,
-`scanLimitHonoured`. Merge waits for an accepted revision with those statements unchanged.
+`scanLimitHonoured`.
 
 ## Slices
 

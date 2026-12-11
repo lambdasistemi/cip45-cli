@@ -1,5 +1,7 @@
 # How the program finds the wallet
 
+**Status: implemented, not released.** This page describes the tracker client in the library. It lies below the accepted model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/f8a646b5491d6793dd622b8804220f1c571cef73/lean/Link/Machine.lean) at commit `f8a646b`, which sees the trackers only as a list of addresses and two events: a tracker answered, or no tracker answered. No program or library is released.
+
 ## Who this page is for
 
 You run cip45-cli and want to know what happens between the QR code appearing and Veridian connecting, and what "tracker unreachable" or "scan timed out" means when you see it. Or you build on the library and need to know what its tracker client promises.
