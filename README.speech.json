@@ -5,11 +5,11 @@
       "pause": 500
     },
     {
-      "text": "Accepted design; the implementation is in progress. Nothing ships yet: no program or library is released.",
+      "text": "Accepted design, with its next revision proposed; the implementation is in progress. Nothing ships yet: no program or library is released.",
       "pause": 400
     },
     {
-      "text": "The behaviour of one run is stated as a Lean model in lean/Link, every guarantee of it proved, and the repository's constitution (.specify/memory/constitution.md) names that model as the authority the implementation conforms to. The decisions behind it, the guarantees and a simulator that plays the model are in the documentation.",
+      "text": "The behaviour of one run is stated as a Lean model in lean/Link, every guarantee of it proved, and the repository's constitution (.specify/memory/constitution.md) names that model as the authority the implementation conforms to. Revision 1 of the model (commit f8a646b) is accepted. Revision 2 (commit 194aeb4), with its proofs, its mutant record and the simulator that plays it, is proposed in pull request 40 (https://github.com/lambdasistemi/cip45-cli/pull/40); merging it makes revision 2 the accepted model. The decisions behind it, the guarantees and a simulator that plays the model are in the documentation.",
       "pause": 400
     },
     {
@@ -31,7 +31,7 @@
       "pause": 300
     },
     {
-      "text": "Sign a text: the wallet shows the text on its approval screen; after approval the program receives the signature made with the identifier's current key..",
+      "text": "Sign a text: the wallet shows the text on its approval screen; after approval the program receives the signature the wallet made with the identifier's current key. The program always checks that the signature is well formed and verifies it when the caller passes the expected key; otherwise the chain checks it against the identifier's current key..",
       "pause": 300
     },
     {
@@ -69,6 +69,6 @@
   ],
   "_source": {
     "file": "README.md",
-    "sha256": "549aab9e5e8484865798c19bfa7ba3e8db5501da0f460d1ae1379e99a9dc726d"
+    "sha256": "7b29ea621801a2a84a339a359aa111ebf995e25c91767974e03e23627637e49f"
   }
 }

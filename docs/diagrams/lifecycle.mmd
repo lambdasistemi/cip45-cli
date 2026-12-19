@@ -1,29 +1,18 @@
 stateDiagram-v2
   direction TB
   [*] --> Starting
-  Starting --> Announcing: arguments valid
-  Starting --> Ended: bad usage
-  Announcing --> WaitingForScan: tracker answered, QR shown
-  Announcing --> Ended: tracker unreachable
-  WaitingForScan --> Connected: a wallet connected and offered its interface
-  WaitingForScan --> Ended: scan timed out
-  Connected --> WaitingForAnswer: requested call offered, request sent
-  Connected --> Closing: wrong wallet
+  Starting --> Announcing: arguments and text valid
+  Starting --> Ended: bad usage,<br/>or Ctrl-C, "interrupted"
+  Announcing --> WaitingForScan: a tracker answered
+  Announcing --> Ended: tracker unreachable,<br/>or Ctrl-C, "interrupted"
+  WaitingForScan --> Connected: a wallet connected
+  WaitingForScan --> Ended: scan timed out,<br/>or Ctrl-C, "interrupted"
+  Connected --> WaitingForAnswer: requested call offered,<br/>request sent
+  Connected --> Closing: wrong wallet,<br/>or Ctrl-C, "interrupted"
   Connected --> Ended: link broken
-  WaitingForAnswer --> Closing: identifier received
-  WaitingForAnswer --> CheckingSignature: signature returned
-  WaitingForAnswer --> Closing: declined, wallet timed out, wallet could not sign, unexpected answer
-  WaitingForAnswer --> Closing: answer timed out
+  WaitingForAnswer --> Closing: an answer decided the outcome,<br/>answer timed out,<br/>or Ctrl-C, "interrupted"
   WaitingForAnswer --> Ended: link broken
-  CheckingSignature --> Closing: signature received
-  CheckingSignature --> Closing: malformed signature, signature does not verify
-  Closing --> Ended: shutdown sent, leave sent
-  Ended --> [*]: one JSON object printed, exit status set
+  Closing --> Ended: the decided outcome
+  Ended --> [*]: one JSON object printed,<br/>exit status set
   WaitingForScan: Waiting for the scan
   WaitingForAnswer: Waiting for the answer
-  CheckingSignature: Checking the signature
-  note right of Ended
-    Ctrl-C before the outcome is decided
-    ends here with "interrupted";
-    in Closing it keeps the decided outcome
-  end note

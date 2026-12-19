@@ -55,8 +55,9 @@
   "argumentsValid": true,
   "scanLimit": 5,
   "answerLimit": 60,
+  "trackerLimit": 1,
   "expectedKey": "DAqQ8nP-Kp3kF6g4cS2PZbHvq3VfUAPl1-Xd2w0Q3bMH",
-  "declaredName": "Veridian-bound wallet",
+  "callerName": "Veridian-bound wallet",
   "trackers": [
    "wss://tracker-a.example",
    "wss://tracker-b.example"
@@ -117,9 +118,14 @@
    "event": "start",
    "expect": {
     "ok": true,
-    "state": "announcing",
+    "state": {
+     "announcing": {
+      "elapsed": 0
+     }
+    },
     "observation": "none",
     "exhibits": [
+     "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
      "validStartAnnounces",
@@ -140,10 +146,12 @@
     },
     "observation": "none",
     "exhibits": [
+     "announcingEndsWithinLimit",
      "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
-     "trackerAnswerStartsScan"
+     "trackerAnswerStartsScan",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -179,7 +187,7 @@
     "observation": {
      "declared": {
       "address": "https://github.com/lambdasistemi/cip45-cli",
-      "name": "Veridian-bound wallet",
+      "callerName": "Veridian-bound wallet",
       "wallet": {
        "address": "peer:4f1c2a",
        "name": "Veridian"
@@ -189,7 +197,8 @@
     "exhibits": [
      "approvalScreenDeclaration",
      "everyRunEnds",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -258,7 +267,8 @@
      "offeredCallSendsRequest",
      "oneRequestPerRun",
      "refusedPairs",
-     "requestCallMatchesKind"
+     "requestCallMatchesKind",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -277,6 +287,7 @@
      "closing": {
       "outcome": {
        "declined": {
+        "code": 2,
         "text": "The user declined"
        }
       },
@@ -296,6 +307,7 @@
      "outcomeNameTable",
      "outcomeNamesDistinguishCases",
      "refusedPairs",
+     "trackerWaitBounded",
      "walletErrorsToldApart"
     ]
    }
@@ -310,6 +322,7 @@
      "ended": {
       "outcome": {
        "declined": {
+        "code": 2,
         "text": "The user declined"
        }
       }
@@ -319,6 +332,7 @@
      "printed": {
       "outcome": {
        "declined": {
+        "code": 2,
         "text": "The user declined"
        }
       }
@@ -335,7 +349,9 @@
      "outcomeNameTable",
      "outcomeNamesDistinguishCases",
      "outcomesMatchRequest",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded",
+     "walletErrorDataKept"
     ]
    }
   }
@@ -361,6 +377,7 @@
        "closing": {
         "outcome": {
          "declined": {
+          "code": 2,
           "text": "The user declined"
          }
         },
@@ -375,7 +392,8 @@
        "everyRunEnds",
        "heldWalletPreserved",
        "oneRequestPerRun",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     }

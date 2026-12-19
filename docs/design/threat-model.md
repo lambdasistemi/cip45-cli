@@ -1,6 +1,6 @@
 # Threat model
 
-**Status: accepted design.** This page describes what the owner's decisions defend and what they accept. Two of its claims rest on points the accepted model does not state yet: that every run has a new address ([issue 24](https://github.com/lambdasistemi/cip45-cli/issues/24)), and that a tracker which delays the run ends it with "tracker unreachable", which needs a limit on the wait for the trackers ([issue 23](https://github.com/lambdasistemi/cip45-cli/issues/23)). Nothing ships yet: no program or library is released.
+**Status: design, revision 2.** This page describes what the owner's decisions defend and what they accept, and names the outcome that revision 2 of the model, [`lean/Link/Machine.lean`](https://github.com/lambdasistemi/cip45-cli/blob/194aeb40875230684813019e9539df6fa14c04b7/lean/Link/Machine.lean) at commit `194aeb4`, gives for each delay or drop of the network. Revision 1 (`f8a646b`) is the accepted model; [pull request 40](https://github.com/lambdasistemi/cip45-cli/pull/40) names revision 2 for acceptance, and its merge makes revision 2 the accepted model. Known differences: that every run has a new address lies outside the model and is tested on the program ([issue 39](https://github.com/lambdasistemi/cip45-cli/issues/39)); the model counts the three waits in steps of a clock whose length is not recorded ([issue 33](https://github.com/lambdasistemi/cip45-cli/issues/33)); whether the tracker client's fifteen seconds is the value of the tracker limit is not decided ([issue 52](https://github.com/lambdasistemi/cip45-cli/issues/52)); and no limit bounds closing, and whether closing needs one is not decided ([issue 58](https://github.com/lambdasistemi/cip45-cli/issues/58)). Nothing ships yet: no program or library is released.
 
 ## Who this page is for
 
@@ -30,8 +30,22 @@ Every meerkat packet after the handshake is signed by its sender and encrypted t
 - **No answer the program cannot read is handed over as a result** ([an answer the program cannot read](decisions.md#an-answer-the-program-cannot-read)).
 - **An old QR code is useless.** Every run has a new address and no secret is written to disk ([a new address for every run](decisions.md#a-new-address-for-every-run)).
 - **The text stays off the process list.** It comes on standard input, byte for byte, and is checked before anything touches the network ([the text to sign comes on standard input](decisions.md#the-text-to-sign-comes-on-standard-input)).
-- **A link never outlives its run.** One request per scan, and the link is closed before the result is printed ([one scan carries one request](decisions.md#one-scan-carries-one-request)); both waits are bounded ([both waits are bounded](decisions.md#both-waits-are-bounded-by-command-line-parameters)).
-- **The tracker and the network cannot read or change the conversation**; they can only delay or drop it, which ends the run with "tracker unreachable" or "link broken".
+- **A link never outlives its run.** One request per scan, and the link is closed before the result is printed ([one scan carries one request](decisions.md#one-scan-carries-one-request)); the waits for the scan and the answer are bounded ([both waits are bounded](decisions.md#both-waits-are-bounded-by-command-line-parameters)), and so is the wait for the trackers ([the wait for the trackers is bounded](decisions.md#the-wait-for-the-trackers-is-bounded)).
+- **The tracker and the network cannot read or change the conversation**; they can only delay or drop it, and every delay or drop ends the run with a named outcome (see [what a delay or a drop ends with](#what-a-delay-or-a-drop-ends-with)).
+
+
+## What a delay or a drop ends with
+
+The tracker and the network can delay or drop the conversation; they cannot read or change it. Each delay or drop ends the run with one outcome, which depends on where the run is when it happens. The model states each of these; the [lifecycle](lifecycle.md) shows the states.
+
+- **Announcing on the trackers, no tracker answers.** When the tracker client reports that no tracker of the list answered (their names do not resolve, or they refuse or drop the connection), the run ends with "tracker unreachable", carrying the client's description of what failed.
+- **Announcing on the trackers, the tracker limit passes.** When no tracker answers before the tracker limit passes, the run ends with "tracker unreachable", carrying the tracker limit ([the wait for the trackers is bounded](decisions.md#the-wait-for-the-trackers-is-bounded)).
+- **Waiting for the scan.** A tracker answered, but no wallet reaches the program: the tracker does not introduce it, the network drops it, or nobody scans. The run ends with "scan timed out" once the scan limit passes.
+- **Connected, or waiting for the answer, the link breaks.** The run ends with "link broken", carrying the transport's description of what failed.
+- **Waiting for the answer, the answer is delayed.** When the answer is delayed, or never comes, while the link stays up, the run ends with "answer timed out" once the answer limit passes.
+- **Closing, the link breaks.** When the link breaks while the program sends its shutdown message and leaves, the run ends with the outcome already decided ([once the result is in, it is kept](decisions.md#once-the-result-is-in-it-is-kept)).
+
+So every wait the network can stretch is bounded by one of the three limits, except closing: no limit counts the time spent sending the shutdown message and leaving, and whether closing needs one is not decided yet ([issue 58](https://github.com/lambdasistemi/cip45-cli/issues/58)). A delay never turns into a result the wallet did not send. What the descriptions of what failed say is left to the tracker client and the transport. The tracker client also counts a tracker that connects and never answers as failed after fifteen seconds; which of the two "tracker unreachable" endings above that wait gives, and so what the outcome carries when it passes, is not decided yet ([issue 52](https://github.com/lambdasistemi/cip45-cli/issues/52)).
 
 ## What the design accepts
 

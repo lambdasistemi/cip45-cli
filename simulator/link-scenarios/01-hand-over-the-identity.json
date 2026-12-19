@@ -26,8 +26,9 @@
   "argumentsValid": true,
   "scanLimit": 5,
   "answerLimit": 60,
+  "trackerLimit": 1,
   "expectedKey": null,
-  "declaredName": null,
+  "callerName": null,
   "trackers": [
    "wss://tracker-a.example",
    "wss://tracker-b.example"
@@ -88,9 +89,14 @@
    "event": "start",
    "expect": {
     "ok": true,
-    "state": "announcing",
+    "state": {
+     "announcing": {
+      "elapsed": 0
+     }
+    },
     "observation": "none",
     "exhibits": [
+     "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
      "validStartAnnounces"
@@ -110,10 +116,12 @@
     },
     "observation": "none",
     "exhibits": [
+     "announcingEndsWithinLimit",
      "elapsedBelowLimits",
      "everyRunEnds",
      "refusedPairs",
-     "trackerAnswerStartsScan"
+     "trackerAnswerStartsScan",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -149,7 +157,7 @@
     "observation": {
      "declared": {
       "address": "https://github.com/lambdasistemi/cip45-cli",
-      "name": "cip45-cli",
+      "callerName": "cip45-cli",
       "wallet": {
        "address": "peer:4f1c2a",
        "name": "Veridian"
@@ -159,7 +167,8 @@
     "exhibits": [
      "approvalScreenDeclaration",
      "everyRunEnds",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -194,7 +203,8 @@
      "offeredCallSendsRequest",
      "oneRequestPerRun",
      "refusedPairs",
-     "requestCallMatchesKind"
+     "requestCallMatchesKind",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -233,7 +243,8 @@
      "outcomeGroupTable",
      "outcomeNameTable",
      "outcomeNamesDistinguishCases",
-     "refusedPairs"
+     "refusedPairs",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -275,7 +286,8 @@
      "outcomeNamesDistinguishCases",
      "outcomesMatchRequest",
      "refusedPairs",
-     "successOnlyWithResult"
+     "successOnlyWithResult",
+     "trackerWaitBounded"
     ]
    }
   },
@@ -333,7 +345,8 @@
        "oneRequestPerRun",
        "outcomesMatchRequest",
        "refusedPairs",
-       "successOnlyWithResult"
+       "successOnlyWithResult",
+       "trackerWaitBounded"
       ]
      }
     }
@@ -347,7 +360,11 @@
     {
      "who": "network",
      "say": "A link-broken signal arrives before any wallet has connected.",
-     "event": "linkBroken",
+     "event": {
+      "linkBroken": {
+       "failure": "the data channel closed"
+      }
+     },
      "expect": {
       "ok": false,
       "reason": "event-outside-state",
@@ -360,7 +377,8 @@
       "exhibits": [
        "elapsedBelowLimits",
        "everyRunEnds",
-       "refusedPairs"
+       "refusedPairs",
+       "trackerWaitBounded"
       ]
      }
     },
@@ -380,7 +398,8 @@
        "elapsedBelowLimits",
        "everyRunEnds",
        "refusedPairs",
-       "scanTickBelowLimit"
+       "scanTickBelowLimit",
+       "trackerWaitBounded"
       ]
      }
     }

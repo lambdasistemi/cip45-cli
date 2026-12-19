@@ -46,24 +46,25 @@ const GROUPS = ['success', 'refusedOrDeclined', 'timedOut', 'linkOrNetworkFailur
 // constructor → fields (null = nullary), in the Lean's declaration order
 const REQUEST_SHAPE = { identifier: null, signature: ['identifier', 'text'] };
 const UNEXPECTED_SHAPE = { identifier: ['value', 'oobi'], signature: ['value'], error: ['code', 'text'] };
+const TRACKER_FAILURE_SHAPE = { failed: ['description'], limitReached: ['limit'] };
 const OUTCOME_SHAPE = {
-  identifierReceived: ['identifier', 'oobi'], signatureReceived: ['signature'], declined: ['text'],
-  walletCouldNotSign: ['text'], walletTimedOut: ['text'], scanTimedOut: ['limit'], answerTimedOut: ['limit'],
-  trackerUnreachable: null, linkBroken: null, wrongWallet: ['declaredName'], unexpectedAnswer: ['answer'],
+  identifierReceived: ['identifier', 'oobi'], signatureReceived: ['signature'], declined: ['code', 'text'],
+  walletCouldNotSign: ['code', 'text'], walletTimedOut: ['code', 'text'], scanTimedOut: ['limit'], answerTimedOut: ['limit'],
+  trackerUnreachable: ['failure'], linkBroken: ['failure'], wrongWallet: ['walletName'], unexpectedAnswer: ['answer'],
   malformedSignature: ['received'], signatureDoesNotVerify: ['key'], interrupted: ['during'],
   badUsage: ['invalidArguments', 'invalidText'],
 };
 const STATE_SHAPE = {
-  starting: null, announcing: null, waitingForScan: ['elapsed'], connected: ['wallet', 'offeredCalls'],
+  starting: null, announcing: ['elapsed'], waitingForScan: ['elapsed'], connected: ['wallet', 'offeredCalls'],
   waitingForAnswer: ['wallet', 'elapsed'], closing: ['wallet', 'outcome'], ended: ['outcome'],
 };
 const EVENT_SHAPE = {
-  start: null, trackerAnswered: null, noTrackerAnswered: null, walletConnects: ['wallet', 'offeredCalls'],
+  start: null, trackerAnswered: null, noTrackerAnswered: ['failure'], walletConnects: ['wallet', 'offeredCalls'],
   proceed: null, tick: null, answerIdentifier: ['identifier', 'oobi'], answerSignature: ['signature'],
-  answerError: ['code', 'text'], linkBroken: null, closed: null, interrupt: null,
+  answerError: ['code', 'text'], linkBroken: ['failure'], closed: null, interrupt: null,
 };
 const OBSERVATION_SHAPE = {
-  none: null, declared: ['wallet', 'name', 'address'], sent: ['wallet', 'request'], walletRefused: ['wallet'],
+  none: null, declared: ['wallet', 'callerName', 'address'], sent: ['wallet', 'request'], walletRefused: ['wallet'],
   alreadyConnected: ['wallet'], printed: ['outcome'],
 };
 
@@ -95,6 +96,12 @@ function vOutcome(o, at, kind) {
   const c = vCtor(o, OUTCOME_SHAPE, at, kind), f = fieldsOf(o);
   for (const k of OUTCOME_SHAPE[c] || []) {
     if (k === 'limit') need(isNat(f.limit), 'invalid-nat', at + '.limit');
+    else if (k === 'code') need(isInt(f.code), 'invalid-int', at + '.code');
+    else if (k === 'failure' && c === 'trackerUnreachable') {
+      const t = vCtor(f.failure, TRACKER_FAILURE_SHAPE, at + '.failure', kind), g = fieldsOf(f.failure);
+      if (t === 'limitReached') need(isNat(g.limit), 'invalid-nat', at + '.failure.limit');
+      else need(isStr(g.description), kind, at + '.failure.description');
+    }
     else if (k === 'during') need(BEFORE_DECISION.includes(f.during), kind, at + '.during');
     else if (k === 'answer') {
       const a = vCtor(f.answer, UNEXPECTED_SHAPE, at + '.answer', kind), g = fieldsOf(f.answer);
@@ -119,9 +126,10 @@ function validateEvent(e) {
   if (c === 'answerIdentifier') need(isStr(f.identifier) && isStr(f.oobi), 'invalid-event', 'event.answerIdentifier');
   if (c === 'answerSignature') need(isStr(f.signature), 'invalid-event', 'event.answerSignature');
   if (c === 'answerError') { need(f.code === null || isInt(f.code), 'invalid-int', 'event.code'); need(isStr(f.text), 'invalid-event', 'event.text'); }
+  if (c === 'noTrackerAnswered' || c === 'linkBroken') need(isStr(f.failure), 'invalid-event', 'event.' + c + '.failure');
   return c;
 }
-const PARAM_KEYS = ['answerLimit', 'argumentsValid', 'declaredName', 'expectedKey', 'request', 'scanLimit', 'trackers'];
+const PARAM_KEYS = ['answerLimit', 'argumentsValid', 'callerName', 'expectedKey', 'request', 'scanLimit', 'trackerLimit', 'trackers'];
 function validateParams(p) {
   need(isObj(p) && same(Object.keys(p).sort(), PARAM_KEYS), 'invalid-params', 'params');
   vRequest(p.request, 'params.request', 'invalid-params');
@@ -130,8 +138,10 @@ function validateParams(p) {
   need(p.scanLimit > 0, 'invalid-params', 'params.scanLimit');
   need(isNat(p.answerLimit), 'invalid-nat', 'params.answerLimit');
   need(p.answerLimit > 0, 'invalid-params', 'params.answerLimit');
+  need(isNat(p.trackerLimit), 'invalid-nat', 'params.trackerLimit');
+  need(p.trackerLimit > 0, 'invalid-params', 'params.trackerLimit');
   need(p.expectedKey === null || isStr(p.expectedKey), 'invalid-params', 'params.expectedKey');
-  need(p.declaredName === null || isStr(p.declaredName), 'invalid-params', 'params.declaredName');
+  need(p.callerName === null || isStr(p.callerName), 'invalid-params', 'params.callerName');
   need(Array.isArray(p.trackers) && p.trackers.every(isStr), 'invalid-params', 'params.trackers');
 }
 const CHECK_KEYS = ['isHttpUrl', 'verifies', 'wellFormedIdentifier', 'wellFormedSignature'];
@@ -204,9 +214,9 @@ function checkSignature(checks, expected, text, signature, seen) {
 }
 // walletError
 function walletError(code, text, seen) {
-  if (code === 1) { seen.push('error-code-1'); return mk('walletCouldNotSign', { text }); }
-  if (code === 2) { seen.push('error-code-2'); return mk('declined', { text }); }
-  if (code === 3) { seen.push('error-code-3'); return mk('walletTimedOut', { text }); }
+  if (code === 1) { seen.push('error-code-1'); return mk('walletCouldNotSign', { code: 1, text }); }
+  if (code === 2) { seen.push('error-code-2'); return mk('declined', { code: 2, text }); }
+  if (code === 3) { seen.push('error-code-3'); return mk('walletTimedOut', { code: 3, text }); }
   seen.push('error-code-other');
   return mk('unexpectedAnswer', { answer: mk('error', { code, text }) });
 }
@@ -234,10 +244,18 @@ const STEP_ARMS = [
         return finish(mk('badUsage', { invalidArguments: !p.argumentsValid, invalidText }));
       }
       seen.push('arguments-and-text-valid');
-      return move('announcing');
+      return move(mk('announcing', { elapsed: 0 }));
     } },
-  { id: 'no-tracker', lean: ['.announcing, .noTrackerAnswered'], when: (s, e) => S(s) === 'announcing' && S(e) === 'noTrackerAnswered', run: () => finish('trackerUnreachable') },
-  { id: 'tracker', lean: ['.announcing, .trackerAnswered'], when: (s, e) => S(s) === 'announcing' && S(e) === 'trackerAnswered', run: () => move(mk('waitingForScan', { elapsed: 0 })) },
+  { id: 'no-tracker', lean: ['.announcing _, .noTrackerAnswered failure'], when: (s, e) => S(s) === 'announcing' && S(e) === 'noTrackerAnswered',
+    run: (p, c, s, e) => finish(mk('trackerUnreachable', { failure: mk('failed', { description: e.noTrackerAnswered.failure }) })) },
+  { id: 'tracker', lean: ['.announcing _, .trackerAnswered'], when: (s, e) => S(s) === 'announcing' && S(e) === 'trackerAnswered', run: () => move(mk('waitingForScan', { elapsed: 0 })) },
+  { id: 'tracker-tick', lean: ['.announcing n, .tick'], when: (s, e) => S(s) === 'announcing' && S(e) === 'tick',
+    run: (p, c, s, e, seen) => {
+      const n1 = succ(s.announcing.elapsed, 'state.announcing.elapsed');
+      if (n1 >= p.trackerLimit) { seen.push('tracker-limit-reached'); return finish(mk('trackerUnreachable', { failure: mk('limitReached', { limit: p.trackerLimit }) })); }
+      seen.push('tracker-limit-not-reached');
+      return move(mk('announcing', { elapsed: n1 }));
+    } },
   { id: 'scan-tick', lean: ['.waitingForScan n, .tick'], when: (s, e) => S(s) === 'waitingForScan' && S(e) === 'tick',
     run: (p, c, s, e, seen) => {
       const n1 = succ(s.waitingForScan.elapsed, 'state.waitingForScan.elapsed');
@@ -249,14 +267,14 @@ const STEP_ARMS = [
     run: (p, c, s, e) => {
       const w = e.walletConnects.wallet, calls = e.walletConnects.offeredCalls;
       return move(mk('connected', { offeredCalls: calls, wallet: w }),
-        mk('declared', { address: DECLARED_ADDRESS, name: p.declaredName === null ? 'cip45-cli' : p.declaredName, wallet: w }));
+        mk('declared', { address: DECLARED_ADDRESS, callerName: p.callerName === null ? 'cip45-cli' : p.callerName, wallet: w }));
     } },
   { id: 'proceed', lean: ['.connected w calls, .proceed'], when: (s, e) => S(s) === 'connected' && S(e) === 'proceed',
     run: (p, c, s, e, seen) => {
       const w = s.connected.wallet;
       if (s.connected.offeredCalls.includes(requestCall(p.request))) { seen.push('call-offered'); return move(mk('waitingForAnswer', { elapsed: 0, wallet: w }), mk('sent', { request: p.request, wallet: w })); }
       seen.push('call-missing');
-      return move(mk('closing', { outcome: mk('wrongWallet', { declaredName: w.name }), wallet: w }));
+      return move(mk('closing', { outcome: mk('wrongWallet', { walletName: w.name }), wallet: w }));
     } },
   { id: 'held-connect', lean: ['.connected held _, .walletConnects w _', '.waitingForAnswer held _, .walletConnects w _', '.closing held _, .walletConnects w _'],
     when: (s, e) => holdsAny(s) && S(e) === 'walletConnects',
@@ -266,8 +284,8 @@ const STEP_ARMS = [
       seen.push('other-address');
       return move(s, mk('walletRefused', { wallet: w }));
     } },
-  { id: 'link-broken', lean: ['.connected .., .linkBroken', '.waitingForAnswer .., .linkBroken'],
-    when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken', run: () => finish('linkBroken') },
+  { id: 'link-broken', lean: ['.connected .., .linkBroken failure', '.waitingForAnswer .., .linkBroken failure'],
+    when: (s, e) => (S(s) === 'connected' || S(s) === 'waitingForAnswer') && S(e) === 'linkBroken', run: (p, c, s, e) => finish(mk('linkBroken', { failure: e.linkBroken.failure })) },
   { id: 'answer-tick', lean: ['.waitingForAnswer w n, .tick'], when: (s, e) => S(s) === 'waitingForAnswer' && S(e) === 'tick',
     run: (p, c, s, e, seen) => {
       const w = s.waitingForAnswer.wallet, n1 = succ(s.waitingForAnswer.elapsed, 'state.waitingForAnswer.elapsed');
@@ -299,10 +317,10 @@ const STEP_ARMS = [
     } },
   { id: 'answer-error', lean: ['.waitingForAnswer w _, .answerError code text'], when: (s, e) => S(s) === 'waitingForAnswer' && S(e) === 'answerError',
     run: (p, c, s, e, seen) => move(mk('closing', { outcome: walletError(e.answerError.code, e.answerError.text, seen), wallet: s.waitingForAnswer.wallet })) },
-  { id: 'closing-ends', lean: ['.closing _ o, .closed', '.closing _ o, .interrupt', '.closing _ o, .linkBroken'],
+  { id: 'closing-ends', lean: ['.closing _ o, .closed', '.closing _ o, .interrupt', '.closing _ o, .linkBroken _'],
     when: (s, e) => S(s) === 'closing' && ['closed', 'interrupt', 'linkBroken'].includes(S(e)), run: (p, c, s) => finish(s.closing.outcome) },
   { id: 'interrupt-starting', lean: ['.starting, .interrupt'], when: (s, e) => S(s) === 'starting' && S(e) === 'interrupt', run: () => finish(mk('interrupted', { during: 'starting' })) },
-  { id: 'interrupt-announcing', lean: ['.announcing, .interrupt'], when: (s, e) => S(s) === 'announcing' && S(e) === 'interrupt', run: () => finish(mk('interrupted', { during: 'announcing' })) },
+  { id: 'interrupt-announcing', lean: ['.announcing _, .interrupt'], when: (s, e) => S(s) === 'announcing' && S(e) === 'interrupt', run: () => finish(mk('interrupted', { during: 'announcing' })) },
   { id: 'interrupt-scan', lean: ['.waitingForScan _, .interrupt'], when: (s, e) => S(s) === 'waitingForScan' && S(e) === 'interrupt', run: () => finish(mk('interrupted', { during: 'waitingForScan' })) },
   { id: 'interrupt-connected', lean: ['.connected w _, .interrupt'], when: (s, e) => S(s) === 'connected' && S(e) === 'interrupt',
     run: (p, c, s) => move(mk('closing', { outcome: mk('interrupted', { during: 'connected' }), wallet: s.connected.wallet })) },
@@ -322,6 +340,7 @@ const DECISION_SITES = [
   { decl: 'step', arm: 'start', text: '.signature _ text', names: ['signature-text-checked'] },
   { decl: 'step', arm: 'start', text: '!p.argumentsValid', names: ['arguments-invalid', 'arguments-and-text-valid'] },
   { decl: 'step', arm: 'start', text: 'invalidText', names: ['text-invalid', 'arguments-and-text-valid'] },
+  { decl: 'step', arm: 'tracker-tick', text: 'n + 1 ≥ p.trackerLimit.val', names: ['tracker-limit-reached', 'tracker-limit-not-reached'] },
   { decl: 'step', arm: 'scan-tick', text: 'n + 1 ≥ p.scanLimit.val', names: ['scan-limit-reached', 'scan-limit-not-reached'] },
   { decl: 'step', arm: 'proceed', text: 'p.request.call ∈ calls', names: ['call-offered', 'call-missing'] },
   { decl: 'step', arm: 'held-connect', text: 'held.address = w.address', names: ['same-address', 'other-address'] },
@@ -439,9 +458,11 @@ function describeOutcome(o) {
   switch (S(o)) {
     case 'identifierReceived': return `${n}: ${shortStr(f.identifier)} at ${shortStr(f.oobi, 28)}`;
     case 'signatureReceived': return `${n}: ${shortStr(f.signature)}`;
-    case 'declined': case 'walletCouldNotSign': case 'walletTimedOut': return `${n} (“${f.text}”)`;
+    case 'declined': case 'walletCouldNotSign': case 'walletTimedOut': return `${n}: error ${f.code} “${f.text}”`;
+    case 'trackerUnreachable': return `${n}: ` + (S(f.failure) === 'limitReached' ? `the tracker limit of ${f.failure.limitReached.limit} tick${f.failure.limitReached.limit === 1 ? '' : 's'} passed` : `“${f.failure.failed.description}”`);
+    case 'linkBroken': return `${n}: “${f.failure}”`;
     case 'scanTimedOut': case 'answerTimedOut': return `${n} after ${f.limit} ticks`;
-    case 'wrongWallet': return `${n} (${f.declaredName})`;
+    case 'wrongWallet': return `${n}: ${f.walletName} does not offer the call`;
     case 'unexpectedAnswer': { const a = f.answer, g = fieldsOf(a); return `${n}: ` + (S(a) === 'error' ? `error ${g.code === null ? 'without a code' : g.code} “${g.text}”` : S(a) === 'identifier' ? `an identifier ${shortStr(g.value)}` : `a signature ${shortStr(g.value)}`); }
     case 'malformedSignature': return `${n}: ${shortStr(f.received)}`;
     case 'signatureDoesNotVerify': return `${n} with key ${shortStr(f.key)}`;
@@ -453,13 +474,13 @@ function describeOutcome(o) {
 function describeEvent(e) {
   const f = fieldsOf(e);
   switch (S(e)) {
-    case 'start': return 'start'; case 'trackerAnswered': return 'a tracker answers'; case 'noTrackerAnswered': return 'no tracker answers';
+    case 'start': return 'start'; case 'trackerAnswered': return 'a tracker answers'; case 'noTrackerAnswered': return `no tracker answers: “${f.failure}”`;
     case 'walletConnects': return `${f.wallet.name} connects from ${shortStr(f.wallet.address)}, offering ${f.offeredCalls.length ? f.offeredCalls.join(' and ') : 'no call'}`;
     case 'proceed': return 'proceed: send the request'; case 'tick': return 'one tick';
     case 'answerIdentifier': return `answer: identifier ${shortStr(f.identifier)} and OOBI ${shortStr(f.oobi, 28)}`;
     case 'answerSignature': return `answer: signature ${shortStr(f.signature)}`;
     case 'answerError': return `answer: error ${f.code === null ? 'without a code' : f.code} “${f.text}”`;
-    case 'linkBroken': return 'the link breaks'; case 'closed': return 'the link has closed'; case 'interrupt': return 'Ctrl-C';
+    case 'linkBroken': return `the link breaks: “${f.failure}”`; case 'closed': return 'the link has closed'; case 'interrupt': return 'Ctrl-C';
   }
   return JSON.stringify(e);
 }
@@ -467,7 +488,7 @@ function describeObservation(o) {
   const f = fieldsOf(o);
   switch (S(o)) {
     case 'none': return 'nothing observable';
-    case 'declared': return `${f.wallet.name} is told: name “${f.name}”, address ${f.address}`;
+    case 'declared': return `${f.wallet.name} is told: name “${f.callerName}”, address ${f.address}`;
     case 'sent': return `sent to ${f.wallet.name}: ${describeRequest(f.request)}`;
     case 'walletRefused': return `${f.wallet.name} at ${shortStr(f.wallet.address)} sees its connection refused`;
     case 'alreadyConnected': return `${f.wallet.name} at ${shortStr(f.wallet.address)} sees an acknowledgement`;
@@ -487,6 +508,7 @@ function explain(rec) {
 const DECISION_WORDS = {
   'identifier-needs-no-text': 'an identifier request needs no text', 'signature-text-checked': 'a signature request: its text is checked',
   'arguments-invalid': 'the arguments are invalid', 'text-invalid': 'the text is empty or not UTF-8', 'arguments-and-text-valid': 'arguments and text are valid',
+  'tracker-limit-reached': 'this tick reaches the tracker limit', 'tracker-limit-not-reached': 'the tracker limit is not reached yet',
   'scan-limit-reached': 'this tick reaches the scan limit', 'scan-limit-not-reached': 'the scan limit is not reached yet',
   'call-offered': 'the wallet offers the requested call', 'call-missing': 'the wallet does not offer the requested call',
   'same-address': 'the same address as the held wallet', 'other-address': 'a different address from the held wallet',
@@ -517,13 +539,17 @@ const G = {
   name: 'The name shown on the approval screen', trackers: 'The trackers the program announces on',
   repeat: 'A repeat connection from the held address is the same wallet',
   wrongkind: 'An answer of the wrong kind ends the wait',
+  trackerwait: 'The wait for the trackers is bounded',
 };
 // the lamp a theorem lights is the first guarantee its docstring names
 const THEOREMS = [
   ['exactlyOneOutcome', G.one, 'A run that reaches Ended has printed its one outcome exactly once, and every later event leaves it there silently.'],
-  ['everyRunEnds', G.waits, 'From any reachable live state, every schedule of driving events ends the run within the two limits plus five events.'],
+  ['everyRunEnds', G.waits, 'From any reachable live state, every schedule of driving events, a tick alone driving Announcing, ends the run within the tracker, scan and answer limits plus five events.'],
   ['scanLimitHonoured', G.waits, 'With one scan tick left, the tick ends the run and prints scan timed out.'],
   ['answerLimitHonoured', G.waits, 'With one answer tick left, the tick decides answer timed out and closing prints it.'],
+  ['trackerLimitHonoured', G.trackerwait, 'With one tracker tick left while announcing, the tick ends the run and prints tracker unreachable, carrying the tracker limit.'],
+  ['announcingEndsWithinLimit', G.trackerwait, 'Any event accepted while announcing finds the tracker clock below the limit, and only a tick below the limit keeps the run announcing.'],
+  ['trackerWaitBounded', G.trackerwait, 'A run receives at most the tracker limit of ticks while announcing, and leaves Announcing only by a tracker answer, tracker unreachable or Ctrl-C.'],
   ['oneRequestPerRun', G.request, 'A run sends nothing, or exactly the request in its parameters, once.'],
   ['firstWalletServed', G.first, 'While a wallet is held, another address that connects sees a refusal and the run keeps the held wallet.'],
   ['missingCall', G.one, 'A connected wallet that does not offer the call gets nothing sent; the run closes and prints wrong wallet.'],
@@ -532,26 +558,28 @@ const THEOREMS = [
   ['malformedSignature', G.sigcheck, 'A malformed signature closes the run as malformed signature, group unusable signature.'],
   ['signatureDoesNotVerify', G.sigcheck, 'A well-formed signature that fails with the expected key closes as signature does not verify, group unusable signature.'],
   ['outcomesMatchRequest', G.request, 'An identifier request never ends with a signature result or signature failure, and a signature request never with an identifier.'],
-  ['walletErrorsToldApart', G.one, 'Error codes 2, 3 and 1 close as declined, wallet timed out and wallet could not sign, in their groups.'],
+  ['walletErrorsToldApart', G.one, 'Error codes 2, 3 and 1 close as declined, wallet timed out and wallet could not sign, in their groups, carrying the code and the text.'],
+  ['walletErrorDataKept', G.one, 'A run that ended declined, wallet could not sign or wallet timed out was answered by its accepted wallet with exactly that code and text.'],
   ['badTextNeverReachesNetwork', G.text, 'Empty or invalid UTF-8 text ends the run at start with bad usage, and nothing after it moves.'],
   ['unreadableIdentifier', G.unread, 'A malformed identifier or a non-HTTP OOBI closes as unexpected answer, group wrong wallet.'],
   ['unreadableError', G.unread, 'An error with no code or an unknown code closes as unexpected answer, group wrong wallet.'],
   ['interruptEndsRun', G.waits, 'Ctrl-C before a decision ends the run interrupted; an open link closes first.'],
   ['decidedOutcomeKept', G.kept, 'Ctrl-C or a broken link while closing ends the run with the outcome already decided.'],
   ['openLinkClosedBeforeResult', G.request, 'Once a wallet was connected, the run ends from Closing with that wallet and the outcome it prints, unless the link broke.'],
-  ['approvalScreenDeclaration', G.name, 'A wallet that connects at scan time is told the declared name (cip45-cli by default) and the project address.'],
-  ['trackerUnreachableOnlyIfNoneAnswered', G.trackers, 'Tracker unreachable ends a run only from Announcing, on no tracker answering, with no wallet ever accepted.'],
+  ['approvalScreenDeclaration', G.name, 'A wallet that connects at scan time is told the calling program’s name (cip45-cli by default) and the project address.'],
+  ['trackerUnreachableOnlyIfNoneAnswered', G.trackers, 'Tracker unreachable ends a run only from Announcing, carrying what no tracker answering reported or the tracker limit at its last tick, with no wallet ever accepted.'],
   ['exitGroupsDistinctAndComplete', G.one, 'Only the two results succeed, and the eight groups are distinct and all occur.'],
-  ['validStartAnnounces', G.text, 'Valid arguments and valid text: start announces.'],
+  ['validStartAnnounces', G.text, 'Valid arguments and valid text: start announces, the tracker clock at zero.'],
   ['invalidArgumentsEndRun', G.text, 'Invalid arguments: start prints bad usage, recording whether the text was invalid too.'],
-  ['trackerAnswerStartsScan', G.trackers, 'A tracker answers: the scan wait starts at zero.'],
-  ['noTrackerEndsRun', G.trackers, 'No tracker answers: the run ends and prints tracker unreachable.'],
+  ['trackerAnswerStartsScan', G.trackers, 'A tracker answers, whatever the tracker clock shows: the scan wait starts at zero.'],
+  ['noTrackerEndsRun', G.trackers, 'No tracker answers: the run ends and prints tracker unreachable, carrying exactly what the event reported.'],
   ['scanTickBelowLimit', G.waits, 'A scan tick below the limit advances the scan clock by one.'],
   ['offeredCallSendsRequest', G.request, 'A wallet offering the call is sent the request; the answer clock starts at zero.'],
   ['answerTickBelowLimit', G.waits, 'An answer tick below the limit: the same wallet waits one tick longer.'],
   ['identifierAccepted', G.unread, 'A well-formed identifier with an HTTP OOBI is kept as the result.'],
   ['signatureAccepted', G.sigcheck, 'A well-formed signature that verifies with any supplied key is kept as the result.'],
-  ['brokenLinkEndsRun', G.one, 'The link breaking before a decision ends the run and prints link broken.'],
+  ['brokenLinkEndsRun', G.one, 'The link breaking before a decision ends the run and prints link broken, carrying exactly what the event reported.'],
+  ['linkBrokenKeepsWhatFailed', G.one, 'A run that ended link broken broke while its accepted wallet was connected or awaited, and that break reported the failure the outcome carries.'],
   ['closedPrintsOutcome', G.kept, 'When the link finishes closing, the run ends and prints the decided outcome.'],
   ['refusedPairs', G.request, 'A step is refused exactly when the transition table lists a refusal for the pair, and with that refusal.'],
   ['outcomeGroupTable', G.groups, 'Each outcome kind has the group of the lifecycle table.'],
@@ -562,7 +590,7 @@ const THEOREMS = [
   ['validTextIff', G.text, 'Text is valid exactly when it is non-empty and decodes as UTF-8.'],
   ['requestCallMatchesKind', G.request, 'The call a request needs is the one its kind names.'],
   ['heldWalletPreserved', G.first, 'Once a reachable state holds a wallet, the run holds it until it ends.'],
-  ['elapsedBelowLimits', G.waits, 'In every reachable waiting state, the elapsed ticks are below the limit.'],
+  ['elapsedBelowLimits', G.waits, 'In every reachable announcing or waiting state, the elapsed ticks are below the limit.'],
 ].map(([id, group, plain]) => ({ id, group, plain }));
 const LAMPS = [...new Set(THEOREMS.map(t => t.group))].map(g => ({ id: g, title: g, lean: THEOREMS.filter(t => t.group === g).map(t => t.id) }));
 
@@ -578,7 +606,7 @@ const isEnded = s => S(s) === 'ended';
 // refusalFor, as Statements.lean writes it
 function refusalFor(s, e) {
   const st = S(s), ev = S(e);
-  const listed = st === 'ended' || (st === 'starting' && ev === 'start') || (st === 'announcing' && (ev === 'trackerAnswered' || ev === 'noTrackerAnswered'))
+  const listed = st === 'ended' || (st === 'starting' && ev === 'start') || (st === 'announcing' && (ev === 'tick' || ev === 'trackerAnswered' || ev === 'noTrackerAnswered'))
     || (st === 'waitingForScan' && (ev === 'tick' || ev === 'walletConnects'))
     || (st === 'connected' && (ev === 'proceed' || ev === 'walletConnects' || ev === 'linkBroken'))
     || (st === 'waitingForAnswer' && ['tick', 'walletConnects', 'linkBroken', 'answerError', 'answerIdentifier', 'answerSignature'].includes(ev))
@@ -589,12 +617,13 @@ function refusalFor(s, e) {
 // driving events, and drive
 function drivingEvents(s) {
   switch (S(s)) {
-    case 'starting': return ['start']; case 'announcing': return ['trackerAnswered', 'noTrackerAnswered'];
+    case 'starting': return ['start']; case 'announcing': return ['tick', 'trackerAnswered', mk('noTrackerAnswered', { failure: 'no tracker answered' })];
     case 'waitingForScan': case 'waitingForAnswer': return ['tick']; case 'connected': return ['proceed']; case 'closing': return ['closed'];
   }
   return [];
 }
-// every driving schedule from s ends within `bound` events (the choice at Announcing is the only branching)
+// every driving schedule from s ends within `bound` events (the choice at Announcing is the only branching;
+// no tracker answering is followed with one report, the step being the same for every report)
 const DRIVE_CAP = 20000;
 function everyScheduleEnds(p, c, s, bound) {
   let visited = 0;
@@ -606,14 +635,15 @@ function everyScheduleEnds(p, c, s, bound) {
   return go(s, 0);
 }
 // one of each Outcome constructor, and one of each Event constructor
-const OUTCOME_SAMPLES = [mk('identifierReceived', { identifier: 'i', oobi: 'u' }), mk('signatureReceived', { signature: 's' }), mk('declined', { text: 't' }),
-  mk('walletCouldNotSign', { text: 't' }), mk('walletTimedOut', { text: 't' }), mk('scanTimedOut', { limit: 1 }), mk('answerTimedOut', { limit: 1 }),
-  'trackerUnreachable', 'linkBroken', mk('wrongWallet', { declaredName: 'n' }), mk('unexpectedAnswer', { answer: mk('error', { code: null, text: 't' }) }),
+const OUTCOME_SAMPLES = [mk('identifierReceived', { identifier: 'i', oobi: 'u' }), mk('signatureReceived', { signature: 's' }), mk('declined', { code: 2, text: 't' }),
+  mk('walletCouldNotSign', { code: 1, text: 't' }), mk('walletTimedOut', { code: 3, text: 't' }), mk('scanTimedOut', { limit: 1 }), mk('answerTimedOut', { limit: 1 }),
+  mk('trackerUnreachable', { failure: mk('failed', { description: 'f' }) }), mk('trackerUnreachable', { failure: mk('limitReached', { limit: 1 }) }),
+  mk('linkBroken', { failure: 'f' }), mk('wrongWallet', { walletName: 'n' }), mk('unexpectedAnswer', { answer: mk('error', { code: null, text: 't' }) }),
   mk('malformedSignature', { received: 'r' }), mk('signatureDoesNotVerify', { key: 'k' }), mk('interrupted', { during: 'starting' }),
   mk('badUsage', { invalidArguments: true, invalidText: false })];
-const EVENT_SAMPLES = ['start', 'trackerAnswered', 'noTrackerAnswered', mk('walletConnects', { offeredCalls: ['identifier'], wallet: { address: 'a', name: 'n' } }),
+const EVENT_SAMPLES = ['start', 'trackerAnswered', mk('noTrackerAnswered', { failure: 'f' }), mk('walletConnects', { offeredCalls: ['identifier'], wallet: { address: 'a', name: 'n' } }),
   'proceed', 'tick', mk('answerIdentifier', { identifier: 'i', oobi: 'u' }), mk('answerSignature', { signature: 's' }), mk('answerError', { code: 2, text: 't' }),
-  'linkBroken', 'closed', 'interrupt'];
+  mk('linkBroken', { failure: 'f' }), 'closed', 'interrupt'];
 // the theorems' tables (outcomeGroupTable, outcomeNameTable), written from Statements.lean, not from the core
 const GROUP_TABLE = { identifierReceived: 'success', signatureReceived: 'success', declined: 'refusedOrDeclined', walletCouldNotSign: 'refusedOrDeclined',
   walletTimedOut: 'timedOut', scanTimedOut: 'timedOut', answerTimedOut: 'timedOut', trackerUnreachable: 'linkOrNetworkFailure', linkBroken: 'linkOrNetworkFailure',
@@ -653,7 +683,7 @@ function theoremReport(rec) {
   const h2 = [...h, { before: s, event: e, observation: rec.ok ? rec.observation : 'none' }];
   const st = S(s), ev = S(e), F = fieldsOf(s), E = fieldsOf(e);
   const req = p.request, reqC = S(req);
-  const L = p.scanLimit, A = p.answerLimit;
+  const L = p.scanLimit, A = p.answerLimit, T = p.trackerLimit;
   const set = (id, holds, notes) => { rows[id] = { exhibited: true, holds: !!holds, notes: notes || '', by: [id] }; };
   const stp = (s1, e1) => step(p, c, s1, e1);
   const closeThen = (w, o) => okIs(stp(mk('closing', { outcome: o, wallet: w }), 'closed'), mk('ended', { outcome: o }), mk('printed', { outcome: o }));
@@ -667,7 +697,7 @@ function theoremReport(rec) {
   }
   // everyRunEnds: a reachable live state
   if (rec.reachable && !isEnded(after)) {
-    const bound = L + A + 5;
+    const bound = T + L + A + 5;
     if (bound <= DRIVE_CAP) set('everyRunEnds', everyScheduleEnds(p, c, after, bound), 'bound ' + bound);
   }
   if (st === 'waitingForScan' && ev === 'tick' && F.elapsed + 1 === L)
@@ -676,11 +706,34 @@ function theoremReport(rec) {
     const o = mk('answerTimedOut', { limit: A });
     set('answerLimitHonoured', closingWith(F.wallet, o) && closeThen(F.wallet, o));
   }
+  if (st === 'announcing' && ev === 'tick' && F.elapsed + 1 === T)
+    set('trackerLimitHonoured', final(mk('trackerUnreachable', { failure: mk('limitReached', { limit: T }) })));
+  if (rec.reachable && st === 'announcing' && rec.ok) {
+    const t = rec.state, obs = rec.observation, n = F.elapsed;
+    const tu = S(t) === 'ended' && S(t.ended.outcome) === 'trackerUnreachable' && same(obs, mk('printed', { outcome: t.ended.outcome }));
+    set('announcingEndsWithinLimit', n < T && (
+      (ev === 'tick' && n + 1 < T && same(t, mk('announcing', { elapsed: n + 1 })) && same(obs, 'none'))
+      || (ev === 'trackerAnswered' && same(t, mk('waitingForScan', { elapsed: 0 })) && same(obs, 'none'))
+      || tu
+      || (ev === 'interrupt' && same(t, mk('ended', { outcome: mk('interrupted', { during: 'announcing' }) })) && same(obs, mk('printed', { outcome: mk('interrupted', { during: 'announcing' }) })))));
+  }
+  if (rec.reachable && h2.some(r => S(r.before) === 'announcing')) {
+    const ticks = h2.filter(r => S(r.before) === 'announcing' && S(r.event) === 'tick').length;
+    const leaves = h2.every((r, i) => {
+      if (S(r.before) !== 'announcing') return true;
+      const next = i + 1 < h2.length ? h2[i + 1].before : after;
+      return S(next) === 'announcing'
+        || (S(r.event) === 'trackerAnswered' && same(next, mk('waitingForScan', { elapsed: 0 })))
+        || (S(next) === 'ended' && S(next.ended.outcome) === 'trackerUnreachable')
+        || (S(r.event) === 'interrupt' && same(next, mk('ended', { outcome: mk('interrupted', { during: 'announcing' }) })));
+    });
+    set('trackerWaitBounded', ticks <= T && leaves, ticks + ' of ' + T + ' ticks while announcing');
+  }
   if (rec.reachable && sentOf(h2).length) { const sn = sentOf(h2); set('oneRequestPerRun', sn.length === 0 || same(sn, [req])); }
   if (heldBy(s) && ev === 'walletConnects' && E.wallet.address !== heldBy(s).address)
     set('firstWalletServed', okIs(res, s, mk('walletRefused', { wallet: E.wallet })));
   if (st === 'connected' && ev === 'proceed' && !F.offeredCalls.includes(requestCall(req))) {
-    const o = mk('wrongWallet', { declaredName: F.wallet.name });
+    const o = mk('wrongWallet', { walletName: F.wallet.name });
     set('missingCall', closingWith(F.wallet, o) && closeThen(F.wallet, o));
   }
   if (rec.reachable && isEnded(after) && GROUP_TABLE[S(after.ended.outcome)] === 'success') {
@@ -716,8 +769,13 @@ function theoremReport(rec) {
       const r = code === E.code ? res : stp(mk('waitingForAnswer', { elapsed: n, wallet: w }), mk('answerError', { code, text: t }));
       return okIs(r, mk('closing', { outcome: o, wallet: w }), 'none') && (code !== E.code || !rec.outcome || rec.outcome.group === g) && GROUP_TABLE[S(o)] === g;
     };
-    set('walletErrorsToldApart', reports(2, mk('declined', { text: t }), 'refusedOrDeclined') && reports(3, mk('walletTimedOut', { text: t }), 'timedOut')
-      && reports(1, mk('walletCouldNotSign', { text: t }), 'refusedOrDeclined'));
+    set('walletErrorsToldApart', reports(2, mk('declined', { code: 2, text: t }), 'refusedOrDeclined') && reports(3, mk('walletTimedOut', { code: 3, text: t }), 'timedOut')
+      && reports(1, mk('walletCouldNotSign', { code: 1, text: t }), 'refusedOrDeclined'));
+  }
+  if (rec.reachable && isEnded(after) && ['declined', 'walletCouldNotSign', 'walletTimedOut'].includes(S(after.ended.outcome))) {
+    const of = fieldsOf(after.ended.outcome);
+    const wallets = h2.filter(r => S(r.observation) === 'declared').map(r => r.observation.declared.wallet);
+    set('walletErrorDataKept', wallets.some(w => acceptedWallet(h2, w) && answered(h2, w, mk('answerError', { code: of.code, text: of.text }))));
   }
   if (st === 'starting' && ev === 'start' && reqC === 'signature' && (req.signature.text.length === 0 || !utf8WellFormed(req.signature.text))) {
     const o = mk('badUsage', { invalidArguments: !p.argumentsValid, invalidText: true }), end = mk('ended', { outcome: o });
@@ -744,9 +802,14 @@ function theoremReport(rec) {
   }
   if (st === 'waitingForScan' && ev === 'walletConnects')
     set('approvalScreenDeclaration', okIs(res, mk('connected', { offeredCalls: E.offeredCalls, wallet: E.wallet }),
-      mk('declared', { address: 'https://github.com/lambdasistemi/cip45-cli', name: p.declaredName === null ? 'cip45-cli' : p.declaredName, wallet: E.wallet })));
-  if (rec.reachable && !isEnded(s) && rec.ok && same(rec.state, mk('ended', { outcome: 'trackerUnreachable' })))
-    set('trackerUnreachableOnlyIfNoneAnswered', st === 'announcing' && ev === 'noTrackerAnswered' && !h.some(r => S(r.observation) === 'declared'));
+      mk('declared', { address: 'https://github.com/lambdasistemi/cip45-cli', callerName: p.callerName === null ? 'cip45-cli' : p.callerName, wallet: E.wallet })));
+  if (rec.reachable && !isEnded(s) && rec.ok && isEnded(rec.state) && S(rec.state.ended.outcome) === 'trackerUnreachable') {
+    const failure = rec.state.ended.outcome.trackerUnreachable.failure;
+    set('trackerUnreachableOnlyIfNoneAnswered', st === 'announcing'
+      && ((ev === 'noTrackerAnswered' && same(failure, mk('failed', { description: E.failure })))
+        || (ev === 'tick' && F.elapsed + 1 === T && same(failure, mk('limitReached', { limit: T }))))
+      && !h.some(r => S(r.observation) === 'declared'));
+  }
   if (rec.ok && rec.outcome) {
     const groups = GROUPS;
     const reps = [...OUTCOME_SAMPLES, rec.outcome.value];
@@ -759,12 +822,12 @@ function theoremReport(rec) {
   }
   if (st === 'starting' && ev === 'start') {
     const textOk = reqC === 'identifier' ? true : (req.signature.text.length !== 0 && utf8WellFormed(req.signature.text));
-    if (p.argumentsValid && textOk) set('validStartAnnounces', okIs(res, 'announcing', 'none'));
+    if (p.argumentsValid && textOk) set('validStartAnnounces', okIs(res, mk('announcing', { elapsed: 0 }), 'none'));
     if (!p.argumentsValid) { const o = mk('badUsage', { invalidArguments: true, invalidText: !textOk }); set('invalidArgumentsEndRun', final(o)); }
     if (reqC === 'signature') set('validTextIff', rec.textValid === (req.signature.text.length !== 0 && utf8WellFormed(req.signature.text)));
   }
   if (st === 'announcing' && ev === 'trackerAnswered') set('trackerAnswerStartsScan', okIs(res, mk('waitingForScan', { elapsed: 0 }), 'none'));
-  if (st === 'announcing' && ev === 'noTrackerAnswered') set('noTrackerEndsRun', final('trackerUnreachable'));
+  if (st === 'announcing' && ev === 'noTrackerAnswered') set('noTrackerEndsRun', final(mk('trackerUnreachable', { failure: mk('failed', { description: E.failure }) })));
   if (st === 'waitingForScan' && ev === 'tick' && F.elapsed + 1 < L) set('scanTickBelowLimit', okIs(res, mk('waitingForScan', { elapsed: F.elapsed + 1 }), 'none'));
   if (st === 'connected' && ev === 'proceed' && F.offeredCalls.includes(requestCall(req)))
     set('offeredCallSendsRequest', okIs(res, mk('waitingForAnswer', { elapsed: 0, wallet: F.wallet }), mk('sent', { request: req, wallet: F.wallet })));
@@ -775,9 +838,16 @@ function theoremReport(rec) {
     && (p.expectedKey === null || checksOf(c).verifies(p.expectedKey, req.signature.text, E.signature)))
     set('signatureAccepted', closingWith(F.wallet, mk('signatureReceived', { signature: E.signature })));
   if ((st === 'connected' || st === 'waitingForAnswer') && ev === 'linkBroken') {
-    const fin = r => okIs(r, mk('ended', { outcome: 'linkBroken' }), mk('printed', { outcome: 'linkBroken' }));
-    const other = st === 'connected' ? stp(mk('waitingForAnswer', { elapsed: 0, wallet: F.wallet }), 'linkBroken') : stp(mk('connected', { offeredCalls: [], wallet: F.wallet }), 'linkBroken');
+    const o = mk('linkBroken', { failure: E.failure });
+    const fin = r => okIs(r, mk('ended', { outcome: o }), mk('printed', { outcome: o }));
+    const other = st === 'connected' ? stp(mk('waitingForAnswer', { elapsed: 0, wallet: F.wallet }), e) : stp(mk('connected', { offeredCalls: [], wallet: F.wallet }), e);
     set('brokenLinkEndsRun', fin(res) && fin(other));
+  }
+  if (rec.reachable && isEnded(after) && S(after.ended.outcome) === 'linkBroken') {
+    const o = after.ended.outcome, ev1 = mk('linkBroken', { failure: o.linkBroken.failure }), pr = mk('printed', { outcome: o });
+    const wallets = h2.filter(r => S(r.observation) === 'declared').map(r => r.observation.declared.wallet);
+    set('linkBrokenKeepsWhatFailed', wallets.some(w => acceptedWallet(h2, w) && h2.some(r => same(r.event, ev1) && same(r.observation, pr)
+      && ((S(r.before) === 'connected' && same(r.before.connected.wallet, w)) || (S(r.before) === 'waitingForAnswer' && same(r.before.waitingForAnswer.wallet, w))))));
   }
   if (st === 'closing' && ev === 'closed') set('closedPrintsOutcome', final(F.outcome));
   // refusedPairs: every pair, both directions
@@ -797,6 +867,7 @@ function theoremReport(rec) {
   if (rec.reachable) {
     const heldBefore = [...h.map(r => heldBy(r.before)), heldBy(s)].filter(Boolean);
     if (heldBefore.length) set('heldWalletPreserved', heldBefore.every(w => holdsW(w, after) || isEnded(after)));
+    if (S(after) === 'announcing') set('elapsedBelowLimits', after.announcing.elapsed < T);
     if (S(after) === 'waitingForScan') set('elapsedBelowLimits', after.waitingForScan.elapsed < L);
     if (S(after) === 'waitingForAnswer') set('elapsedBelowLimits', after.waitingForAnswer.elapsed < A);
   }

@@ -31,8 +31,9 @@ structure Parameters where
   argumentsValid : Bool
   scanLimit : { n : Nat // 0 < n }
   answerLimit : { n : Nat // 0 < n }
+  trackerLimit : { n : Nat // 0 < n }
   expectedKey : Option Key
-  declaredName : Option String
+  callerName : Option String
   trackers : List String
   seed : Fin 32 → UInt8
 
@@ -52,17 +53,22 @@ inductive UnexpectedAnswer where
   | error (code : Option Int) (text : String)
   deriving DecidableEq
 
+inductive TrackerFailure where
+  | failed (description : String)
+  | limitReached (limit : Nat)
+  deriving DecidableEq
+
 inductive Outcome where
   | identifierReceived (identifier oobi : String)
   | signatureReceived (signature : Signature)
-  | declined (text : String)
-  | walletCouldNotSign (text : String)
-  | walletTimedOut (text : String)
+  | declined (code : Int) (text : String)
+  | walletCouldNotSign (code : Int) (text : String)
+  | walletTimedOut (code : Int) (text : String)
   | scanTimedOut (limit : Nat)
   | answerTimedOut (limit : Nat)
-  | trackerUnreachable
-  | linkBroken
-  | wrongWallet (declaredName : String)
+  | trackerUnreachable (failure : TrackerFailure)
+  | linkBroken (failure : String)
+  | wrongWallet (walletName : String)
   | unexpectedAnswer (answer : UnexpectedAnswer)
   | malformedSignature (received : String)
   | signatureDoesNotVerify (key : Key)
@@ -77,9 +83,9 @@ inductive Group where
 
 def Outcome.group : Outcome → Group
   | .identifierReceived .. | .signatureReceived _ => .success
-  | .declined _ | .walletCouldNotSign _ => .refusedOrDeclined
-  | .scanTimedOut _ | .answerTimedOut _ | .walletTimedOut _ => .timedOut
-  | .trackerUnreachable | .linkBroken => .linkOrNetworkFailure
+  | .declined .. | .walletCouldNotSign .. => .refusedOrDeclined
+  | .scanTimedOut _ | .answerTimedOut _ | .walletTimedOut .. => .timedOut
+  | .trackerUnreachable _ | .linkBroken _ => .linkOrNetworkFailure
   | .wrongWallet _ | .unexpectedAnswer _ => .wrongWallet
   | .malformedSignature _ | .signatureDoesNotVerify _ => .unusableSignature
   | .interrupted _ => .interrupted
@@ -88,13 +94,13 @@ def Outcome.group : Outcome → Group
 def Outcome.name : Outcome → String
   | .identifierReceived .. => "identifier received"
   | .signatureReceived _ => "signature received"
-  | .declined _ => "declined"
-  | .walletCouldNotSign _ => "wallet could not sign"
-  | .walletTimedOut _ => "wallet timed out"
+  | .declined .. => "declined"
+  | .walletCouldNotSign .. => "wallet could not sign"
+  | .walletTimedOut .. => "wallet timed out"
   | .scanTimedOut _ => "scan timed out"
   | .answerTimedOut _ => "answer timed out"
-  | .trackerUnreachable => "tracker unreachable"
-  | .linkBroken => "link broken"
+  | .trackerUnreachable _ => "tracker unreachable"
+  | .linkBroken _ => "link broken"
   | .wrongWallet _ => "wrong wallet"
   | .unexpectedAnswer _ => "unexpected answer"
   | .malformedSignature _ => "malformed signature"
@@ -103,7 +109,8 @@ def Outcome.name : Outcome → String
   | .badUsage .. => "bad usage"
 
 inductive State where
-  | starting | announcing
+  | starting
+  | announcing (elapsed : Nat)
   | waitingForScan (elapsed : Nat)
   | connected (wallet : Wallet) (offeredCalls : List Call)
   | waitingForAnswer (wallet : Wallet) (elapsed : Nat)
@@ -112,18 +119,18 @@ inductive State where
   deriving DecidableEq
 
 inductive Event where
-  | start | trackerAnswered | noTrackerAnswered
+  | start | trackerAnswered | noTrackerAnswered (failure : String)
   | walletConnects (wallet : Wallet) (offeredCalls : List Call)
   | proceed | tick
   | answerIdentifier (identifier oobi : String)
   | answerSignature (signature : Signature)
   | answerError (code : Option Int) (text : String)
-  | linkBroken | closed | interrupt
+  | linkBroken (failure : String) | closed | interrupt
   deriving DecidableEq
 
 inductive Observation where
   | none
-  | declared (wallet : Wallet) (name address : String)
+  | declared (wallet : Wallet) (callerName address : String)
   | sent (wallet : Wallet) (request : Request)
   | walletRefused (wallet : Wallet)
   | alreadyConnected (wallet : Wallet)
@@ -152,13 +159,15 @@ def checkSignature (checks : Checks) (expected : Option Key) (text : ByteArray)
 
 def walletError (code : Option Int) (text : String) : Outcome :=
   match code with
-  | some 1 => .walletCouldNotSign text
-  | some 2 => .declined text
-  | some 3 => .walletTimedOut text
+  | some 1 => .walletCouldNotSign 1 text
+  | some 2 => .declined 2 text
+  | some 3 => .walletTimedOut 3 text
   | other => .unexpectedAnswer (.error other text)
 
 /-- Parameters and checks are fixed for the entire run. Answer events arrive
-on the accepted wallet's link. A wallet refusal is visible to that peer. -/
+on the accepted wallet's link. A wallet refusal is visible to that peer. What
+failed, when no tracker answers or the link breaks, is the description the
+event carries; when the tracker limit passes, it is that limit. -/
 def step (p : Parameters) (c : Checks) (state : State) (event : Event) : Result :=
   match state, event with
   | .ended o, _ => move (.ended o)
@@ -167,15 +176,18 @@ def step (p : Parameters) (c : Checks) (state : State) (event : Event) : Result 
       | .identifier => false
       | .signature _ text => !validText text
     if !p.argumentsValid || invalidText then finish (.badUsage (!p.argumentsValid) invalidText)
-    else move .announcing
-  | .announcing, .noTrackerAnswered => finish .trackerUnreachable
-  | .announcing, .trackerAnswered => move (.waitingForScan 0)
+    else move (.announcing 0)
+  | .announcing _, .noTrackerAnswered failure => finish (.trackerUnreachable (.failed failure))
+  | .announcing _, .trackerAnswered => move (.waitingForScan 0)
+  | .announcing n, .tick =>
+    if n + 1 ≥ p.trackerLimit.val then finish (.trackerUnreachable (.limitReached p.trackerLimit.val))
+    else move (.announcing (n + 1))
   | .waitingForScan n, .tick =>
     if n + 1 ≥ p.scanLimit.val then finish (.scanTimedOut p.scanLimit.val)
     else move (.waitingForScan (n + 1))
   | .waitingForScan _, .walletConnects w calls =>
     move (.connected w calls)
-      (.declared w (p.declaredName.getD "cip45-cli") "https://github.com/lambdasistemi/cip45-cli")
+      (.declared w (p.callerName.getD "cip45-cli") "https://github.com/lambdasistemi/cip45-cli")
   | .connected w calls, .proceed =>
     if p.request.call ∈ calls then move (.waitingForAnswer w 0) (.sent w p.request)
     else move (.closing w (.wrongWallet w.name))
@@ -186,7 +198,8 @@ def step (p : Parameters) (c : Checks) (state : State) (event : Event) : Result 
   | .closing held _, .walletConnects w _ =>
     if held.address = w.address then move state (.alreadyConnected w)
     else move state (.walletRefused w)
-  | .connected .., .linkBroken | .waitingForAnswer .., .linkBroken => finish .linkBroken
+  | .connected .., .linkBroken failure | .waitingForAnswer .., .linkBroken failure =>
+    finish (.linkBroken failure)
   | .waitingForAnswer w n, .tick =>
     if n + 1 ≥ p.answerLimit.val then move (.closing w (.answerTimedOut p.answerLimit.val))
     else move (.waitingForAnswer w (n + 1))
@@ -201,9 +214,9 @@ def step (p : Parameters) (c : Checks) (state : State) (event : Event) : Result 
     | .signature _ text => move (.closing w (checkSignature c p.expectedKey text s))
     | .identifier => move (.closing w (.unexpectedAnswer (.signature s)))
   | .waitingForAnswer w _, .answerError code text => move (.closing w (walletError code text))
-  | .closing _ o, .closed | .closing _ o, .interrupt | .closing _ o, .linkBroken => finish o
+  | .closing _ o, .closed | .closing _ o, .interrupt | .closing _ o, .linkBroken _ => finish o
   | .starting, .interrupt => finish (.interrupted .starting)
-  | .announcing, .interrupt => finish (.interrupted .announcing)
+  | .announcing _, .interrupt => finish (.interrupted .announcing)
   | .waitingForScan _, .interrupt => finish (.interrupted .waitingForScan)
   | .connected w _, .interrupt => move (.closing w (.interrupted .connected))
   | .waitingForAnswer w _, .interrupt => move (.closing w (.interrupted .waitingForAnswer))

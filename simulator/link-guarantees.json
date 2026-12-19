@@ -5,6 +5,9 @@
     "everyRunEnds",
     "scanLimitHonoured",
     "answerLimitHonoured",
+    "trackerLimitHonoured",
+    "announcingEndsWithinLimit",
+    "trackerWaitBounded",
     "oneRequestPerRun",
     "firstWalletServed",
     "missingCall",
@@ -14,6 +17,7 @@
     "signatureDoesNotVerify",
     "outcomesMatchRequest",
     "walletErrorsToldApart",
+    "walletErrorDataKept",
     "badTextNeverReachesNetwork",
     "unreadableIdentifier",
     "unreadableError",
@@ -33,6 +37,7 @@
     "identifierAccepted",
     "signatureAccepted",
     "brokenLinkEndsRun",
+    "linkBrokenKeepsWhatFailed",
     "closedPrintsOutcome",
     "refusedPairs",
     "outcomeGroupTable",
@@ -50,14 +55,14 @@
       "theorem": "decidedOutcomeKept",
       "before": "closing",
       "event": "interrupt",
-      "source": "(early : e = Event.interrupt ∨ e = .linkBroken)",
+      "source": "(early : e = Event.interrupt ∨ ∃ failure, e = .linkBroken failure)",
       "why": "Ctrl-C while the link is closing keeps the outcome already decided"
     },
     {
       "theorem": "decidedOutcomeKept",
       "before": "closing",
       "event": "linkBroken",
-      "source": "(early : e = Event.interrupt ∨ e = .linkBroken)",
+      "source": "(early : e = Event.interrupt ∨ ∃ failure, e = .linkBroken failure)",
       "why": "a broken link while the link is closing keeps the outcome already decided"
     },
     {
@@ -71,7 +76,7 @@
       "theorem": "interruptEndsRun",
       "before": "announcing",
       "event": "interrupt",
-      "source": "| .announcing => some .announcing",
+      "source": "| .announcing _ => some .announcing",
       "why": "Ctrl-C while the trackers are contacted"
     },
     {
@@ -94,6 +99,48 @@
       "event": "interrupt",
       "source": "| .waitingForAnswer .. => some .waitingForAnswer",
       "why": "Ctrl-C while the phone shows the approval screen: the link closes first"
+    },
+    {
+      "theorem": "trackerUnreachableOnlyIfNoneAnswered",
+      "before": "announcing",
+      "event": "noTrackerAnswered",
+      "source": "((∃ reported, e = .noTrackerAnswered reported ∧ failure = .failed reported) ∨",
+      "why": "no tracker answers, and the outcome carries what that event reported"
+    },
+    {
+      "theorem": "trackerUnreachableOnlyIfNoneAnswered",
+      "before": "announcing",
+      "event": "tick",
+      "source": "(e = .tick ∧ n + 1 = p.trackerLimit.val ∧ failure = .limitReached p.trackerLimit.val))) ∧",
+      "why": "the tracker limit passes, and the outcome carries the limit"
+    },
+    {
+      "theorem": "announcingEndsWithinLimit",
+      "before": "announcing",
+      "event": "tick",
+      "source": "((e = .tick ∧ n + 1 < p.trackerLimit.val ∧ t = .announcing (n + 1) ∧ obs = .none) ∨",
+      "why": "a tick below the tracker limit keeps the run announcing, one tick later"
+    },
+    {
+      "theorem": "announcingEndsWithinLimit",
+      "before": "announcing",
+      "event": "trackerAnswered",
+      "source": "(e = .trackerAnswered ∧ t = .waitingForScan 0 ∧ obs = .none) ∨",
+      "why": "a tracker answer starts the scan wait at zero"
+    },
+    {
+      "theorem": "announcingEndsWithinLimit",
+      "before": "announcing",
+      "event": "noTrackerAnswered",
+      "source": "(∃ failure, t = .ended (.trackerUnreachable failure) ∧",
+      "why": "the run ends with tracker unreachable"
+    },
+    {
+      "theorem": "announcingEndsWithinLimit",
+      "before": "announcing",
+      "event": "interrupt",
+      "source": "(e = .interrupt ∧ t = .ended (.interrupted .announcing) ∧",
+      "why": "Ctrl-C while announcing ends the run as interrupted"
     }
   ]
 }

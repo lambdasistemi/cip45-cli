@@ -23,7 +23,7 @@ instance : FromJson ByteArray where
     if ns.all (· < 256) then pure ⟨(ns.map Nat.toUInt8).toArray⟩ else throw "byte out of range"
 
 deriving instance ToJson, FromJson for Link.Wallet, Link.Call, Link.Request, Link.BeforeDecision,
-  Link.UnexpectedAnswer, Link.Outcome, Link.State, Link.Event, Link.Observation, Link.Refusal
+  Link.UnexpectedAnswer, Link.TrackerFailure, Link.Outcome, Link.State, Link.Event, Link.Observation, Link.Refusal
 
 /-- The parameters the step reads; `seed` is not one of them and is fixed. -/
 structure ParamsJ where
@@ -31,17 +31,21 @@ structure ParamsJ where
   argumentsValid : Bool
   scanLimit : Nat
   answerLimit : Nat
+  trackerLimit : Nat
   expectedKey : Option String
-  declaredName : Option String
+  callerName : Option String
   trackers : List String
   deriving ToJson, FromJson
 
 def ParamsJ.toParams (p : ParamsJ) : Except String Parameters := do
   if hs : 0 < p.scanLimit then
     if ha : 0 < p.answerLimit then
-      pure { request := p.request, argumentsValid := p.argumentsValid, scanLimit := ⟨p.scanLimit, hs⟩,
-             answerLimit := ⟨p.answerLimit, ha⟩, expectedKey := p.expectedKey, declaredName := p.declaredName,
-             trackers := p.trackers, seed := fun _ => 0 }
+      if ht : 0 < p.trackerLimit then
+        pure { request := p.request, argumentsValid := p.argumentsValid, scanLimit := ⟨p.scanLimit, hs⟩,
+               answerLimit := ⟨p.answerLimit, ha⟩, trackerLimit := ⟨p.trackerLimit, ht⟩,
+               expectedKey := p.expectedKey, callerName := p.callerName,
+               trackers := p.trackers, seed := fun _ => 0 }
+      else throw "trackerLimit must be positive"
     else throw "answerLimit must be positive"
   else throw "scanLimit must be positive"
 
@@ -98,9 +102,9 @@ def storyChecks : ChecksJ :=
 def emptyChecks : ChecksJ := ⟨[], [], [], []⟩
 
 def baseId : ParamsJ :=
-  { request := .identifier, argumentsValid := true, scanLimit := 3, answerLimit := 3,
-    expectedKey := none, declaredName := none, trackers := ["wss://tracker-a.example"] }
-def baseSig : ParamsJ := { baseId with request := .signature aid textBytes, expectedKey := some key, declaredName := some "caller" }
+  { request := .identifier, argumentsValid := true, scanLimit := 4, answerLimit := 5, trackerLimit := 3,
+    expectedKey := none, callerName := none, trackers := ["wss://tracker-a.example"] }
+def baseSig : ParamsJ := { baseId with request := .signature aid textBytes, expectedKey := some key, callerName := some "caller" }
 
 def badTexts : List (List Nat) :=
   [[], [0xFF], [0xC0, 0x80], [0xED, 0xA0, 0x80], [0xF4, 0x90, 0x80, 0x80], [0xE2, 0x82], [0x80],
@@ -109,33 +113,35 @@ def badTexts : List (List Nat) :=
 /-- The parameter sets of the grid: index 0 and 1 are the two the states are crossed with. -/
 def gridParams : List ParamsJ :=
   [baseId, baseSig, { baseSig with expectedKey := none }, { baseId with argumentsValid := false },
-   { baseId with declaredName := some "caller" }, { baseId with scanLimit := 1, answerLimit := 1 },
-   { baseId with scanLimit := 9007199254740991, answerLimit := 9007199254740991 }] ++
+   { baseId with callerName := some "caller" }, { baseId with scanLimit := 1, answerLimit := 1, trackerLimit := 1 },
+   { baseId with scanLimit := 9007199254740991, answerLimit := 9007199254740991, trackerLimit := 9007199254740991 }] ++
   badTexts.map (fun t => { baseSig with request := .signature aid ⟨(t.map Nat.toUInt8).toArray⟩ }) ++
   badTexts.map (fun t => { baseSig with request := .signature aid ⟨(t.map Nat.toUInt8).toArray⟩, argumentsValid := false })
 
 def outcomes : List Outcome :=
-  [.identifierReceived aid oobi, .signatureReceived sig, .declined "no", .answerTimedOut 3, .wrongWallet "Veridian",
-   .interrupted .waitingForAnswer, .linkBroken]
+  [.identifierReceived aid oobi, .signatureReceived sig, .declined 2 "no", .answerTimedOut 3, .wrongWallet "Veridian",
+   .interrupted .waitingForAnswer, .linkBroken "connection closed"]
 
 def calls : List (List Call) := [[], [.identifier], [.signature], [.identifier, .signature]]
 
-def states (lim : Nat) : List State :=
-  [.starting, .announcing] ++
-  [0, lim - 2, lim - 1, lim].map .waitingForScan ++
+/-- Each clock at zero, two below, one below and at its own limit. -/
+def states (tracker scan answer : Nat) : List State :=
+  [.starting] ++
+  [0, tracker - 2, tracker - 1, tracker].map .announcing ++
+  [0, scan - 2, scan - 1, scan].map .waitingForScan ++
   calls.map (.connected phone) ++
-  [0, lim - 2, lim - 1, lim].map (.waitingForAnswer phone) ++
+  [0, answer - 2, answer - 1, answer].map (.waitingForAnswer phone) ++
   outcomes.map (.closing phone) ++
-  [.ended (.declined "no"), .ended .linkBroken]
+  [.ended (.declined 2 "no"), .ended (.linkBroken "connection closed")]
 
 def events : List Event :=
-  [.start, .trackerAnswered, .noTrackerAnswered, .walletConnects phone [.identifier, .signature],
+  [.start, .trackerAnswered, .noTrackerAnswered "no tracker answered", .walletConnects phone [.identifier, .signature],
    .walletConnects other [.identifier], .walletConnects phoneRenamed [], .proceed, .tick,
    .answerIdentifier aid oobi, .answerIdentifier "not-an-identifier" oobi, .answerIdentifier aid "keria.example/oobi",
    .answerSignature sig, .answerSignature wrongSig, .answerSignature "hello",
    .answerError (some 1) "t", .answerError (some 2) "t", .answerError (some 3) "t", .answerError (some 0) "t",
    .answerError (some 4) "t", .answerError (some (-1)) "t", .answerError none "t",
-   .linkBroken, .closed, .interrupt]
+   .linkBroken "connection closed", .closed, .interrupt]
 
 /-! ## Seeded traces: a linear congruential generator over the event list -/
 
@@ -201,7 +207,7 @@ def main : IO Unit := do
   for (pj, pi) in gp.zipIdx do
     let p ← IO.ofExcept pj.toParams
     let crossed := pi < 2 || pi == 5 || pi == 6
-    let sts := if crossed then states (if pi == 6 then 9007199254740991 else if pi == 5 then 2 else 3) else [.starting]
+    let sts := if crossed then states pj.trackerLimit pj.scanLimit pj.answerLimit else [.starting]
     let evs := if crossed then events else [.start, .interrupt, .tick]
     for s in sts do
       for e in evs do
